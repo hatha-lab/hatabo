@@ -587,6 +587,8 @@ body.feedfs #feed > .dash{display:none}
 }
 .newm{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;margin-right:6px}
 #cMenu2.mtalk [data-cm]:not([data-cm=talk]):not([data-cm=friend]):not([data-cm=group]):not([data-cm=give]),#cMenu2.mrest [data-cm=talk],#cMenu2.mrest [data-cm=friend],#cMenu2.mrest [data-cm=group],#cMenu2.mrest [data-cm=give]{display:none}
+#cMenu2.mtalk .cmh.cr,#cMenu2.mrest .cmh.ct{display:none}
+@media (max-width:899px){#tlAdd{display:none !important}}   /* 11/29 スマホは右上の＋ひとつにまとめる（トーク一覧の＋と2つあって迷う）。右上の＋に「つながる」「つくる」をまとめて出す */
 .cmenu2{position:fixed;top:calc(56px + env(safe-area-inset-top));right:12px;z-index:70;width:260px;background:#151926;border:1px solid var(--line);border-radius:18px;padding:10px 8px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
 .cmenu2 p{margin:2px 10px 6px;color:var(--sub);font-size:12px;font-weight:700}
 .cmenu2 button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;color:var(--ink);font-size:16px;padding:10px;border-radius:12px;text-align:left;cursor:pointer}
@@ -853,7 +855,7 @@ body.feedfs #feed > .dash{display:none}
     <div class="logo"><img src="hathabo-logo.webp" alt="HATHABO"><span>HATHABO</span></div>
     <button class="fs" id="fsBtn" type="button" aria-label="全画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <div class="tr"><button class="end" id="endBtn" type="button">終わる</button><button type="button" class="hb" id="hSpk" aria-label="スピーカー">🔊</button><button type="button" class="hb" id="hMic" aria-label="マイク">🎙</button><button type="button" class="newm" id="newM" aria-label="作成">＋</button><div class="av" id="avTop">あ</div></div>
-    <div class="cmenu2" id="cMenu2" hidden><p>作成</p><button type="button" data-cm="talk"><i>💬</i>新しいトーク</button><button type="button" data-cm="friend"><i>＋</i>友だち追加</button><button type="button" data-cm="group"><i>👥</i>グループ作成<small>メールで招く</small></button><button type="button" data-cm="give"><i>🎁</i>愛棒を渡す<small>URL・QR</small></button><button type="button" data-cm="post"><i>📷</i>投稿</button><button type="button" data-cm="draft"><i>📝</i>新しいたたき台</button><button type="button" data-cm="aibo"><i>✦</i>愛棒の追加</button></div>
+    <div class="cmenu2" id="cMenu2" hidden><p class="cmh ct">つながる</p><button type="button" data-cm="talk"><i>💬</i>新しいトーク</button><button type="button" data-cm="friend"><i>＋</i>友だち追加</button><button type="button" data-cm="group"><i>👥</i>グループ作成<small>メールで招く</small></button><button type="button" data-cm="give"><i>🎁</i>愛棒を渡す<small>URL・QR</small></button><p class="cmh cr">つくる</p><button type="button" data-cm="post"><i>📷</i>投稿</button><button type="button" data-cm="draft"><i>📝</i>新しいたたき台</button><button type="button" data-cm="aibo"><i>✦</i>愛棒の追加</button></div>
   </header>
   <div class="ttl" id="ttl" hidden>愛棒</div>
   <nav class="dots" id="dots" aria-label="画面"><button type="button" data-p="talk">Talk</button><button type="button" class="on" data-p="chat">Chat</button><button type="button" data-p="feed">Feed</button></nav>
