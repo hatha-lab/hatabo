@@ -111,6 +111,9 @@ html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
 #pane-side{display:flex;flex-direction:column;gap:6px}
 #pane-side .sidetabs{align-self:center;width:min(300px,86%);flex:0 0 auto;margin:2px 0 6px}#pane-side .sidetabs button{flex:1;white-space:nowrap}
 /* 11/29 PC：人とのトークを開いているとき、右の愛棒の上に「壁打ち」（相手には見えない相談） */
+/* 11/29 送られた愛棒のURL（ログインなし）：愛棒が大きく出る画面だけ。左の列・トーク・タブは出さず、上に「自分の愛棒を作る」 */
+body.giftg #pane-talk,body.giftg #pane-chat,body.giftg #pane-feed,body.giftg #sideTabs,body.giftg #cTabs,body.giftg #dots,body.giftg .top .tr{display:none !important}body.giftg #toTalk,body.giftg #sideAibo .prz{display:none !important}body.giftg .panes{display:block !important;overflow:hidden !important}body.giftg #pane-side{display:flex !important;flex-direction:column;width:100% !important;max-width:620px;height:100%;margin:0 auto;border:0 !important;overflow-y:auto}
+.giftban{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(79,140,255,.18),rgba(224,81,127,.14));border:1px solid rgba(79,140,255,.35)}.giftban span{flex:1;font-size:13px;line-height:1.5}.giftban b{display:block;font-size:14px}.giftban button{flex:none;border:0;background:#fff;color:#111;font:inherit;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer}.giftban[hidden]{display:none}.giftban em{font-style:normal;display:block}.giftban a{display:inline-block;margin-top:4px;font-size:12px;color:#9ec1ff}.giftins{margin:4px 12px 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);font-size:13px;line-height:1.6;color:var(--sub)}.giftins[hidden]{display:none}.giftins b{color:var(--ink)}.giftring{display:grid;place-items:center}.giftring #stage{display:none}.giftface{width:58%;aspect-ratio:1;filter:drop-shadow(0 10px 30px rgba(79,140,255,.35))}.giftface svg{width:100%;height:100%}
 #sideThread{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}#sideThread[hidden]{display:none}#sideThread .dmcoach{flex:1;max-height:none}
 .dmcoach{flex:0 0 auto;margin:6px 10px 8px;padding:10px;border:1px solid var(--line);border-radius:16px;background:rgba(79,140,255,.06);display:flex;flex-direction:column;gap:8px;max-height:46vh}.dmcoach[hidden]{display:none}.dch b{display:block;font-size:13px}.dch small{font-size:11px;color:var(--sub)}.dcchips{display:flex;gap:5px;flex-wrap:wrap}.dcchips button{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer}.dcchips button:hover{border-color:#4f8cff}.dclog{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0}.dclog:empty{display:none}.dclog p{margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap}.dclog p.q{color:var(--sub);font-size:12px}.dclog p.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.dclog p.a button{display:block;margin-top:6px;border:1px solid #4f8cff;background:transparent;color:#4f8cff;font:inherit;font-size:11px;border-radius:999px;padding:2px 10px;cursor:pointer}.dcf{display:flex;gap:6px}.dcf input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px}.dcf button{border:0;background:#4f8cff;color:#fff;border-radius:50%;width:32px;height:32px;font-weight:800;cursor:pointer}
 #sideAibo{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow-y:auto}@media (min-width:900px){#pane-pnl{display:none !important}}#sideAibo[hidden],#sidePanel[hidden]{display:none}
@@ -933,6 +936,8 @@ body.feedfs #feed > .dash{display:none}
   <section class="pane" id="pane-side">
     <div class="seg2 csub sidetabs" id="sideTabs"><button type="button" data-cs="thread">スレッド</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="feed">フィード</button></div>
     <div class="dmcoach" id="dmCoach" hidden><div class="dch"><b id="dcT">トークについて相談</b><small>あなたと愛棒だけの話。相手には見えません</small></div><div class="dcchips"><button type="button" data-dc="reply">返信を考えて</button><button type="button" data-dc="sum">まとめて</button><button type="button" data-dc="care">気をつけることは？</button><button type="button" data-dc="next">次にすること</button></div><div class="dclog" id="dcLog"></div><form class="dcf" id="dcF"><input id="dcTxt" autocomplete="off" placeholder="愛棒に相談する"><button type="submit" aria-label="相談する">↑</button></form></div>
+    <div class="giftban" id="giftBan" hidden><span><b id="gbT">愛棒が届きました</b><em id="gbS">ログインなしで、お試しで話せます</em><a href="#" id="gbMine" hidden>自分の愛棒も作る</a></span><button type="button" id="gbGo">自分の愛棒を作る</button></div>
+    <div class="giftins" id="giftIns" hidden></div>
     <div class="sidev" id="sideThread" hidden></div>
     <div class="sidev" id="sideAibo"></div>
     <div class="sidev" id="sidePanel" hidden>
@@ -1547,7 +1552,11 @@ body.feedfs #feed > .dash{display:none}
   // AIのかしこさ（X はやい・G かしこい・Z いちばんかしこい）。だれでも変えられる。ふだんは Z
   const THINK = () => { try { return localStorage.getItem('grokTier') || 'Z'; } catch (e) { return 'Z'; } };   // 11/29 N＝考えるなし（声だけ）
   const TIER = () => THINK() === 'N' ? 'X' : THINK();
-  const GA = new URLSearchParams(location.search).get('a') || '';   // 11/29 送られた愛棒のURL：ログインなしでも、まずその愛棒と話せる
+  // 11/29 愛棒だけ（URLに友だちのしるし f がない）は、このページだけで話す。アプリにしたときもその愛棒が開くように、端末に覚えておく
+  const GQ = new URLSearchParams(location.search), STANDALONE = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (GQ.get('a') && !GQ.get('f')) { try { localStorage.setItem('hbGiftA', GQ.get('a')); } catch (e) {} }
+  const GA = GQ.get('a') || (STANDALONE ? (localStorage.getItem('hbGiftA') || '') : ''), GONLY = !!GA && !GQ.get('f');
+  let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });   // 11/29 送られた愛棒のURL：ログインなしでも、まずその愛棒と話せる
   const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim() }, GA && !WT ? { ga: GA } : {}, body)) }).then(r => r.json().catch(() => ({})).then(j => (j.status = r.status, j)));
   async function loadFeed(force) {
     if (!force && feedData && Date.now() - feedAt < 20000) return renderFeed();
@@ -1954,11 +1963,12 @@ body.feedfs #feed > .dash{display:none}
     LS.s('hbArea', hjA); const f = AREAS.find(x => x[0] === hjA); LS.s('hbHogen', f ? f[1] : 0); $('hajime').hidden = true; document.body.classList.add('logged'); try { helloSync(); } catch (e) {} if (ws && ready) sendRole(); if (hjNext) hjNext(); };
   (async () => {
     const j = await api('/grok/me', {}).catch(() => ({}));
+    if (GONLY && j.login) document.body.classList.add('giftg');   // 愛棒だけ：ログインしている人にも、このページだけ
     if (j.need && !j.login && j.gift) { document.body.classList.add('giftg'); setTimeout(() => note('ログインなしで、お試しで話せます（声は1日' + ((j.giftLeft || {}).sessions || 3) + '回まで）。会話を残す・友だちになるには、右上からログインしてください'), 2500); return; }   // 11/29 送られた愛棒は、ログインなしでまず話せる
     if (j.need && !j.login) { $('gate').hidden = false; return; }
     const gacha1 = () => { try { if (!LS.g('hbGacha', {}).last && !LS.g('hbFirst', 0)) { LS.s('hbFirst', 1); $('first1').hidden = false; $('growSheet').classList.add('firstg'); $('growSheet').dataset.m = 'gacha'; openSheet('growSheet'); } } catch (e) {} };
     if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; const nm = (j.names && j.names[0]) || j.suggest || ''; if (nm && !$('name').value.trim()) { $('name').value = nm; $('name').dispatchEvent(new Event('input')); } if ($('name').value.trim()) document.body.classList.add('logged'); }
-    gacha1(); if (LS.g('hbGacha', {}).last && !LS.g('hbArea', '') && !LS.g('hbOb', 0)) setTimeout(obStart, 800);   // フォームはやめて、ガチャのあと愛棒が会話で聞く
+    if (!GONLY) gacha1(); if (!GONLY && LS.g('hbGacha', {}).last && !LS.g('hbArea', '') && !LS.g('hbOb', 0)) setTimeout(obStart, 800);   // フォームはやめて、ガチャのあと愛棒が会話で聞く
     qrAdd();   // ログインしていれば、ようこそ（呼び名・合言葉）は出さない
   })();
   $('gGoogle').onclick = () => { location.href = base + '/google/login?to=grok&back=' + encodeURIComponent(location.search.slice(1)); };
@@ -2314,9 +2324,19 @@ body.feedfs #feed > .dash{display:none}
   // 公式アカウント：お知らせ・新しい機能・使い方を、公式の愛棒が話す
   $('offAcc').onclick = () => openBot({ off: 1, name: 'HATHABO 公式', role: 'ハタボ公式アカウント', desc: 'ハタボの公式アカウント。新しい機能・お知らせ・キャンペーン・使い方を、短くわかりやすく案内する。売りこみすぎない。', s: 0, c: 3, voice: 'sal', temp: true });
   // 渡された愛棒のURL（?a=）を開いたとき
-  (async () => { const a = new URLSearchParams(location.search).get('a'); if (!a) return; const j = await api('/grok/shareget', { a }).catch(() => ({}));
+  (async () => { const a = GA; if (!a) return; const j = await api('/grok/shareget', { a }).catch(() => ({}));
     if (!j.bot) { setTimeout(() => note(j.error || 'この愛棒のURLは、使えなくなっています'), 1500); return; }
-    setTimeout(() => { openBot(Object.assign({}, j.bot, { temp: true })); note((j.from || 'だれか') + 'さんから、愛棒「' + j.bot.name + '」が届きました'); if (j.msg) say(j.bot.name, j.msg); }, 1500); })();
+    if (GONLY) document.body.classList.add('giftg');
+    setTimeout(() => { openBot(Object.assign({}, j.bot, { temp: true })); note((j.from || 'だれか') + 'さんから、愛棒「' + j.bot.name + '」が届きました'); if (j.msg) say(j.bot.name, j.msg);
+      if (document.body.classList.contains('giftg')) { $('gbT').textContent = (j.from || 'だれか') + 'さんから、愛棒「' + j.bot.name + '」が届きました';
+        if (GONLY) { $('gbS').textContent = STANDALONE ? 'いつでもここで話せます' : 'このページで話せます。アプリにすると、いつでもすぐ開けます'; $('gbGo').textContent = 'アプリをインストール'; $('gbGo').hidden = STANDALONE; $('gbMine').hidden = false; } $('giftBan').hidden = false; sideShow('aibo'); $('aname').textContent = j.bot.name + '（' + (j.from || 'だれか') + 'さんの愛棒）';
+        if (j.bot.name !== 'ハタボーイ') { const r = document.querySelector('#sideAibo .ring'); if (r && !r.querySelector('.giftface')) { r.classList.add('giftring'); r.insertAdjacentHTML('beforeend', '<div class="giftface">' + bot(j.bot.s || 0, j.bot.c || 0) + '</div>'); } } if (!wide()) go('side'); if (j.msg) { try { $('cap').textContent = j.msg; } catch (e) {} } } }, 1500); })();   // 11/29 ログインなしのときは、愛棒が大きく出る画面だけ
+  if ($('gbMine')) $('gbMine').onclick = e => { e.preventDefault(); $('gate').hidden = false; };
+  // 11/29 愛棒だけ：「アプリをインストール」。Chrome・Android はそのまま入れる画面、iPhone は「ホーム画面に追加」のやり方を出す
+  if ($('gbGo')) $('gbGo').onclick = async () => { if (!GONLY) { $('gate').hidden = false; return; }
+    if (instEv) { instEv.prompt(); const r = await instEv.userChoice.catch(() => ({})); instEv = null; if (r.outcome === 'accepted') { $('gbGo').hidden = true; tip('ホーム画面に入りました'); } return; }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent); $('giftIns').hidden = false;
+    $('giftIns').innerHTML = ios ? '<b>iPhone：</b>Safari で開いて、下の「共有」ボタン（四角から矢印）→「ホーム画面に追加」→「追加」' : '<b>アプリにするには：</b>ブラウザのメニュー（︙）→「アプリをインストール」または「ホーム画面に追加」'; };   // 自分の愛棒を作る → ログイン（ログインのあとは同じURLにもどり、友だちになって案内役が付く）
   document.addEventListener('pointerdown', e => { if (wide() && !$('setSheet').hidden && !e.target.closest('#setSheet,#avTop,#railProf')) $('setSheet').hidden = true; });   // PC：外を押したら閉じる
   function setOpen() { setFill(); $('stMsg').textContent = ''; openSheet('setSheet');
     api('/grok/me', {}).then(j => { if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; const nm = (j.names && j.names[0]) || j.suggest || ''; if (nm && !$('name').value.trim()) { $('name').value = nm; $('name').dispatchEvent(new Event('input')); } }
