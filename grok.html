@@ -386,6 +386,7 @@ body.offi #log .row.hb::before{background:#fff url(hathabo-emblem-w.webp) center
 @media (max-width:899px){ #pane-chat .vv{display:none} }
 #cTabs{margin:0 auto 6px}
 .orb.vhide{display:none}.orb.guide{outline:2px solid #7fa8ff;outline-offset:5px}
+.grset{display:flex;flex-direction:column;gap:8px}.grset small{color:var(--sub);font-size:12px;line-height:1.5}.grset label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}.grset input,.grset textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}.gsgo{align-self:flex-start;background:#3b6cf6;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700}.gscopy{align-self:flex-start;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12px}.gsl h5{margin:8px 0 4px;font-size:12px;color:var(--sub)}.gsl p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.gsl p button{background:none;border:0;color:var(--sub);font-size:14px}
 .navihl{outline:3px solid #3b6cf6 !important;outline-offset:3px;border-radius:12px;animation:navip 1.1s ease-in-out infinite;position:relative;z-index:5}@keyframes navip{0%,100%{box-shadow:0 0 0 0 rgba(59,108,246,.55)}50%{box-shadow:0 0 0 10px rgba(59,108,246,0)}}.orb.idle{transform:scale(.86);opacity:.9;box-shadow:0 0 18px rgba(70,140,255,.45),0 0 6px rgba(46,230,166,.35)}.orb.idle i{animation-duration:4s !important}
 #pane-chat .lh{display:none}
 #pane-chat .log{flex:1;max-height:none;min-height:0;background:transparent;border:0;padding:4px 2px}
@@ -877,7 +878,7 @@ body.feedfs #feed > .dash{display:none}
       <p class="wel">HATHABOへようこそ</p>
       <p class="tag">AIが生まれ、育ち、つながる世界。</p>
       <label for="name">あなたの呼び名（ニックネームでOK・この名前ごとに覚えます）</label>
-      <input id="name" autocomplete="off" required maxlength="20" placeholder="例：ヒロ">
+      <input id="name" autocomplete="off" required maxlength="20" placeholder="例：ゆうき">
       <label for="key">合言葉</label>
       <input id="key" type="password" autocomplete="off">
     </div>
@@ -984,7 +985,7 @@ body.feedfs #feed > .dash{display:none}
   <div class="sheet" id="hajime" hidden>
     <div class="sh"><img src="hathabo-logo.webp" alt=""><b>はじめに</b><button type="button" class="close" id="hjX" aria-label="閉じる">閉じる</button></div>
     <div class="hjb"><div class="hav"><img src="hataboy-face.webp" alt=""></div><p class="hjt">ようこそ。ふたつだけ教えてください</p>
-      <label class="hjl">呼び名（ニックネーム）<input id="hjName" maxlength="20" placeholder="例：ヒロ"></label>
+      <label class="hjl">呼び名（ニックネーム）<input id="hjName" maxlength="20" placeholder="例：ゆうき"></label>
       <p class="hjl">住んでいる地域<small>愛棒の話し方（方言）を合わせます。あとで変えられます</small></p><div class="hjarea" id="hjArea"></div>
       <p class="hjho" id="hjHo"></p>
       <button type="button" class="postbtn" id="hjGo" disabled>はじめる</button><button type="button" class="mapbtn hjskip" id="hjSkip">スキップ（あとで決める）</button></div>
@@ -1025,6 +1026,18 @@ body.feedfs #feed > .dash{display:none}
       <div class="steps" id="steps"><span>はじめまして</span><span>しりあい</span><span>なかよし</span><span>愛棒</span></div>
       <p class="note" id="growNote">覚えたこと 0</p>
     </div>
+    <!-- 11/29 育てる：はじめの設定・ほかのAIから引っこす・覚えたこと -->
+    <div class="card grset"><b>はじめの設定</b><small>愛棒に、あなたのことを先に伝えておけます。1行に1つ。あとから何度でも足せます</small>
+      <label>呼び名<input id="gsName" maxlength="20" placeholder="例：ゆうき"></label>
+      <label>人となり・仕事<textarea id="gs_who" rows="2" placeholder="例：小さなカフェをやっている"></textarea></label>
+      <label>話し方・呼ばれ方の好み<textarea id="gs_style" rows="2" placeholder="例：短く、結論から話してほしい"></textarea></label>
+      <label>暮らし<textarea id="gs_life" rows="2" placeholder="例：週末は家族と過ごす"></textarea></label>
+      <label>いま取り組んでいること<textarea id="gs_now" rows="2" placeholder="例：来月のイベントの準備"></textarea></label>
+      <button type="button" class="gsgo" id="gsSave">愛棒に覚えてもらう</button></div>
+    <div class="card grset"><b>ほかのAIから引っこす</b><small>Claude・ChatGPT・Grok などに「わたしについて覚えていることを、箇条書きで全部出して」と聞いて、出てきた文をここに貼ってください。あなたのことだけを取り出して覚えます（パスワードや番号、健康・お金の額は覚えません）</small>
+      <button type="button" class="gscopy" id="gsCopy">聞きかたをコピー</button>
+      <textarea id="gsImport" rows="4" placeholder="ここに貼る"></textarea><button type="button" class="gsgo" id="gsImportGo">引っこす</button></div>
+    <div class="card grset"><b>覚えたこと</b><small>まちがっていたら ✕ で消せます</small><div id="gsList"></div></div>
     <div class="first1" id="first1" hidden><b>ようこそ！はじめに、ガチャを1回引いてください</b><small>カプセルから、あなたの愛棒が出てきます（むりょう）</small></div>
 <div class="card gacha"><div class="gh"><b>ガチャ</b><small id="gLeft">無料 きょう あと1回</small></div><div class="caps"><i style="background:#7aa7ff"></i><i style="background:#e8a23a"></i><i style="background:#6bd59a"></i><i style="background:#a98bf5"></i></div><p class="note" id="gRes">着せかえ・限定スタンプ・ありがとうポイントが出ます（検証用・課金なし）</p><button type="button" class="gbtn" id="gDraw">引く（無料）</button></div>
   </div>
@@ -1412,7 +1425,7 @@ body.feedfs #feed > .dash{display:none}
   const orbIdle = () => !wide();
   function orbSync() { const o = $('orb'), live = !!ws; if (!live) o.hidden = !orbIdle(); o.classList.toggle('idle', !live); o.classList.toggle('guide', (() => { try { return !!guideOn; } catch (e) { return false; } })()); o.setAttribute('aria-label', live ? '愛棒と話しています' : '押すと愛棒と話せます'); o.classList.toggle('vhide', !wide() && curPane !== 'chat'); }   // 愛棒の画面が見えているときは出さない
   function tab(t) { if (t === 'voice' || t === 'aibo') return sub('aibo'); go(t === 'talk' ? 'talk' : 'chat'); if (t !== 'talk') sub('thread'); }
-  function openSheet(id) { $(id).hidden = false; if (id === 'prof') { loadFeed(true); profFill(); } if (id === 'qrSheet') { $('qrName').textContent = ($('name').value.trim() || 'あなた') + 'さんのQR'; qrFill(); } }
+  function openSheet(id) { $(id).hidden = false; if (id === 'growSheet') setTimeout(() => { try { gsLoad(); } catch (e) {} }, 0); if (id === 'prof') { loadFeed(true); profFill(); } if (id === 'qrSheet') { $('qrName').textContent = ($('name').value.trim() || 'あなた') + 'さんのQR'; qrFill(); } }
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { $(b.dataset.close).hidden = true; });
   $('railProf').onclick = e => { e.stopPropagation(); $('avTop').onclick(e); };   // パソコンは左下（ChatGPT・Claude・Grok と同じ）、スマホは右上
   // Feed：見本の動画（ハタボ公式の CM）＋ 検証している人の投稿
@@ -1816,6 +1829,20 @@ body.feedfs #feed > .dash{display:none}
   document.addEventListener('click', e => { if (!e.target.closest('#przM')) $('przM').hidden = true; });
   $('przFs').onclick = () => { $('przM').hidden = true; const v = $('sideAibo'); try { (v.requestFullscreen || v.webkitRequestFullscreen).call(v); } catch (e) {} };
   $('przDoc').onclick = () => { $('przM').hidden = true; sayUnlock(); $('dkFile').value = ''; $('dkFile').click(); };
+  // 11/29 育てる：はじめの設定・ほかのAIから引っこす・覚えたこと
+  async function gsLoad() { const nm = $('name').value.trim(); if ($('gsName') && !$('gsName').value) $('gsName').value = nm; if (!nm) { $('gsList').innerHTML = '<small>先に呼び名を入れてください</small>'; return; }
+    const j = await api('/grok/memos', {}).catch(() => ({})), L = j.layers || {}, N = j.notes || [];
+    if (!N.length) { $('gsList').innerHTML = '<small>まだありません。上で伝えるか、話していると少しずつ覚えます</small>'; return; }
+    $('gsList').innerHTML = '<div class="gsl">' + Object.keys(L).map(k => { const xs = N.filter(n => n.l === k); return xs.length ? '<h5>' + esc(L[k]) + '</h5>' + xs.map(n => '<p><span>' + esc(n.t) + '</span><button type="button" data-forget="' + esc(n.t) + '" aria-label="消す">✕</button></p>').join('') : ''; }).join('') + '</div>';
+    $('gsList').querySelectorAll('[data-forget]').forEach(b => b.onclick = async () => { b.disabled = true; await api('/grok/forget', { fact: b.dataset.forget }).catch(() => {}); gsLoad(); }); }
+  if ($('gsSave')) $('gsSave').onclick = async () => { const nm = $('gsName').value.trim(); if (nm) { $('name').value = nm; try { $('name').dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+    if (!$('name').value.trim()) { $('gsName').focus(); return; } $('gsSave').disabled = true; let n = 0;
+    for (const l of ['who', 'style', 'life', 'now']) { const lines = $('gs_' + l).value.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 10); for (const f of lines) { const j = await api('/grok/remember', { fact: f, layer: l }).catch(() => ({})); if (j.ok) n++; } $('gs_' + l).value = ''; }
+    $('gsSave').disabled = false; tip(n ? n + 'こ覚えました' : '覚えることがありませんでした'); gsLoad(); };
+  if ($('gsCopy')) $('gsCopy').onclick = () => { const t = 'わたしについて覚えていること（仕事・好み・話し方・暮らし・いま取り組んでいること）を、箇条書きで全部出してください。'; try { navigator.clipboard.writeText(t); tip('コピーしました。Claude や ChatGPT に貼って聞いてください'); } catch (e) { tip(t); } };
+  if ($('gsImportGo')) $('gsImportGo').onclick = async () => { const t = $('gsImport').value.trim(); if (!t) return; if (!$('name').value.trim()) { tip('先に呼び名を入れてください'); return; }
+    $('gsImportGo').disabled = true; $('gsImportGo').textContent = '読みとっています…'; const j = await api('/grok/import', { text: t }).catch(() => ({}));
+    $('gsImportGo').disabled = false; $('gsImportGo').textContent = '引っこす'; if (j.ok) { $('gsImport').value = ''; tip(j.added + 'こ覚えました'); gsLoad(); } else tip(j.said || '読みとれませんでした'); };
   // 11/28 愛棒がナビゲーションする：声で話しているあいだ、愛棒は「navi」で画面を案内する。面を開く・スクロール・ボタンを光らせて場所を教える・プレゼンを進める
   // 送る・かける・買う・消すのような、取り消せないことは愛棒は押さない。ボタンを光らせて「ここを押してください」と言い、本人が押す
   const UI_TOOL = { type: 'function', name: 'navi', description: 'あなたはこのアプリ（HATHABO）のナビ役。相手が「〇〇開いて」「どこ？」「どうやるの？」「次」などと言ったら使う。action は open（面や画面を開く）・scroll（up か down）・show（ボタンを光らせて場所を教える。押しはしない）・back（いま開いている画面を閉じる）・slide（プレゼンを next・prev・pause・resume・start・end）。open の target は talk・chat・feed・aibo・panel・home・gacha・map・grow・market・settings・make_aibo・add_friend・post・official・hataboy・friend。post は下書きを入れるだけで、送るのは本人。friend は name に名前。show の target は画面に出ている文字。送る・電話・購入・削除は自分で押さず、show で光らせて本人に押してもらう。ACE・料金・お店向けの話は、自分で説明せず「公式がご案内します」と言って open official。動かしたら、何をしたかを短く言う。',
