@@ -336,6 +336,8 @@ body.offi #log .row.hb::before{background:#fff url(hathabo-emblem-w.webp) center
 /* 11/28 パソコンの左の列：プラグイン・使い方・プロフィールは、いつもいちばん下に見える（愛棒がふえても下にかくれない） */
 @media (min-width:900px){ .rail #rPlug,.rail #rHelp,.rail #railProf{position:sticky;background:var(--bg);padding:4px 0;z-index:2;flex:0 0 auto} .rail #rPlug{bottom:144px} .rail #rHelp{bottom:72px;margin-top:0} .rail #railProf{bottom:0} }
 .rail .rp{margin-top:6px}
+/* 11/29 プラグイン・使い方・プロフィールは、愛棒が少なくても、いつも左の列のいちばん下（愛棒の並びとは別のところ） */
+@media (min-width:900px){ .rail #rPlug{margin-top:auto} .rail #rHelp,.rail #rPlug,.rail #railProf{flex:none} }
 /* 11/29 下のプラグイン・使い方・プロフィールは、背景をぬって、上の愛棒が透けて重ならないように（すきまもふさぐ） */
 @media (min-width:900px){ .rail #rPlug,.rail #rHelp,.rail #railProf{align-self:stretch;background:var(--bg)} .rail #rHelp{box-shadow:0 -12px 0 var(--bg)} .rail #railProf{box-shadow:0 16px 0 var(--bg)} .rail #rPlug{box-shadow:0 -12px 0 var(--bg),0 -22px 14px -6px var(--bg)} }
 /* 11/28 左下はすっきり細く：プラグイン・使い方は小さく、プロフィールは丸いアイコンだけ（名前は押すと出る） */
@@ -2273,7 +2275,7 @@ body.feedfs #feed > .dash{display:none}
   function giveOpen(o) { o = o || {}; const B = [{ name: aiboName || 'ハタボーイ', role: 'あなたの愛棒', s: 0, c: 3, voice: mainVoice(), main: 1 }].concat(LS.g('hbBots', []));
     $('artT').textContent = '愛棒を渡す'; const b = $('artBody'); b.dataset.id = 'give'; let gi = Math.max(0, Math.min(B.length - 1, o.bi | 0)), mode = o.withKey ? 'friend' : (o.mode || 'friend'), role = '';
     const vo = VOICES.map(v => '<option value="' + v[0] + '">' + v[0] + '（' + esc(v[1]) + '）</option>').join('');
-    b.innerHTML = '<div class="gv2"><h6>① どの愛棒を</h6><div class="gvl">' + B.map((x, i) => '<button type="button" class="gvb' + (i === gi ? ' on' : '') + '" data-gi="' + i + '"><i>' + (x.main ? '<img src="hataboy-face.webp" alt="" style="border-radius:50%">' : bot(x.s || 0, x.c || 0)) + '</i><b>' + esc(x.name) + '</b><small>' + esc(x.role || '') + '</small></button>').join('') + '</div>'
+    b.innerHTML = '<div class="gv2"><h6>だれに送るか<em>名前は、送った愛棒の一覧とトークに出ます（相手には見えません）</em></h6><div class="gvf"><label class="w"><input id="gvTo" maxlength="30" placeholder="例：やすくん・〇〇商店の田中さん" value="' + esc(o.to || '') + '"></label></div><h6>① どの愛棒を</h6><div class="gvl">' + B.map((x, i) => '<button type="button" class="gvb' + (i === gi ? ' on' : '') + '" data-gi="' + i + '"><i>' + (x.main ? '<img src="hataboy-face.webp" alt="" style="border-radius:50%">' : bot(x.s || 0, x.c || 0)) + '</i><b>' + esc(x.name) + '</b><small>' + esc(x.role || '') + '</small></button>').join('') + '</div>'
       + '<h6>② 渡し方</h6>' + (o.withKey ? '<div class="gvfix">' + esc(o.to || '') + 'さんとのトークに、この愛棒を「案内役」として付けます</div>'
         : '<div class="gvmode"><button type="button" data-md="bot"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="10" r="5"/><path d="M8 20h8"/></svg>愛棒だけ</b><small>営業・受付・お客さま向け。相手は愛棒と話せます。あなたとのトークはつながりません</small></button>'
         + '<button type="button" data-md="friend"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M11 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>友だちになって渡す</b><small>知り合い向け。QR・URLで友だちになり、トークがつながります。トークにこの愛棒が案内役で付きます</small></button></div>')
@@ -2281,7 +2283,7 @@ body.feedfs #feed > .dash{display:none}
       + '<div class="gvf" style="margin-top:8px"><label>名前<input id="gvName" maxlength="16"></label><label>声<select id="gvVoice">' + vo + '</select></label>'
       + '<label class="w">話し方・どんな愛棒か<textarea id="gvDesc" rows="2" maxlength="300"></textarea></label>'
       + '<label class="w">最初のひとこと（相手が開くと、愛棒が言います）<input id="gvMsg" maxlength="120" placeholder="例：はじめまして！よろしくね"></label>'
-      + '<label class="w">だれに渡すか（メモ・あなただけ見ます）<input id="gvTo" maxlength="30" placeholder="例：やすくん" value="' + esc(o.to || '') + '"></label></div>'
+      + '</div>'
       + '<h6>④ この相手に伝えてよいこと<em>チェックした層だけ、愛棒があなたのことを知って話します</em></h6><div class="gvlay" id="gvLay"><small class="note">読みこみ中…</small></div>'
       + '<h6>⑤ 話す力<em>相手が話した分は、あなたの持ちです</em></h6><div class="gvroles" id="gvEngSel"><button type="button" data-ge="gemini" class="on">スタンダード（声・安い）</button><button type="button" data-ge="xai">プレミアム（声がいい）</button></div><div class="gvroles" id="gvTierSel" style="margin-top:6px"><button type="button" data-gt="X" class="on">X 速い</button><button type="button" data-gt="G">G ふつう</button><button type="button" data-gt="Z">Z いちばん賢い</button></div>'
       + '<button type="button" class="postbtn" id="gvGo" style="margin-top:10px">URL と QR をつくる</button><div id="gvOut"></div><div id="gvHist"></div></div>';
@@ -2300,7 +2302,9 @@ body.feedfs #feed > .dash{display:none}
     b.querySelectorAll('[data-ge]').forEach(x => x.onclick = () => { geng = x.dataset.ge; b.querySelectorAll('[data-ge]').forEach(y => y.classList.toggle('on', y === x)); });
     b.querySelectorAll('[data-gt]').forEach(x => x.onclick = () => { gtier = x.dataset.gt; b.querySelectorAll('[data-gt]').forEach(y => y.classList.toggle('on', y === x)); });
     b.querySelectorAll('[data-rl]').forEach(x => x.onclick = () => { role = x.dataset.rl; b.querySelectorAll('[data-rl]').forEach(y => y.classList.toggle('on', y === x)); const d = $('gvDesc'), pre = Object.values(GV_ROLE_DESC).includes(d.value.trim()); if (role && (!d.value.trim() || pre)) d.value = GV_ROLE_DESC[role]; else if (!role && pre) d.value = ''; });
-    $('gvGo').onclick = async () => { const x = B[gi], nm = $('gvName').value.trim() || x.name, vc = $('gvVoice').value, to = $('gvTo').value.trim(); $('gvGo').disabled = true;
+    $('gvGo').onclick = async () => { const x = B[gi], nm = $('gvName').value.trim() || x.name, vc = $('gvVoice').value, to = $('gvTo').value.trim();
+      if (!to) { $('gvTo').focus(); $('gvTo').scrollIntoView({ block: 'center' }); tip('だれに送るか、名前を入れてください'); return; }   // 11/29 「ハタボーイ」ばかりで見分けがつかないので、相手の名前は必ず
+      $('gvGo').disabled = true;
       const j = await api('/grok/share', { bot: { name: nm, role: role || x.role || '', desc: $('gvDesc').value.trim() || x.desc || '', voice: vc, s: x.s || 0, c: x.c || 0 }, msg: $('gvMsg').value.trim(), to, layers: [...lays], geng, gtier }).catch(() => ({}));
       $('gvGo').disabled = false; if (!j.a) { $('gvOut').innerHTML = '<p class="note">' + esc(j.error || 'つくれませんでした') + '</p>'; return; }
       const qs = new URLSearchParams({ a: j.a }); if (mode === 'friend' && !o.withKey) { const f = await api('/grok/qr', {}).catch(() => ({})); if (f.f) qs.set('f', f.f); }   // 友だちになって渡す：友だち追加のしるしも入れる
@@ -2319,10 +2323,10 @@ body.feedfs #feed > .dash{display:none}
   const GST = { sent: 'まだ開かれていません', opened: '開かれました', talking: 'お試しで話しています', friend: '友だちになりました' };
   let giftsAt = 0;
   async function giftsDraw(force) { if (!WT || (!force && Date.now() - giftsAt < 20000)) return; giftsAt = Date.now(); const j = await api('/grok/myshares', {}).catch(() => ({})), L = (j.shares || []).filter(x => x.on && x.status !== 'friend'); const box = $('tlGifts'); if (!box) return;
-    box.innerHTML = L.length ? '<div class="tlh"><b>送った愛棒</b><small>相手の様子</small></div>' + L.map((x, i) => '<button class="tl" type="button" data-gi2="' + i + '"><i class="pl" style="background:#4f8cff;color:#fff">🎁</i><span><b>' + esc(x.name || '愛棒') + (x.to ? ' → ' + esc(x.to) : '') + '<small class="gst ' + x.status + '">' + GST[x.status] + '</small></b><small>' + esc(x.log.length ? x.log[x.log.length - 1].t.slice(0, 40) : (x.opens ? x.opens + '回 開かれました' : 'URL・QRを送ったところ')) + '</small></span></button>').join('') : '';
-    box.querySelectorAll('[data-gi2]').forEach(b => b.onclick = () => { const x = L[+b.dataset.gi2]; $('artT').textContent = (x.name || '愛棒') + (x.to ? ' → ' + x.to : ''); const bd = $('artBody'); bd.dataset.id = 'giftlog';
-      bd.innerHTML = '<p><span class="gst ' + x.status + '" style="margin:0">' + GST[x.status] + '</span>　' + (x.opens || 0) + '回 開かれました</p><div class="glog">' + (x.log.length ? x.log.map(l => '<p class="' + l.w + '">' + (l.w === 'g' ? '相手：' : esc(x.name) + '：') + esc(l.t) + '</p>').join('') : '<p class="note">まだ話していません</p>') + '</div><div class="pbtns"><button type="button" id="glStop">このURLを止める</button></div>';
-      $('glStop').onclick = () => gvStop(x.a, $('glStop')); sideShow('panel'); }); }
+    box.innerHTML = L.length ? '<div class="tlh"><b>送った愛棒</b><small>相手の様子</small></div>' + L.map((x, i) => '<button class="tl" type="button" data-gi2="' + i + '"><i class="pl" style="background:#4f8cff;color:#fff">🎁</i><span><b>' + (x.to ? esc(x.to) + 'さん' : '（名前なし）') + '<small class="gst ' + x.status + '">' + GST[x.status] + '</small></b><small>' + esc((x.name || '愛棒') + '・' + (x.log.length ? x.log[x.log.length - 1].t.slice(0, 40) : (x.opens ? x.opens + '回 開かれました' : 'URL・QRを送ったところ'))) + '</small></span></button>').join('') : '';
+    box.querySelectorAll('[data-gi2]').forEach(b => b.onclick = () => { const x = L[+b.dataset.gi2]; $('artT').textContent = (x.to ? x.to + 'さんへ' : '') + '（' + (x.name || '愛棒') + '）'; const bd = $('artBody'); bd.dataset.id = 'giftlog';
+      bd.innerHTML = '<p><span class="gst ' + x.status + '" style="margin:0">' + GST[x.status] + '</span>　' + (x.opens || 0) + '回 開かれました</p><div class="glog">' + (x.log.length ? x.log.map(l => '<p class="' + l.w + '">' + (l.w === 'g' ? '相手：' : esc(x.name) + '：') + esc(l.t) + '</p>').join('') : '<p class="note">まだ話していません</p>') + '</div><div class="pbtns"><button type="button" id="glStop">このURLを止める</button><button type="button" id="glDel">一覧から消す</button></div>';
+      $('glStop').onclick = () => gvStop(x.a, $('glStop')); $('glDel').onclick = async () => { await gvDel(x.a); bd.innerHTML = '<p class="note">消しました</p>'; }; sideShow('panel'); }); }
   setInterval(() => { if (!document.hidden) giftsDraw(); }, 30000);
   // アプリに入れたあと（送られた側）：トークに「送った人の愛棒」を出す。押すと話せる
   async function giftRow() { const ga = localStorage.getItem('hbGiftA'); if (!ga || !$('tlGifts')) return; const j = await api('/grok/shareget', { a: ga, peek: 1 }).catch(() => ({})); if (!j.bot) return;
@@ -2334,8 +2338,12 @@ body.feedfs #feed > .dash{display:none}
   async function gvStop(a, btn) { const r = await api('/grok/shareoff', { a }).catch(() => ({})); if (btn) btn.textContent = r.ok ? '止めました' : '止められませんでした';
     if (r.ok) { LS.s('hbGiven', LS.g('hbGiven', []).map(x => x.a === a ? Object.assign(x, { off: 1 }) : x)); const T = tbGet(); for (const k of Object.keys(T)) if (T[k].a === a) delete T[k]; LS.s('hbTalkBot', T); try { gvHist(); dmGuide(); } catch (e) {} } }
   function gvHist() { const h = $('gvHist'); if (!h) return; const L = LS.g('hbGiven', []); if (!L.length) { h.innerHTML = ''; return; }
-    h.innerHTML = '<h6>渡した愛棒</h6><div class="gvhist">' + L.map(x => '<p><span>' + esc(x.name) + (x.to ? ' → ' + esc(x.to) : '') + '<small>' + (x.mode === 'friend' ? '友だちになって渡す' : '愛棒だけ') + '・' + new Date(x.at).toLocaleDateString('ja-JP') + (x.off ? '・止めました' : '') + '</small></span>' + (x.off ? '' : '<button type="button" data-gvoff="' + esc(x.a) + '">止める</button>') + '</p>').join('') + '</div>';
-    h.querySelectorAll('[data-gvoff]').forEach(x => x.onclick = () => gvStop(x.dataset.gvoff, x)); }
+    h.innerHTML = '<h6>渡した愛棒</h6><div class="gvhist">' + L.map(x => '<p><span>' + (x.to ? esc(x.to) + 'さんへ（' + esc(x.name) + '）' : esc(x.name)) + '<small>' + (x.mode === 'friend' ? '友だちになって渡す' : '愛棒だけ') + '・' + new Date(x.at).toLocaleDateString('ja-JP') + (x.off ? '・止めました' : '') + '</small></span>' + (x.off ? '' : '<button type="button" data-gvoff="' + esc(x.a) + '">止める</button>') + '<button type="button" data-gvdel="' + esc(x.a) + '">消す</button></p>').join('') + '</div>';
+    h.querySelectorAll('[data-gvoff]').forEach(x => x.onclick = () => gvStop(x.dataset.gvoff, x));
+    h.querySelectorAll('[data-gvdel]').forEach(x => x.onclick = () => gvDel(x.dataset.gvdel)); }
+  // 11/29 送った愛棒を一覧から消す（URLも止まる）
+  async function gvDel(a) { if (!confirmDel()) return; await api('/grok/sharedel', { a }).catch(() => ({})); LS.s('hbGiven', LS.g('hbGiven', []).filter(x => x.a !== a)); const T = tbGet(); for (const k of Object.keys(T)) if (T[k].a === a) delete T[k]; LS.s('hbTalkBot', T); try { gvHist(); dmGuide(); } catch (e) {} giftsDraw(true); tip('消しました'); }
+  function confirmDel() { return true; }
   // 11/29 トークの案内役：このトークに付いている愛棒を、トークの上に出す（渡した側：あなたの愛棒が案内中／受けとった側：相手の愛棒が案内中）
   const sgCache = {};
   async function dmGuide() { const g = $('dmGuide'); if (!g || !dmWith) return; const key = dmWith, mine = tbGet()[key], got = tgGet()[key];
