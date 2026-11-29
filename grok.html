@@ -1287,12 +1287,13 @@ body.feedfs #feed > .dash{display:none}
       node.port.onmessage = e => { if (ready && !muted) send({ type: 'input_audio_buffer.append', audio: toB64(e.data, ctx.sampleRate) }); };
       src.connect(node);
       endTimer = setTimeout(() => stop('1回の上限（' + (j.maxMin || 15) + '分）になりました'), (j.maxMin || 15) * 60000);
-      $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
+      liveAt = Date.now(); $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
       rtDown = false; setTimeout(() => { if (!ready && ws) { ready = true; state('話しかけてください'); } }, 1500);   // session.updated が来ないときも、少し待ってから送りはじめる
     } catch (e) { rtDown = true; stop(String(e.message || e)); }
   }
-  let baseTools = [], uiOff = false, uiAdded = false, lastErr = '';
+  let baseTools = [], uiOff = false, uiAdded = false, lastErr = '', liveAt = 0;
   function stop(why) {
+    if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
     const w = ws; ws = null; clearTimeout(endTimer);
     try { w && w.close(); } catch (e) {}
     try { src && src.disconnect(); node && node.disconnect(); out && out.disconnect(); } catch (e) {}
