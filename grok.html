@@ -1537,7 +1537,8 @@ body.feedfs #feed > .dash{display:none}
   // AIのかしこさ（X はやい・G かしこい・Z いちばんかしこい）。だれでも変えられる。ふだんは Z
   const THINK = () => { try { return localStorage.getItem('grokTier') || 'Z'; } catch (e) { return 'Z'; } };   // 11/29 N＝考えるなし（声だけ）
   const TIER = () => THINK() === 'N' ? 'X' : THINK();
-  const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim() }, body)) }).then(r => r.json().catch(() => ({})).then(j => (j.status = r.status, j)));
+  const GA = new URLSearchParams(location.search).get('a') || '';   // 11/29 送られた愛棒のURL：ログインなしでも、まずその愛棒と話せる
+  const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim() }, GA && !WT ? { ga: GA } : {}, body)) }).then(r => r.json().catch(() => ({})).then(j => (j.status = r.status, j)));
   async function loadFeed(force) {
     if (!force && feedData && Date.now() - feedAt < 20000) return renderFeed();
     if (!$('name').value.trim() || (!tok && !WT && !($('key').value.trim() || get('liveKey')))) { feedData = null; return renderFeed('先に「愛棒」の画面で、呼び名を入れてください。'); }
@@ -1940,6 +1941,7 @@ body.feedfs #feed > .dash{display:none}
     LS.s('hbArea', hjA); const f = AREAS.find(x => x[0] === hjA); LS.s('hbHogen', f ? f[1] : 0); $('hajime').hidden = true; document.body.classList.add('logged'); try { helloSync(); } catch (e) {} if (ws && ready) sendRole(); if (hjNext) hjNext(); };
   (async () => {
     const j = await api('/grok/me', {}).catch(() => ({}));
+    if (j.need && !j.login && j.gift) { document.body.classList.add('giftg'); setTimeout(() => note('ログインなしで、お試しで話せます（声は1日' + ((j.giftLeft || {}).sessions || 3) + '回まで）。会話を残す・友だちになるには、右上からログインしてください'), 2500); return; }   // 11/29 送られた愛棒は、ログインなしでまず話せる
     if (j.need && !j.login) { $('gate').hidden = false; return; }
     const gacha1 = () => { try { if (!LS.g('hbGacha', {}).last && !LS.g('hbFirst', 0)) { LS.s('hbFirst', 1); $('first1').hidden = false; $('growSheet').classList.add('firstg'); $('growSheet').dataset.m = 'gacha'; openSheet('growSheet'); } } catch (e) {} };
     if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; const nm = (j.names && j.names[0]) || j.suggest || ''; if (nm && !$('name').value.trim()) { $('name').value = nm; $('name').dispatchEvent(new Event('input')); } if ($('name').value.trim()) document.body.classList.add('logged'); }
