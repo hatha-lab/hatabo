@@ -940,6 +940,16 @@ body.feedfs #feed > .dash{display:none}
 .dmpanel .thbr{margin-left:14px;width:calc(100% - 14px);border-left:2px solid #3b6cf6;border-radius:0 10px 10px 0}
 .dmpanel b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dmpanel small{display:block;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dmpanel .postbtn{margin-top:8px}
+
+/* 11/30 上のタブ（Talk・Chat・Feed）と下のタブをくっつける：部屋の列は もどる・タブ・電話・≡ の1列 */
+@media (max-width:899px){
+  body.onchat #roomRow{padding-top:0;padding-bottom:0;align-items:center;gap:6px;margin-top:-4px}
+  #roomRow #cTabs.inhead{flex:1;width:auto !important;max-width:260px;margin:0 auto !important}
+  #roomRow #roomCall{margin-left:0}
+  #dmSheet .dmh{padding:2px 0 2px !important;align-items:center}
+  #dmSheet .dmh .seg2.rseg{flex:1;width:auto !important;max-width:220px;margin:0 auto !important}
+  #dmSheet .dmh #dmCall{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -1307,7 +1317,7 @@ body.feedfs #feed > .dash{display:none}
   // スマホ：上（ロゴ・Talk/Chat/Feed・切りかえ）を1つにまとめて浮かせる。高さは --hh に
   { const h = document.createElement('div'); h.id = 'hdr'; const top = document.querySelector('header.top'); top.parentNode.insertBefore(h, top); h.append(top, $('dots'), $('roomRow'));
     const hh = () => document.documentElement.style.setProperty('--hh', h.getBoundingClientRect().height + 'px'); try { new ResizeObserver(hh).observe(h); } catch (e) {} hh(); }
-  function csubPlace() { const c = $('cTabs'), pc = matchMedia('(min-width:900px)').matches; if (pc) { if (c.parentNode !== $('pane-chat')) $('pane-chat').insertBefore(c, $('pane-chat').firstChild); c.classList.remove('inhead'); } else { if (c.previousElementSibling !== $('roomRow')) $('roomRow').after(c); c.classList.add('inhead'); } }
+  function csubPlace() { const c = $('cTabs'), pc = matchMedia('(min-width:900px)').matches; if (pc) { if (c.parentNode !== $('pane-chat')) $('pane-chat').insertBefore(c, $('pane-chat').firstChild); c.classList.remove('inhead'); } else { if (c.parentNode !== $('roomRow')) $('roomRow').insertBefore(c, $('roomCall'));   /* 11/30 上のタブと下のタブをくっつける：もどる・タブ・電話・≡ を1列に */ c.classList.add('inhead'); } }
   matchMedia('(min-width:900px)').addEventListener('change', csubPlace); csubPlace();
   function dashPlace() { const d = $('dash2'); if (!d) return; const pc = matchMedia('(min-width:900px)').matches; const to = pc ? $('vv') : $('sideAibo'); if (d.parentNode !== to) pc ? to.insertBefore(d, to.firstChild) : to.appendChild(d); }
   matchMedia('(min-width:900px)').addEventListener('change', dashPlace);
@@ -2828,8 +2838,14 @@ body.feedfs #feed > .dash{display:none}
   $('dmJump').onclick = () => { dmNear = true; $('dmLog').scrollTo({ top: $('dmLog').scrollHeight, behavior: 'smooth' }); dmJSync(); };
   { const w = $('dmSheet'); let x0 = 0, y0 = 0, dx = 0, on = false, lock = '';   // 11/29 スマホ：人とのトークでも横スワイプが効くように。右へスワイプでもどる（LINE と同じ）
     w.addEventListener('touchstart', e => { if (wide() || e.target.closest('input,textarea,#dmMenuBox,#callPick')) { on = false; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; on = true; lock = ''; w.style.transition = 'none'; }, { passive: true });
-    w.addEventListener('touchmove', e => { if (!on) return; const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0; if (!lock && (Math.abs(mx) > 10 || Math.abs(my) > 10)) lock = Math.abs(mx) > Math.abs(my) * 1.3 && mx > 0 ? 'x' : 'y'; if (lock !== 'x') return; dx = Math.max(0, mx); w.style.transform = 'translateX(' + dx + 'px)'; }, { passive: true });
-    w.addEventListener('touchend', () => { if (!on) return; on = false; w.style.transition = 'transform .2s ease'; if (lock === 'x' && dx > Math.min(110, innerWidth * .28) && dmTh) { w.style.transform = ''; setTimeout(() => { w.style.transition = ''; }, 220); $('dmThBack').click(); } else if (lock === 'x' && dx > Math.min(110, innerWidth * .28)) { w.style.transform = 'translateX(100%)'; setTimeout(() => { w.hidden = true; w.style.transform = ''; w.style.transition = ''; }, 200); } else { w.style.transform = ''; setTimeout(() => { w.style.transition = ''; }, 220); } }); }
+    const pnOn = () => !$('dmPanel').hidden;   // 11/30 左右どちらのスワイプも効くように：左へ＝パネル、右へ＝会話にもどる → スレッドから出る → 一覧へ
+    w.addEventListener('touchmove', e => { if (!on) return; const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0; if (!lock && (Math.abs(mx) > 8 || Math.abs(my) > 8)) lock = Math.abs(mx) > Math.abs(my) * 1.15 ? 'x' : 'y'; if (lock !== 'x') return; dx = mx; if (mx > 0 && !pnOn() && !dmTh) w.style.transform = 'translateX(' + mx + 'px)'; }, { passive: true });
+    w.addEventListener('touchend', () => { if (!on) return; on = false; w.style.transition = 'transform .2s ease'; const th = Math.min(80, innerWidth * .2), back = () => { w.style.transform = ''; setTimeout(() => { w.style.transition = ''; }, 220); };
+      if (lock !== 'x' || Math.abs(dx) < th) return back();
+      if (dx < 0) { back(); if (!pnOn()) dmSegGo('panel'); return; }
+      if (pnOn()) { back(); return dmSegGo('talk'); }
+      if (dmTh) { back(); return $('dmThBack').click(); }
+      w.style.transform = 'translateX(100%)'; setTimeout(() => { w.hidden = true; w.style.transform = ''; w.style.transition = ''; }, 200); }); }
   $('roomBack').onclick = () => { const d = document.querySelector('.dots [data-p="talk"]'); if (d) d.click(); };
   $('roomCall').onclick = () => { $('txt').value = ''; $('cAv').click(); };
   $('roomMenu').onclick = e => { e.stopPropagation(); let k = $('roomMenuBox'); if (k) { k.remove(); return; } k = document.createElement('div'); k.id = 'roomMenuBox'; k.className = 'cmenu2'; k.style.zIndex = 400; k.style.width = '230px';
@@ -2856,6 +2872,7 @@ body.feedfs #feed > .dash{display:none}
   // 人の部屋のタブ：会話・パネル（パネル＝この相手とのスレッドの一覧と、返信の下書き）
   function dmSegGo(t) { document.querySelectorAll('#dmSeg button').forEach(b => b.classList.toggle('on', b.dataset.ds === t)); const pn = t === 'panel'; $('dmPanel').hidden = !pn; $('dmTalk').hidden = pn; $('dmDraft').hidden = true;
     if (pn) { $('dmPanel').innerHTML = '<h4>スレッド</h4>' + thTree() + '<h4>愛棒にたのむ</h4><button type="button" class="postbtn" id="dmPnDraft">返信の下書きを作ってもらう</button>'; $('dmPnDraft').onclick = () => { dmSegGo('talk'); $('dmDraftBtn').click(); }; } }
+  { const h = document.querySelector('#dmSheet .dmh'); if (h && $('dmSeg').parentNode !== h) h.insertBefore($('dmSeg'), $('dmCall')); }   // 11/30 人の部屋も、もどる・タブ・電話・≡ を1列に
   $('dmSeg').onclick = e => { const b = e.target.closest('[data-ds]'); if (b) dmSegGo(b.dataset.ds); };
   $('dmPanel').addEventListener('click', e => { const b = e.target.closest('[data-tl]'); if (!b) return; dmSegGo('talk'); dmThOpen(b.dataset.tl); });
   document.addEventListener('click', e => { const k = $('thList'); if (k && !e.target.closest('#thList,#dmMenuBox')) k.remove(); });
