@@ -2149,8 +2149,20 @@ body.feedfs #feed > .dash{display:none}
     setTimeout(() => obSay((n ? n + 'さん、よろしくね！' : 'うん、あとでも大丈夫。') + 'どのあたりに住んでる？地域の名前だけでいいよ（住所は聞かないよ）。話し方を合わせるね。', b), 250); }
   function obPick(a) { LS.s('hbArea', a[0]); if (!a[1]) { LS.s('hbHogen', 0); return obEnd(); }
     setTimeout(() => obSay(a[0] + 'なんだね！「' + HOGEN[a[1]] + '」でも話せるよ。どうする？', [[HOGEN[a[1]] + 'で話して', () => { LS.s('hbHogen', a[1]); obEnd(); }], ['標準語で', () => { LS.s('hbHogen', 0); obEnd(); }]]), 300); }
-  function obEnd() { LS.s('hbOb', 1); try { helloSync(); } catch (e) {} if (ws && ready) sendRole();
+  // 11/30 はじめのあいさつの中で、愛棒が「ホーム画面に追加」へ案内する（スマホのブラウザで開いているときだけ・1回だけ）
+  const a2hsNeed = () => !wide() && !STANDALONE && !LS.g('hbA2hs', 0);
+  function a2hsHow() { const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), safari = ios && !/CriOS|FxiOS|EdgiOS|Line\//.test(navigator.userAgent), line = /Line\//.test(navigator.userAgent);
+    if (instEv) { instEv.prompt(); instEv.userChoice.then(r => { if (r && r.outcome === 'accepted') obSay('ありがとう！これでホーム画面から、すぐ会いに来てね。'); }).catch(() => {}); instEv = null; return; }
+    obSay(line ? 'LINE の中だと追加できないんだ。右下（または右上）の「︙」から「ブラウザで開く」を押して、Safari や Chrome で開いてから、もう一度やってみてね。'
+      : ios ? (safari ? 'やり方：画面の下にある「共有」ボタン（四角から上向きの矢印）を押して、少し下の「ホーム画面に追加」→ 右上の「追加」。これで、ぼくのアイコンがホーム画面に並ぶよ。' : 'iPhone は Safari で開くと追加できるよ。このページを Safari で開いて、下の「共有」→「ホーム画面に追加」→「追加」してね。')
+      : 'やり方：右上のメニュー（︙）を押して「アプリをインストール」か「ホーム画面に追加」を選んでね。');
+  }
+  function a2hsStep(next) { if (!a2hsNeed()) return next(); LS.s('hbA2hs', 1);
+    setTimeout(() => obSay('ひとつだけおすすめ！ぼくをホーム画面に追加しておくと、アプリみたいにすぐ開けて、画面も広く使えるよ。電話やお知らせも届きやすくなるんだ。', [['やり方を見る', () => { a2hsHow(); setTimeout(next, 1800); }], ['あとで', () => next()]]), 300); }
+  function obEnd() { LS.s('hbOb', 1); try { helloSync(); } catch (e) {} if (ws && ready) sendRole(); a2hsStep(obReady); }
+  function obReady() {
     setTimeout(() => obSay('準備できた！あとから右上のメニュー（パソコンは左下）で変えられるよ。声で話す？それとも文字で？', [['声で話す', () => { sub('aibo'); setTimeout(() => $('talk').click(), 400); }], ['このまま文字で', () => $('txt').focus()]]), 300); }
+  setTimeout(() => { try { if (LS.g('hbOb', 0) && a2hsNeed() && $('name').value.trim() && document.visibilityState === 'visible' && !document.body.classList.contains('giftg') && document.body.classList.contains('onchat') && $('dmSheet').hidden) a2hsStep(() => {}); } catch (e) {} }, 20000);   // 前にあいさつを終えた人にも、1回だけ
   $('tHeadVo').onclick = () => { sub('aibo'); setTimeout(() => $('talk').click(), 300); };
   // はじめに：呼び名と住んでいる地域（→ はじめの方言）。地域は名前だけ（住所は聞かない）
   let hjA = '', hjNext = null;
