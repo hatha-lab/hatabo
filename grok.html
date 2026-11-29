@@ -178,6 +178,7 @@ main{max-width:520px;margin:0 auto;padding:0 16px 32px;min-height:100vh;display:
 .chip{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px}
 .chip .me{width:26px;height:26px;border-radius:50%;border:1.5px dashed #5b6380;display:grid;place-items:center;font-size:12px;color:var(--sub)}
 .chip .pill{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.vsel{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px 0 9px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--sub);font:inherit;font-size:11px;letter-spacing:.03em;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:color .15s,border-color .15s,background .15s}.vsel:hover,.vsel:focus-visible{color:var(--ink);border-color:var(--sub);background:rgba(255,255,255,.08);outline:0}.vsel i{width:6px;height:6px;border-radius:50%;background:#8a90a6;box-shadow:0 0 6px currentColor}.vsel[data-eng=gemini] i{background:#4f8cff;color:#4f8cff}.vsel[data-eng=xai] i{background:#e8a23a;color:#e8a23a}.vsel[data-eng=custom] i{background:#e0517f;color:#e0517f}.vsel svg{width:9px;height:9px;opacity:.6}   /* 11/29 愛棒の画面の小さな声の切りかえ */
 .wave{display:flex;justify-content:center;align-items:center;gap:3px;height:30px;margin:8px 0 0}
 .wave i{display:block;width:3px;height:6px;border-radius:2px;background:var(--hb);transition:height .12s}
 .state{text-align:center;color:var(--hbd);font-size:12px;min-height:1.6em;margin:2px 0 6px}
@@ -866,7 +867,7 @@ body.feedfs #feed > .dash{display:none}
       <div class="dtiles"><button type="button" class="dtile begg" id="bEgg" aria-label="ご縁ガチャ" style="--b0:#e0517f;--b1:#e8a23a"><i class="eggc"><img class="eggb" src="hataboy-face.webp" alt=""><i class="capt"></i><i class="capb"></i><i class="capl"></i></i><b>ご縁ガチャ</b><small>つながるほど、引ける</small></button><button type="button" class="dtile tomap" style="--b0:#3b6cf6;--b1:#24d6c8"><div class="map mini" id="mapMini"></div><b>ご縁マップ</b><small id="mapSum">つながり 0人</small></button><button type="button" class="dtile" data-qa="grow" style="--b0:#1fa77a;--b1:#c8f06a"><i class="dt-ic">🌱</i><b>育てる</b><small>話すほど、育つ</small></button><button type="button" class="dtile" data-qa="market" style="--b0:#7c5cf0;--b1:#24a7e0"><i class="dt-ic">🛍</i><b>マーケット</b><small>愛棒・アプリをさがす</small></button></div>
       <p class="h">プリインストールの愛棒</p><div class="pre"><button type="button" data-say="お店の予約の段取りを手伝って"><i style="background:#3b6cf6">••</i><span><b>予約愛棒</b><small>お店・宿を予約</small></span></button><button type="button" data-say="英語で話す練習がしたい"><i style="background:#3fb37f">••</i><span><b>翻訳愛棒</b><small>多言語・方言</small></span></button><button type="button" data-say="今週の予定を整理したい"><i style="background:#e8a23a">••</i><span><b>スケジュール愛棒</b><small>予定を調整</small></span></button><button type="button" data-say="議事録をとってほしい"><i style="background:#7c5cf0">••</i><span><b>議事録愛棒</b><small>会議をまとめる</small></span></button></div></div>
     <div class="vcol">
-    <div class="chip"><div class="me" id="meDot">あ</div><span class="pill" id="who">あなた</span></div>
+    <div class="chip"><div class="me" id="meDot">あ</div><span class="pill" id="who">あなた</span><button type="button" class="vsel" id="vSel" aria-label="声をえらぶ"><i></i><span id="vSelN">声</span><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3.8 5 6.6 8 3.8"/></svg></button></div>
     <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="state" id="state">ボタンを押すと、マイクを使います</div>
     <div class="ring"><div id="stage" aria-label="ハタボーイ"></div></div>
@@ -2227,7 +2228,7 @@ body.feedfs #feed > .dash{display:none}
   const THINK_C = { N: 0, X: 0.1, G: 2, Z: 4 }, VOICE_M = { gemini: 5, xai: 12 };
   const VDESC = { text: '文字だけ：声を使わず、文字でやりとり。減るのは考える分だけ（いちばん長く使えます）', gemini: 'スタンダード：リアルタイムで話す・割りこめる。つないでいる1分で5クレジット', xai: 'プレミアム：いちばん自然な声。つないでいる1分で12クレジット', custom: 'カスタム：自分の声で読み上げ。端末で聞きとるので割りこめず、少し待ちます。返事1回で約0.75＋考える分' };
   const rateOf = (v, t) => v === 'text' ? THINK_C[t] + '／回' : v === 'custom' ? (1.5 + THINK_C[t] * 2).toFixed(1).replace(/\.0$/, '') + '／分' : (VOICE_M[v] + THINK_C[t] / 2).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + '／分';
-  function mChipFill() { const c = $('mChip'); if (c) c.innerHTML = esc(MNAME[THINK()] || 'Z') + '<em>・' + VNAME[ENG()] + '</em> ▾'; }
+  function mChipFill() { const c = $('mChip'); if (c) c.innerHTML = esc(MNAME[THINK()] || 'Z') + '<em>・' + VNAME[ENG()] + '</em> ▾'; const v = $('vSel'); if (v) { v.dataset.eng = ENG(); $('vSelN').textContent = VNAME[ENG()]; } }
   function mMenuClose() { const m = $('mMenu'); if (m) m.remove(); }
   async function myvCheck() { const j = await api('/grok/myvoice', { get: 1 }).catch(() => ({})); if (!j.id) tip('カスタムの声がまだありません。設定の「自分の声」で、ElevenLabs の Voice ID を登録してください（それまではふだんの声で読みます）'); }
   function mMenuDraw(m) { const v0 = ENG(), t0 = THINK();
@@ -2237,8 +2238,12 @@ body.feedfs #feed > .dash{display:none}
     m.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); let fix = ''; try { if (b.dataset.t) { localStorage.setItem('grokTier', b.dataset.t); if (b.dataset.t === 'N' && ['text', 'custom'].includes(ENG())) { localStorage.setItem('hbVoiceEng', 'xai'); fix = '声だけは、スタンダードかプレミアムで話します（プレミアムにしました）'; } }
       if (b.dataset.v) { localStorage.setItem('hbVoiceEng', b.dataset.v); if (THINK() === 'N' && ['text', 'custom'].includes(b.dataset.v)) { localStorage.setItem('grokTier', 'X'); fix = VNAME[b.dataset.v] + 'は考える AI が答えるので、X にしました'; } } } catch (x) {} try { tierFill(); engFill(); vmodeFill(); } catch (x) {} mChipFill(); mMenuDraw(m);
       if (fix) tip(fix); else if (b.dataset.v === 'custom') myvCheck(); else if (b.dataset.v) tip(VNAME[b.dataset.v] + 'にしました' + (ws ? '（次に話しはじめたときから）' : '')); }); }
-  $('mChip').onclick = e => { e.stopPropagation(); if ($('mMenu')) return mMenuClose(); const m = document.createElement('div'); m.id = 'mMenu'; mMenuDraw(m);
-    document.body.appendChild(m); const r = $('mChip').getBoundingClientRect(); m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px'; };
+  function mMenuOpen(el, e) { e.stopPropagation(); if ($('mMenu')) return mMenuClose(); const m = document.createElement('div'); m.id = 'mMenu'; mMenuDraw(m);
+    document.body.appendChild(m); const r = el.getBoundingClientRect();
+    if (r.top < innerHeight / 2) { m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; }   // 上にあるボタン（愛棒の画面）は下に開く
+    else { m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px'; } }
+  $('mChip').onclick = e => mMenuOpen($('mChip'), e);
+  if ($('vSel')) $('vSel').onclick = e => mMenuOpen($('vSel'), e);   // 11/29 愛棒の画面からも、声とモデルを選べる
   document.addEventListener('click', e => { if ($('mMenu') && !e.target.closest('#mMenu')) mMenuClose(); });
   document.querySelectorAll('#tierBtns button,#engBtns button').forEach(b => b.addEventListener('click', mChipFill));
   mChipFill();
