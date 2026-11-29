@@ -113,7 +113,8 @@ html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
 /* 11/29 PC：人とのトークを開いているとき、右の愛棒の上に「壁打ち」（相手には見えない相談） */
 /* 11/29 送られた愛棒のURL（ログインなし）：愛棒が大きく出る画面だけ。左の列・トーク・タブは出さず、上に「自分の愛棒を作る」 */
 body.giftg #pane-talk,body.giftg #pane-chat,body.giftg #pane-feed,body.giftg #sideTabs,body.giftg #cTabs,body.giftg #dots,body.giftg .top .tr{display:none !important}body.giftg #toTalk,body.giftg #sideAibo .prz{display:none !important}body.giftg .panes{display:block !important;overflow:hidden !important}body.giftg #pane-side{display:flex !important;flex-direction:column;width:100% !important;max-width:620px;height:100%;margin:0 auto;border:0 !important;overflow-y:auto}
-.giftban{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(79,140,255,.18),rgba(224,81,127,.14));border:1px solid rgba(79,140,255,.35)}.giftban span{flex:1;font-size:13px;line-height:1.5}.giftban b{display:block;font-size:14px}.giftban button{flex:none;border:0;background:#fff;color:#111;font:inherit;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer}.giftban[hidden]{display:none}.giftban em{font-style:normal;display:block}.giftban a{display:inline-block;margin-top:4px;font-size:12px;color:#9ec1ff}.giftins{margin:4px 12px 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);font-size:13px;line-height:1.6;color:var(--sub)}.giftins[hidden]{display:none}.giftins b{color:var(--ink)}.giftring{display:grid;place-items:center}.giftring #stage{display:none}.giftface{width:58%;aspect-ratio:1;filter:drop-shadow(0 10px 30px rgba(79,140,255,.35))}.giftface svg{width:100%;height:100%}
+.giftban{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(79,140,255,.18),rgba(224,81,127,.14));border:1px solid rgba(79,140,255,.35)}.giftban span{flex:1;font-size:13px;line-height:1.5}.giftban b{display:block;font-size:14px}.giftban button{flex:none;border:0;background:#fff;color:#111;font:inherit;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer}.giftban[hidden]{display:none}.giftban em{font-style:normal;display:block}.giftban a{display:inline-block;margin-top:4px;font-size:12px;color:#9ec1ff}.giftbar{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom))}body.giftg #sideAibo .ring{width:min(52vw,210px)}body.giftg #sideAibo .chip{display:none}.giftbar #gbGo{width:100%;max-width:360px;border:0;background:#fff;color:#111;font:inherit;font-weight:800;font-size:15px;padding:13px;border-radius:999px;cursor:pointer;box-shadow:0 6px 24px rgba(79,140,255,.25)}.giftbar #gbGo[hidden]{display:none}.giftbar .giftins{margin:0;max-width:360px}
+.giftins{margin:4px 12px 0;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);font-size:13px;line-height:1.6;color:var(--sub)}.giftins[hidden]{display:none}.giftins b{color:var(--ink)}.giftring{display:grid;place-items:center}.giftring #stage{display:none}.giftface{width:58%;aspect-ratio:1;filter:drop-shadow(0 10px 30px rgba(79,140,255,.35))}.giftface svg{width:100%;height:100%}
 #sideThread{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}#sideThread[hidden]{display:none}#sideThread .dmcoach{flex:1;max-height:none}
 .dmcoach{flex:0 0 auto;margin:6px 10px 8px;padding:10px;border:1px solid var(--line);border-radius:16px;background:rgba(79,140,255,.06);display:flex;flex-direction:column;gap:8px;max-height:46vh}.dmcoach[hidden]{display:none}.dch b{display:block;font-size:13px}.dch small{font-size:11px;color:var(--sub)}.dcchips{display:flex;gap:5px;flex-wrap:wrap}.dcchips button{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer}.dcchips button:hover{border-color:#4f8cff}.dclog{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0}.dclog:empty{display:none}.dclog p{margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap}.dclog p.q{color:var(--sub);font-size:12px}.dclog p.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.dclog p.a button{display:block;margin-top:6px;border:1px solid #4f8cff;background:transparent;color:#4f8cff;font:inherit;font-size:11px;border-radius:999px;padding:2px 10px;cursor:pointer}.dcf{display:flex;gap:6px}.dcf input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px}.dcf button{border:0;background:#4f8cff;color:#fff;border-radius:50%;width:32px;height:32px;font-weight:800;cursor:pointer}
 #sideAibo{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow-y:auto}@media (min-width:900px){#pane-pnl{display:none !important}}#sideAibo[hidden],#sidePanel[hidden]{display:none}
@@ -1280,7 +1281,7 @@ body.feedfs #feed > .dash{display:none}
     let answer = 'ごめんなさい、いまは答えが見つかりませんでした。';
     try {
       const talk = turns.slice(-14).map(x => x.who + '：' + x.text.trim()).join('\n');
-      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, question, talk, name: $('name').value.trim() }) });
+      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: GA && !WT ? GA : undefined, k: key, t: tok, wt: WT, question, talk, name: $('name').value.trim() }) });
       const j = await r.json().catch(() => ({})); if (j.answer) answer = j.answer;
       if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。URLは読み上げず、「画面にリンクを出しました」と一言だけ言う）'; }
     } catch (e) {}
@@ -1319,8 +1320,9 @@ body.feedfs #feed > .dash{display:none}
       note('エラー：' + em); return; }
   }
   async function start() {
-    key = tok || WT ? '' : $('key').value.trim(); if (!key && !tok && !WT) { state('先にGoogleでログインしてください'); return; }
-    if (!$('name').value.trim()) { state('先に、呼び名を教えてください'); try { obStart(); } catch (e) {} return; }   // 名前の欄はかくれているので、スレッドで愛棒が聞く
+    const gg = !!GA && !WT;   // 11/29 送られた愛棒（ログインなし）：ログインも呼び名もいらない（サーバーが別の呼び名をつける）
+    key = tok || WT ? '' : $('key').value.trim(); if (!key && !tok && !WT && !gg) { state('先にGoogleでログインしてください'); return; }
+    if (!gg && !$('name').value.trim()) { state('先に、呼び名を教えてください'); try { obStart(); } catch (e) {} return; }   // 名前の欄はかくれているので、スレッドで愛棒が聞く
     if (key) put('liveKey', key); put('liveName', $('name').value.trim());
     sayStop();   // 案内や読みあげの声が鳴っていたら止める（マイクが拾って愛棒の話をさえぎらないように）
     $('talk').disabled = true; state('つないでいます…'); uiOff = false; uiAdded = false; lastErr = ''; turns = []; ready = false; quiet = false; quietAfter = 0; minFrom = -1;
@@ -1331,7 +1333,7 @@ body.feedfs #feed > .dash{display:none}
       try { dest = ctx.createMediaStreamDestination(); spk = spk || Object.assign(document.createElement('audio'), { autoplay: true, playsInline: true }); spk.setAttribute('playsinline', ''); spk.srcObject = dest.stream; spk.play().catch(() => {}); } catch (e) { dest = null; }
       await ctx.resume();
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); mic.getAudioTracks().forEach(t => t.enabled = !muted);
-      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, tier: TIER(), brain: THINK() === 'N' ? 'off' : '', eng: ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || mainVoice(), name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' }) });
+      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, ga: gg ? GA : undefined, tier: TIER(), brain: THINK() === 'N' ? 'off' : '', eng: ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || mainVoice(), name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' }) });
       const j = await r.json().catch(() => ({}));
       if (j.save) { note(j.error || '節約の声で話します'); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); setTimeout(() => saveStart(), 50); return; }   // 11/29 X か、今日の分を使い切ったら節約の声へ
       if (!r.ok || !j.token) throw new Error(j.error || ('つなげませんでした（' + r.status + '）'));
@@ -1430,7 +1432,7 @@ body.feedfs #feed > .dash{display:none}
   let svOn = false, svRec = null, svBusy = false;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function saveStart() { if (!SR) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
-    if (!$('name').value.trim()) { state('先に、呼び名を教えてください'); obStart(); return; }
+    if (!(GA && !WT) && !$('name').value.trim()) { state('先に、呼び名を教えてください'); obStart(); return; }
     svOn = true; sayUnlock(); $('talk').classList.add('on'); try { $('talkL').textContent = 'おわる'; } catch (e) {} state('節約モードで聞いています（話しおわると、答えを読み上げます）'); orbSync(); saveListen(); }
   function saveStop() { svOn = false; svBusy = false; try { svRec && svRec.abort(); } catch (e) {} svRec = null; sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); }
   function saveListen() { if (!svOn || svBusy) return; const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1; let got = '';
@@ -2329,7 +2331,8 @@ body.feedfs #feed > .dash{display:none}
     if (GONLY) document.body.classList.add('giftg');
     setTimeout(() => { openBot(Object.assign({}, j.bot, { temp: true })); note((j.from || 'だれか') + 'さんから、愛棒「' + j.bot.name + '」が届きました'); if (j.msg) say(j.bot.name, j.msg);
       if (document.body.classList.contains('giftg')) { $('gbT').textContent = (j.from || 'だれか') + 'さんから、愛棒「' + j.bot.name + '」が届きました';
-        if (GONLY) { $('gbS').textContent = STANDALONE ? 'いつでもここで話せます' : 'このページで話せます。アプリにすると、いつでもすぐ開けます'; $('gbGo').textContent = 'アプリをインストール'; $('gbGo').hidden = STANDALONE; $('gbMine').hidden = false; } $('giftBan').hidden = false; sideShow('aibo'); $('aname').textContent = j.bot.name + '（' + (j.from || 'だれか') + 'さんの愛棒）';
+        if (GONLY) { const bar = document.createElement('div'); bar.className = 'giftbar'; bar.append($('gbGo'), $('giftIns')); $('sideAibo').appendChild(bar);   // アプリをインストールは、いちばん下に
+          $('gbS').textContent = STANDALONE ? 'いつでもここで話せます' : 'このページで話せます。アプリにすると、いつでもすぐ開けます'; $('gbGo').textContent = 'アプリをインストール'; $('gbGo').hidden = STANDALONE; $('gbMine').hidden = false; } $('giftBan').hidden = false; sideShow('aibo'); $('aname').textContent = j.bot.name + '（' + (j.from || 'だれか') + 'さんの愛棒）';
         if (j.bot.name !== 'ハタボーイ') { const r = document.querySelector('#sideAibo .ring'); if (r && !r.querySelector('.giftface')) { r.classList.add('giftring'); r.insertAdjacentHTML('beforeend', '<div class="giftface">' + bot(j.bot.s || 0, j.bot.c || 0) + '</div>'); } } if (!wide()) go('side'); if (j.msg) { try { $('cap').textContent = j.msg; } catch (e) {} } } }, 1500); })();   // 11/29 ログインなしのときは、愛棒が大きく出る画面だけ
   if ($('gbMine')) $('gbMine').onclick = e => { e.preventDefault(); $('gate').hidden = false; };
   // 11/29 愛棒だけ：「アプリをインストール」。Chrome・Android はそのまま入れる画面、iPhone は「ホーム画面に追加」のやり方を出す
