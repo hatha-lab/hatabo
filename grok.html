@@ -125,7 +125,7 @@ body.gonly #orb{display:none !important}   /* 11/29 送られた愛棒だけの�
 #sidePanel{flex:1;min-height:0;overflow-y:auto}
 #sideAibo .ring{width:min(62vw,240px)}
 @media (min-width:900px){ #pane-side{border-left:1px solid var(--line)} body.nS #pane-chat #cTabs{display:flex !important;margin:0 auto 8px} body:not(.nC):not(.dmon) #sideTabs [data-cs=thread]{display:none} body.dmon #sideTabs [data-cs=aibo]{display:none} #sideTabs{width:min(240px,80%) !important} }
-@media (min-width:900px){ body.nC #sideTabs{width:min(380px,92%) !important} #dots [data-p=feed]{display:none} body.sfeed #pane-side{display:none !important} body:not(.sfeed) #pane-feed{display:none !important} #pane-feed #sideTabs{margin:0 auto 8px;display:flex} #pane-feed{border-left:1px solid var(--line)} }
+@media (min-width:900px){ body.nC #sideTabs{width:min(380px,92%) !important} body.sfeed #pane-side{display:none !important} body:not(.sfeed) #pane-feed{display:none !important} #pane-feed #sideTabs{margin:0 auto 8px;display:flex} #pane-feed{border-left:1px solid var(--line)} }
 @media (max-width:899px){ .csub [data-cs=feed]{display:none} #sideAibo .bnr{display:none} }
 @media (max-width:899px){ #pHome{display:none} body.phome #pHome{display:block;position:fixed;left:0;right:0;top:var(--hh,118px);bottom:0;z-index:14;overflow-y:auto;background:var(--bg);padding:12px 16px calc(24px + env(safe-area-inset-bottom));animation:phin .22s ease-out} body.phome #pHome .dash2{display:block} body.phome #hdr .logo img{box-shadow:0 0 0 2px #3b6cf6;border-radius:50%} @keyframes phin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}} }
 @media (max-width:899px){ #pane-side{padding-top:calc(var(--hh,118px) + 8px) !important}
@@ -260,6 +260,8 @@ body{overflow:hidden}
 main{max-width:none;padding:0;height:100dvh;display:flex;flex-direction:column}
 .top{position:relative;padding:10px 16px 6px;flex:0 0 auto}
 .dots{display:flex;justify-content:center;gap:6px;padding:0 0 6px;flex:0 0 auto}
+.raillbl{font-size:10px !important;letter-spacing:.06em}
+@media (min-width:900px){body.nR #rail{display:none !important}}
 .dots .aib{color:var(--ink);background:linear-gradient(90deg,rgba(59,108,246,.28),rgba(36,214,200,.22))}.aimenu .aif{width:26px;height:26px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-style:normal}.aimenu .aif img,.aimenu .aif svg{width:100%;height:100%}.aimenu button span{display:flex;flex-direction:column;line-height:1.3}.aimenu button small{font-size:11px;color:var(--sub);margin:0}.aimenu .aiomk{background:rgba(59,108,246,.16);border-radius:12px}.aimenu .aiomk i{font-style:normal;color:#7fb0ff}.aifab{display:none;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:56px;height:56px;border-radius:50%;border:2px solid #3b6cf6;background:#0b0e17;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}.aifab img{width:100%;height:100%}body.fsdoc .aifab{display:block}
 .dots button{border:0;background:transparent;color:var(--sub);font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer}
 .dots button.on{background:var(--card2);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
@@ -864,7 +866,7 @@ body.feedfs #feed > .dash{display:none}
     <div class="cmenu2" id="cMenu2" hidden><p class="cmh ct">つながる</p><button type="button" data-cm="talk"><i>💬</i>新しいトーク</button><button type="button" data-cm="friend"><i>＋</i>友だち追加</button><button type="button" data-cm="group"><i>👥</i>グループ作成<small>メールで招く</small></button><button type="button" data-cm="give"><i>🎁</i>愛棒を渡す<small>URL・QR</small></button><p class="cmh cr">つくる</p><button type="button" data-cm="post"><i>📷</i>投稿</button><button type="button" data-cm="draft"><i>📝</i>新しいたたき台</button><button type="button" data-cm="aibo"><i>✦</i>愛棒の追加</button></div>
   </header>
   <div class="ttl" id="ttl" hidden>愛棒</div>
-  <nav class="dots" id="dots" aria-label="画面"><button type="button" data-p="talk">Talk</button><button type="button" class="on" data-p="chat">Chat</button><button type="button" data-p="feed">Feed</button><button type="button" id="aiBtn" class="aib" aria-haspopup="true">AIBOT</button></nav>
+  <nav class="dots" id="dots" aria-label="画面"><button type="button" id="aiBtn" class="aib" aria-haspopup="true">AIBOT</button><button type="button" data-p="talk">Talk</button><button type="button" class="on" data-p="chat">Chat</button><button type="button" data-p="feed">Feed</button></nav>
   <button type="button" id="aiFab" class="aifab" aria-label="AIBOT"><img src="hataboy-face.webp" alt=""></button>
   <div class="cmenu2 aimenu" id="aiMenu" hidden></div>
 
@@ -872,8 +874,8 @@ body.feedfs #feed > .dash{display:none}
 
   <div class="panes" id="panes">
   <section class="pane" id="pane-talk">
-  <aside class="rail" id="rail" aria-label="愛棒">
-    <p>愛棒</p>
+  <aside class="rail" id="rail" aria-label="AIBOT">
+    <p class="raillbl">AIBOT</p>
     <button type="button" data-r="voice" class="rhb"><i style="background:transparent;box-shadow:0 0 0 2px #3b6cf6;overflow:hidden"><img src="hataboy-face.webp" alt="" style="width:44px;height:44px"></i>ハタボーイ</button>
     <div id="railBots"></div>   <!-- 11/29 作った愛棒は、ハタボーイのすぐ下（ピン留め → 新しい順） -->
     <button type="button" class="slot" data-mk="予約" data-col="#e8a23a"><i style="background:#e8a23a">＋</i>予約</button>
@@ -1547,7 +1549,7 @@ body.feedfs #feed > .dash{display:none}
   function colsSync() { const h = LS.g('hbHideCols', []).filter(x => !wide() || (x !== 'nS' && x !== 'nF')); Object.values(colKey).forEach(c => document.body.classList.toggle(c, wide() && h.includes(c)));
     if (wide()) { const W = { talk: 'var(--wl,300px)', chat: 'minmax(340px,1fr)', side: document.body.classList.contains('sidewide') ? 'minmax(420px,1.2fr)' : 'var(--ws,380px)', feed: 'var(--ws,380px)' }, vis = ['talk', 'chat', sideMode === 'feed' ? 'feed' : 'side'].filter(p => !h.includes(colKey[p]) || p === 'side' || p === 'feed');
       let t = vis.map(p => W[p]); if (!vis.includes('chat')) t[t.length - 1] = 'minmax(0,1fr)'; panesEl.style.setProperty('grid-template-columns', t.join(' '), 'important'); } else panesEl.style.removeProperty('grid-template-columns');
-    if (wide()) dotBtns.forEach(b => b.classList.toggle('on', !h.includes(colKey[b.dataset.p]))); }
+    if (wide()) dotBtns.forEach(b => b.classList.toggle('on', b.dataset.p === 'feed' ? sideMode === 'feed' : !h.includes(colKey[b.dataset.p]))); try { railSync(); } catch (e) {} }
   // 11/29 AIBOT：上の Talk・Chat・Feed のとなり。押すと、おまかせと自分の愛棒の一覧（えらぶと、その愛棒と話す）。全画面のときは右下に丸く浮かぶ
   function aiMenuOpen(fab) { const m = $('aiMenu'); if (!m.hidden) { m.hidden = true; return; } $('cMenu2').hidden = true; $('avMenu').hidden = true;
     const B = LS.g('hbBots', []), row = (k, face, nm, sub) => '<button type="button" data-ai="' + esc(k) + '"><i class="aif">' + face + '</i><span>' + esc(nm) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>';
@@ -1556,11 +1558,14 @@ body.feedfs #feed > .dash{display:none}
     m.hidden = false;
     m.querySelectorAll('[data-ai]').forEach(b => b.onclick = e => { e.stopPropagation(); m.hidden = true; const k = b.dataset.ai;
       if (k === 'omk') { if (!guideOn) $('rHelp').onclick(); else toTop(); } else if (k === 'hb') { toHataboy(); go(wide() ? 'chat' : 'chat'); } else if (k === 'mk') $('mkBot').click(); else { const x = B[+k.slice(1)]; if (x) { openBot(x); go('chat'); } } }); }
-  $('aiBtn').onclick = e => { e.stopPropagation(); aiMenuOpen(false); };
+  // 11/29 パソコン：AIBOT は、左の帯（愛棒の列）を出す／しまう（Talk・Chat と同じ）。トークの列ごとしまっているときと、スマホは、一覧のメニューを開く
+  function railSync() { const off = wide() && LS.g('hbRailHide', 0); document.body.classList.toggle('nR', !!off); $('aiBtn').classList.toggle('on', wide() && !off && !document.body.classList.contains('nT')); }
+  $('aiBtn').onclick = e => { e.stopPropagation(); if (wide() && !document.body.classList.contains('nT')) { LS.s('hbRailHide', LS.g('hbRailHide', 0) ? 0 : 1); railSync(); window.dispatchEvent(new Event('resize')); return; } aiMenuOpen(false); };
+  setTimeout(railSync, 0); addEventListener('resize', () => setTimeout(railSync, 200));
   $('aiFab').onclick = e => { e.stopPropagation(); aiMenuOpen(true); };
   document.addEventListener('click', e => { if (!e.target.closest('#aiMenu')) $('aiMenu').hidden = true; });
   document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fsdoc', document.fullscreenElement === document.documentElement));
-  dotBtns.forEach(b => b.onclick = () => { if (!wide()) return go(b.dataset.p);
+  dotBtns.forEach(b => b.onclick = () => { if (!wide()) return go(b.dataset.p); if (b.dataset.p === 'feed') { sideShow(sideMode === 'feed' ? 'aibo' : 'feed'); colsSync(); return; }   /* 11/29 パソコンも AIBOT・Talk・Chat・Feed の並び。Feed は右の列をフィードにする／もどす */
     const c = colKey[b.dataset.p], cs = [c], h = LS.g('hbHideCols', []), nh = h.includes(c) ? h.filter(x => !cs.includes(x)) : h.concat(cs);
     if (PANES.every(p => nh.includes(colKey[p]))) return; LS.s('hbHideCols', nh); colsSync(); window.dispatchEvent(new Event('resize')); if (b.dataset.p === 'feed' || b.dataset.p === 'talk') loadFeed(); });
   setTimeout(colsSync, 0); window.addEventListener('resize', () => { clearTimeout(window.__cs); window.__cs = setTimeout(colsSync, 150); });
