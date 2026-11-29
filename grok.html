@@ -1853,7 +1853,7 @@ body.feedfs #feed > .dash{display:none}
     const p = new URLSearchParams(location.search); p.delete('f'); history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
     const j = await api('/grok/qradd', { f }).catch(() => ({}));
     if (j.ok && !j.self && ga && j.key) { const G = LS.g('hbTalkGot', {}); G[j.key] = { a: ga }; LS.s('hbTalkGot', G); }   // 11/29 友だちになって渡された愛棒は、その人とのトークの案内役に
-    if (j.ok && !j.self) { feedAt = 0; await loadFeed(true).catch(() => {}); try { const S = LS.g('hbFr', []); if (!S.includes(j.key)) LS.s('hbFr', S.concat(j.key)); } catch (e) {} go('talk'); fToast(j.key, j.name); }
+    if (j.ok && !j.self) { feedAt = 0; await loadFeed(true).catch(() => {}); try { const S = LS.g('hbFr', []); if (!S.includes(j.key)) LS.s('hbFr', S.concat(j.key)); } catch (e) {} if (!ga) go('talk'); fToast(j.key, j.name); }   /* 11/29 愛棒といっしょに届いたときは、まず届いた愛棒と話す（トーク一覧へは飛ばない） */
     else if (j.error) note(j.error); }
   // PCのダッシュボード
   function dashFill() { const h = new Date().getHours(), n = $('name').value.trim(), m = (feedData && feedData.me) || {};
