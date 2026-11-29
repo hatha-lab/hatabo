@@ -372,6 +372,8 @@ body.offi #log .row.hb::before{background:#fff url(hathabo-emblem-w.webp) center
 @keyframes pop{from{transform:scale(.1) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
 .first1 b{display:block;font-size:16px;margin-bottom:4px}.first1 small{color:var(--sub);font-size:12px}
 .cbar{display:flex;align-items:center;gap:8px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px}
+.mchip{flex:none;border:0;background:transparent;color:var(--sub);font:inherit;font-size:12px;padding:6px 4px;cursor:pointer;white-space:nowrap}.mchip:hover{color:var(--ink)}.mchip em{font-style:normal;opacity:.75}@media (max-width:420px){.mchip em{display:none}}
+#mMenu{position:fixed;z-index:60;min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.35)}#mMenu p{margin:4px 8px 6px;font-size:11px;color:var(--sub)}#mMenu button{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left}#mMenu button:hover{background:color-mix(in srgb,var(--line) 60%,transparent)}#mMenu button small{color:var(--sub);font-size:11px}#mMenu button.on{font-weight:800}#mMenu button.on::after{content:'✓';margin-left:6px}
 .cbar input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:16px;padding:8px 4px}
 .cplus{width:38px;height:38px;border-radius:50%;border:0;background:#1d2130;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;flex:0 0 38px}
 .cav{width:42px;height:42px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;flex:0 0 42px;display:grid;place-items:center;color:#fff}
@@ -898,7 +900,7 @@ body.feedfs #feed > .dash{display:none}
       <div class="hsug" id="hsug"></div></div>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="cmenu" id="cMenu" hidden><div class="attach"><button type="button" data-att="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>写真・画像</button><button type="button" data-att="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>カメラ</button><button type="button" data-att="file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>ファイル</button><button type="button" data-att="dir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>フォルダ</button></div><input type="file" id="attImg" accept="image/*,application/pdf" multiple hidden><input type="file" id="attCam" accept="image/*" capture="environment" hidden><input type="file" id="attFile" multiple hidden><input type="file" id="attDir" webkitdirectory multiple hidden><p class="hint">押すと入力欄に入ります。黙っているときは「ハタボーイ」と呼ぶと戻ります。</p><div class="chips2"><button type="button" data-in="これを覚えて：">覚えて</button><button type="button" data-in="しばらく黙ってて">黙ってて</button><button type="button" data-in="議事録とって">議事録とって</button><button type="button" data-in="ここまでをまとめて">まとめて</button><button type="button" data-in="事務局に伝えて：">事務局に伝えて</button><button type="button" data-in="くわしく調べて：">くわしく調べる</button><button type="button" data-pl>プラグイン</button></div></div>
-    <form class="cbar" id="sendF"><button type="button" class="cplus" id="cPlus" aria-label="ほかの機能">＋</button><input id="txt" autocomplete="off" placeholder="文字でも話せます"><button type="submit" class="cav" id="cAv" aria-label="送る・声で話す"><span class="cavi" id="cAvI"><img src="hataboy-face.webp" alt=""></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button></form>
+    <form class="cbar" id="sendF"><button type="button" class="cplus" id="cPlus" aria-label="ほかの機能">＋</button><input id="txt" autocomplete="off" placeholder="文字でも話せます"><button type="button" class="mchip" id="mChip" aria-label="AI と声をえらぶ"></button><button type="submit" class="cav" id="cAv" aria-label="送る・声で話す"><span class="cavi" id="cAvI"><img src="hataboy-face.webp" alt=""></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button></form>
     <div id="mins"></div>
     </div>
     </div>
@@ -947,7 +949,7 @@ body.feedfs #feed > .dash{display:none}
       
       </div>
     <p class="sgh">愛棒</p>
-    <div class="sgrp"><button type="button" class="srow" data-st="vmode"><em>🎙️</em><span class="st"><b>声のしくみ</b><small id="stVmodeSub">最上位：リアルタイムで聞いて話す（1分 約12円）</small></span><span class="sv" id="stVmode">最上位</span></button><button type="button" class="srow" data-st="tier"><em>🧠</em><span class="st"><b>AIのかしこさ</b><small>押すたびに X・G・Z</small></span><span class="sv" id="stTier">Z</span></button>
+    <div class="sgrp"><button type="button" class="srow" data-st="vmode"><em>🎙️</em><span class="st"><b>声のしくみ</b><small id="stVmodeSub">最上位：リアルタイムで聞いて話す（1分 約12円）</small></span><span class="sv" id="stVmode">最上位</span></button><button type="button" class="srow" data-st="myvoice"><em>🗣️</em><span class="st"><b>自分の声</b><small>愛棒の読み上げを、自分の声に（ElevenLabs）</small></span><span class="sv" id="stMyv">なし</span></button><button type="button" class="srow" data-st="tier"><em>🧠</em><span class="st"><b>AIのかしこさ</b><small>押すたびに X・G・Z</small></span><span class="sv" id="stTier">Z</span></button>
       <button type="button" class="srow" data-st="area"><em>🗾</em><span class="st"><b>地域・話し方（方言）</b></span><span class="sv" id="stArea">標準語</span><i>›</i></button>
       <button type="button" class="srow" data-st="guide"><em>🗣</em><span class="st"><b>声の案内</b><small>見ているところに合わせて、愛棒が声で案内</small></span><span class="tog" id="stGuide"></span></button>
       <button type="button" class="srow" data-st="android"><em>📱</em><span class="st"><b>Android の声の案内</b><small>ほかのアプリも、愛棒が案内（テスト版）</small></span><i>›</i></button>
@@ -957,6 +959,9 @@ body.feedfs #feed > .dash{display:none}
       <button type="button" class="srow" data-st="notice"><em>🔔</em><span class="st"><b>通知</b></span><i>›</i></button>
       <button type="button" class="srow" data-st="privacy"><em>🔒</em><span class="st"><b>プライバシー</b><small>覚えたことを見る・消す</small></span><i>›</i></button>
       <button type="button" class="srow" data-st="help"><em>❓</em><span class="st"><b>使い方</b></span><i>›</i></button></div>
+    <div id="myvBox" hidden style="margin:6px 2px 10px;font-size:13px;line-height:1.7"><ol style="margin:0 0 6px 18px;padding:0"><li>elevenlabs.io で「Voices」→「Add a new voice」→「Instant Voice Clone」</li><li>自分の声を1〜2分録音（または音声ファイル）して作る</li><li>できた声の「Voice ID」をコピーして、下に貼る</li></ol>
+      <div style="display:flex;gap:6px"><input id="myvId" placeholder="Voice ID" style="flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)"><button type="button" class="gscopy" id="myvSave">保存</button><button type="button" class="gscopy" id="myvTry">試しに聞く</button></div>
+      <label style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="myvUse"> ハタボーイの読み上げ（節約の声・声を聴く）を自分の声にする</label><small style="color:var(--sub)">リアルタイムの声（スタンダード・プレミアム）は、それぞれの会社の声のままです。この声は本人だけが使えます。</small></div>
     <p class="note" id="stMsg"></p>
     <div class="sgrp"><button type="button" class="srow danger" data-st="out"><span class="st"><b>ログアウト</b></span></button></div>
   </div>
@@ -1102,8 +1107,8 @@ body.feedfs #feed > .dash{display:none}
     <div class="card set">
       <p class="h">料金・お支払い</p><div class="paylinks"><button type="button" class="pl1" data-sheet="planSheet"><b>料金・お支払い</b><small>Free・Pro・Max・エース</small></button><button type="button" class="pl1" data-sheet="planSheet"><b>トッピング</b><small>返事・声・使い放題</small></button></div>
       <p class="h">設定</p>
-      <div class="tierset"><span>AIのかしこさ</span><div id="tierBtns"><button type="button" data-tier="X">X<small>Haiku</small></button><button type="button" data-tier="G">G<small>Sonnet</small></button><button type="button" data-tier="Z">Z<small>Opus</small></button></div></div>
-      <div class="tierset"><span>声の係</span><div id="engBtns"><button type="button" data-eng="xai">xAI<small>1分 約12円</small></button><button type="button" data-eng="gemini">Gemini<small>1分 約5円</small></button></div></div>
+      <div class="tierset"><span>AIのかしこさ</span><div id="tierBtns"><button type="button" data-tier="X">X<small>速い</small></button><button type="button" data-tier="G">G<small>バランス</small></button><button type="button" data-tier="Z">Z<small>賢い</small></button></div></div>
+      <div class="tierset"><span>声</span><div id="engBtns" style="flex-wrap:wrap;justify-content:flex-end"><button type="button" data-eng="text">文字だけ<small>声なし</small></button><button type="button" data-eng="gemini">スタンダード<small>1分 5</small></button><button type="button" data-eng="xai">プレミアム<small>1分 12</small></button><button type="button" data-eng="custom">カスタム<small>自分の声</small></button></div></div>
       <div class="setl"><button type="button" data-set="voice">声（話すときの声・端末の声に切りかえ）</button><button type="button" data-set="notice">通知</button><button type="button" data-set="privacy">プライバシー（覚えたことを見る・消す）</button><button type="button" data-set="help">使い方</button></div>
       <p class="note" id="setMsg"></p>
     </div>
@@ -1309,8 +1314,8 @@ body.feedfs #feed > .dash{display:none}
       curEng = j.eng || 'xai'; ws = curEng === 'gemini' ? gemSock(j) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);
       ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } onEvent(ev); };
       ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（xAI）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn('xai close', e && e.code, e && e.reason, lastErr); stop(why); };   // 11/28 なぜ切れたかを出す
-      ws.onerror = () => { rtDown = !ready; noteOnce(ready ? 'つながりが切れました。もう一度「話しはじめる」を押すと、つなぎなおします' : '声の係（xAI）につながりませんでした。少しして、もう一度押してください。文字なら、このまま書いて送れます'); };
-      await new Promise((ok, ng) => { ws.onopen = ok; setTimeout(() => ng(new Error((curEng === 'gemini' ? 'Gemini' : 'xAI') + ' につながりませんでした')), 10000); });
+      ws.onerror = () => { rtDown = !ready; noteOnce(ready ? 'つながりが切れました。もう一度「話しはじめる」を押すと、つなぎなおします' : '声の係につながりませんでした。少しして、もう一度押してください。文字なら、このまま書いて送れます'); };
+      await new Promise((ok, ng) => { ws.onopen = ok; setTimeout(() => ng(new Error('声の係（' + (curEng === 'gemini' ? 'スタンダード' : 'プレミアム') + '）につながりませんでした')), 10000); });
       send({ type: 'session.update', session: { instructions: j.instructions, voice: j.voice, turn_detection: { type: 'server_vad' }, tools: (baseTools = j.tools || []),  ...(j.reasoning ? { reasoning: j.reasoning } : {}),
         audio: { input: { format: { type: 'audio/pcm', rate: RATE }, ...(j.transcription ? { transcription: j.transcription } : {}) }, output: { format: { type: 'audio/pcm', rate: RATE } } } } });
       // マイク → 小分けにして送る
@@ -1333,6 +1338,14 @@ body.feedfs #feed > .dash{display:none}
   // 11/29 声は「つないでいる時間」でお金がかかる。だれも話さないまま5分（議事録のときは15分）たったら、いったん切る
   setInterval(() => { if (!ws || !ready || !lastAct || ($('deck') && !$('deck').hidden)) return; const lim = (holdWhy && holdWhy !== 'quiet' ? 15 : 5) * 60000; if (Date.now() - lastAct > lim) stop('しばらく話がなかったので、いったん切りました（声はつないでいる時間で料金がかかるため）'); }, 30000);
   let capT = 0, curEng = 'xai';
+  // 11/29 自分の声（ElevenLabs）：登録した本人の読み上げだけ、自分の声にする
+  const MYV = () => get('hbMyVoice') === '1';
+  function myvFill() { if ($('stMyv')) $('stMyv').textContent = MYV() ? 'オン' : ($('myvId') && $('myvId').value ? '登録ずみ' : 'なし'); if ($('myvUse')) $('myvUse').checked = MYV(); }
+  if ($('myvSave')) $('myvSave').onclick = async () => { const j = await api('/grok/myvoice', { id: $('myvId').value.trim() }).catch(() => ({})); $('stMsg').textContent = j.ok ? (j.id ? '自分の声を登録しました' + (j.ready ? '' : '（サーバーに ElevenLabs の鍵が入ると使えます）') : '自分の声の登録を消しました') : (j.error || '登録できませんでした'); myvFill(); };
+  if ($('myvTry')) $('myvTry').onclick = () => speak('こんにちは。' + ($('name').value.trim() || '') + 'の声で話す、ハタボーイです。', 'me');
+  if ($('myvUse')) $('myvUse').onchange = () => { put('hbMyVoice', $('myvUse').checked ? '1' : ''); myvFill(); };
+  myvFill();
+
   // 11/29 Gemini Live を、xAI と同じ形の出来事に直して使う（声のしくみの残りはそのまま）
   function gemSock(j) {
     const g = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
@@ -1347,7 +1360,7 @@ body.feedfs #feed > .dash{display:none}
     g.onmessage = async e => { let m; try { m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text()); } catch (x) { return; }
       if (m.setupComplete) { emit({ type: 'session.updated' }); return; }
       if (m.toolCall) { (m.toolCall.functionCalls || []).forEach(f => { names[f.id] = f.name; emit({ type: 'response.function_call_arguments.done', name: f.name, call_id: f.id, arguments: JSON.stringify(f.args || {}) }); }); return; }
-      if (m.goAway) note('（Gemini の声がまもなく切れます）');
+      if (m.goAway) note('（声がまもなく切れます）');
       const c = m.serverContent; if (!c) return;
       if (c.inputTranscription && c.inputTranscription.text) { if (!inTx) emit({ type: 'input_audio_buffer.speech_started' }); inTx += c.inputTranscription.text; }
       if (c.interrupted) { emit({ type: 'input_audio_buffer.speech_started' }); speaking = false; }
@@ -1380,10 +1393,10 @@ body.feedfs #feed > .dash{display:none}
     state(why || 'おわりました');
   }
   let starting = false, rtDown = false;   // 11/28 つなぎ中に何度も押されても、1回だけつなぐ。つながらなかったら、文字は「頭」で答える
-  $('talk').onclick = () => { if (VMODE() === 'save') return svOn ? saveStop() : saveStart(); if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
+  $('talk').onclick = () => { if (ENG() === 'text') { tip('いまは「文字だけ」です。入力欄の右下で声をえらぶと話せます'); $('txt').focus(); return; } if (VMODE() === 'save') return svOn ? saveStop() : saveStart(); if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
   // 11/29 声のしくみ：最上位（xAI のリアルタイムの声。1分 約12円）と、節約（端末で聞きとる → 答えを作る → 読み上げる。1往復 約1〜3円）を、設定で切りかえて比べられる
-  const VMODE = () => { try { return localStorage.getItem('hbVmode') || 'live'; } catch (e) { return 'live'; } };
-  const ENG = () => { try { return localStorage.getItem('hbVoiceEng') === 'gemini' ? 'gemini' : 'xai'; } catch (e) { return 'xai'; } };   // 11/29 声の係：xAI か Gemini（×かしこさ X・G・Z で6プラン）
+  const VMODE = () => { try { if (localStorage.getItem('hbVoiceEng') === 'custom') return 'save'; return localStorage.getItem('hbVmode') || 'live'; } catch (e) { return 'live'; } };   // カスタム（自分の声）は、端末で聞きとって自分の声で読み上げる形
+  const ENG = () => { try { const v = localStorage.getItem('hbVoiceEng'); return ['text', 'gemini', 'xai', 'custom'].includes(v) ? v : 'xai'; } catch (e) { return 'xai'; } };   // 11/29 声：文字だけ・スタンダード（Gemini）・プレミアム（xAI）・カスタム（自分の声）   // 11/29 声の係：xAI か Gemini（×かしこさ X・G・Z で6プラン）
   function vmodeFill() { const sv = VMODE() === 'save'; if ($('stVmode')) $('stVmode').textContent = sv ? '節約' : '最上位'; if ($('stVmodeSub')) $('stVmodeSub').textContent = sv ? '節約：端末で聞きとって、答えを読み上げる（1往復 約1〜3円）' : '最上位：リアルタイムで聞いて話す（1分 約12円）'; }
   setTimeout(vmodeFill, 0);
   let svOn = false, svRec = null, svBusy = false;
@@ -1401,12 +1414,12 @@ body.feedfs #feed > .dash{display:none}
   function saveTurn(t) { return new Promise(async ok => { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null };
     const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t + '\n（声で話しています。2〜3文で短く、話しことばで）', talk }).catch(() => ({}));
     const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
-    say(spkName(), a); rows = { me: null, hb: null }; state('話しています…'); speak(a.slice(0, 240), (curBot && curBot.voice) || CO_VOICE[(curBot && curBot.c) || 0] || 'ara', () => ok()); setTimeout(ok, 45000); }); }
+    say(spkName(), a); rows = { me: null, hb: null }; state('話しています…'); speak(a.slice(0, 240), (!curBot && (MYV() || ENG() === 'custom')) ? 'me' : (curBot && curBot.voice) || CO_VOICE[(curBot && curBot.c) || 0] || 'ara', () => ok()); setTimeout(ok, 45000); }); }
 
   async function brainReply(t) { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null }; t = t + await urlCtx(t);
     const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t, talk }).catch(() => ({}));
     const a = String(j.answer || '').trim(); if (!a) return noteOnce('いま答えられませんでした。少しして、もう一度送ってください');
-    say(spkName(), a); rows = { me: null, hb: null }; speak(a.slice(0, 200), (curBot && curBot.voice) || 'ara', () => {}); }
+    say(spkName(), a); rows = { me: null, hb: null }; if (ENG() !== 'text') speak(a.slice(0, 200), (!curBot && (MYV() || ENG() === 'custom')) ? 'me' : (curBot && curBot.voice) || 'ara', () => {}); }
   function noteOnce(t) { const L = $('log').lastElementChild; if (L && L.classList.contains('brain') && L.textContent === t) return; note(t); }
   $('endBtn').onclick = () => { if (ws) stop(); };
   $('fsBtn').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
@@ -2142,7 +2155,7 @@ body.feedfs #feed > .dash{display:none}
   const AREA_HO = () => { const a = LS.g('hbArea', ''); return (a && a !== '-' ? a + '・' : '') + HOGEN[myHogen()]; };
   function setFill() { const nm = $('name').value.trim() || 'あなた', em = ($('pEmail').textContent || '').replace(' でログイン中', '');
     $('stName').textContent = nm; $('stMail').textContent = em || 'ログインしていません'; $('stAv').textContent = nm.slice(0, 1);
-    const t = TIER(); $('stPlan').textContent = 'Free プラン（' + t + '）'; $('stTier').textContent = { X: 'X（Grok）', G: 'G（Sonnet）', Z: 'Z（Opus）' }[t] || t;
+    const t = TIER(); $('stPlan').textContent = 'Free プラン（' + t + '）'; $('stTier').textContent = { X: 'X（速い）', G: 'G（バランス）', Z: 'Z（賢い）' }[t] || t;
     const pts = ($('pPts').textContent || '').replace(/[^0-9]/g, ''); $('stUse').textContent = 'ありがとうポイント ' + (pts || 0) + ' pt';
     $('stBar').style.width = Math.min(100, (+pts || 0)) + '%'; $('stArea').textContent = AREA_HO();
     $('stGuide').classList.toggle('on', guideOn); $('stTheme').textContent = { dark: 'ダーク', light: 'ライト', auto: '端末に合わせる' }[LS.g('hbTheme', 'dark')] || 'ダーク'; }
@@ -2180,7 +2193,8 @@ body.feedfs #feed > .dash{display:none}
     else if (a === 'help') { close(); if (!guideOn) $('rHelp').onclick(); }
     else if (a === 'android') { close(); helpOpen(); if (a === 'android') setTimeout(() => { const g = $('andG'); if (g) g.scrollIntoView({ block: 'start' }); }, 300); }
     else if (a === 'vmode') { const n = VMODE() === 'save' ? 'live' : 'save'; if (ws) stop(); if (svOn) saveStop(); try { localStorage.setItem('hbVmode', n); } catch (x) {} vmodeFill(); $('stMsg').textContent = n === 'save' ? '節約にしました。端末で聞きとって、答えを読み上げます（1往復 約1〜3円）。最上位より少し待ちます' : '最上位にしました。リアルタイムで聞いて話します（1分 約12円）'; }
-    else if (a === 'tier') { const n = { X: 'G', G: 'Z', Z: 'X' }[TIER()] || 'Z'; try { localStorage.setItem('grokTier', n); } catch (x) {} try { tierFill(); } catch (x) {} setFill(); $('stMsg').textContent = n === 'Z' ? 'Z：むずかしい相談は Claude Opus が考えます。' : n === 'G' ? 'G：むずかしい相談は Claude Sonnet が考えます。' : 'X：むずかしい相談は Claude Haiku が考えます（いちばん安い）。'; }
+    else if (a === 'myvoice') { const b = $('myvBox'); b.hidden = !b.hidden; if (!b.hidden) api('/grok/myvoice', { get: 1 }).then(j => { $('myvId').value = j.id || ''; myvFill(); if (j.error) $('stMsg').textContent = j.error; }).catch(() => {}); }
+    else if (a === 'tier') { const n = { X: 'G', G: 'Z', Z: 'X' }[TIER()] || 'Z'; try { localStorage.setItem('grokTier', n); } catch (x) {} try { tierFill(); } catch (x) {} setFill(); $('stMsg').textContent = n === 'Z' ? 'Z：いちばん賢いモデルが考えます。' : n === 'G' ? 'G：速さと賢さのバランス。' : 'X：速くて軽いモデル（いちばん長く使えます）。'; }
     else if (a === 'area') { close(); hjA = LS.g('hbArea', ''); hajimeOpen(null); }
     else if (a === 'guide') { guideSet(!guideOn); setFill(); }
     else if (a === 'theme') { const n = { dark: 'light', light: 'auto', auto: 'dark' }[LS.g('hbTheme', 'dark')] || 'dark'; LS.s('hbTheme', n); themeSync(); setFill(); }
@@ -2197,11 +2211,30 @@ body.feedfs #feed > .dash{display:none}
   document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => openSheet(b.dataset.sheet));
   const SETM = { voice: '声は、いまは ara（エア）の声です。端末の声への切りかえは、これから入ります。', notice: '通知は、友だちからのトークと、愛棒の留守番の伝言を、これから届けられるようにします。', privacy: '覚えたことを見るときは「何を覚えてる？」、消すときは「〇〇を忘れて」と愛棒に言ってください。', help: '真ん中のチャットで書くか、愛棒の画面で話しかけてください。左へなぞるとトーク、右へなぞると Feed です。' };
   function tierFill() { document.querySelectorAll('#tierBtns button').forEach(b => b.classList.toggle('on', b.dataset.tier === TIER())); }
-  document.querySelectorAll('#tierBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('grokTier', b.dataset.tier); } catch (e) {} tierFill(); $('setMsg').textContent = b.dataset.tier === 'Z' ? 'Z：むずかしい相談は Claude Opus（いちばん賢い）が考えます。' : b.dataset.tier === 'G' ? 'G：むずかしい相談は Claude Sonnet が考えます。' : 'X：むずかしい相談は Claude Haiku が考えます（いちばん安い）。'; if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
+  document.querySelectorAll('#tierBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('grokTier', b.dataset.tier); } catch (e) {} tierFill(); $('setMsg').textContent = b.dataset.tier === 'Z' ? 'Z：いちばん賢いモデルが考えます。' : b.dataset.tier === 'G' ? 'G：速さと賢さのバランス。' : 'X：速くて軽いモデル（いちばん長く使えます）。'; if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
   tierFill();
   function engFill() { document.querySelectorAll('#engBtns button').forEach(b => b.classList.toggle('on', b.dataset.eng === ENG())); }
-  document.querySelectorAll('#engBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('hbVoiceEng', b.dataset.eng); } catch (e) {} engFill(); $('setMsg').textContent = b.dataset.eng === 'gemini' ? 'Gemini の声にしました（1分 約5円・割りこめます）。考えるのは、かしこさで選んだ Claude です。' : 'xAI の声にしました（1分 約12円・いちばん自然）。'; if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
+  document.querySelectorAll('#engBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('hbVoiceEng', b.dataset.eng); } catch (e) {} engFill(); $('setMsg').textContent = VDESC[b.dataset.eng] || ''; if (b.dataset.eng === 'custom') myvCheck(); if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
   engFill();
+  // 11/29 入力欄の右下：いまの AI と声（例「Opus 5.5・プレミアム」）。押すと「考える」3つ×「声」4つから選ぶ。減るクレジット（1クレジット＝原価1円）つき
+  const MNAME = { X: 'X', G: 'G', Z: 'Z' }, MSUB = { X: '速い・軽い', G: 'バランス', Z: 'いちばん賢い' }, VNAME = { text: '文字だけ', gemini: 'スタンダード', xai: 'プレミアム', custom: 'カスタム' };
+  const THINK_C = { X: 0.1, G: 2, Z: 4 }, VOICE_M = { gemini: 5, xai: 12 };
+  const VDESC = { text: '文字だけ：声を使わず、文字でやりとり。減るのは考える分だけ（いちばん長く使えます）', gemini: 'スタンダード：リアルタイムで話す・割りこめる。つないでいる1分で5クレジット', xai: 'プレミアム：いちばん自然な声。つないでいる1分で12クレジット', custom: 'カスタム：自分の声で読み上げ。端末で聞きとるので割りこめず、少し待ちます。返事1回で約0.75＋考える分' };
+  const rateOf = (v, t) => v === 'text' ? THINK_C[t] + '／回' : v === 'custom' ? (1.5 + THINK_C[t] * 2).toFixed(1).replace(/\.0$/, '') + '／分' : (VOICE_M[v] + THINK_C[t] / 2).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + '／分';
+  function mChipFill() { const c = $('mChip'); if (c) c.innerHTML = esc(MNAME[TIER()] || 'Z') + '<em>・' + VNAME[ENG()] + '</em> ▾'; }
+  function mMenuClose() { const m = $('mMenu'); if (m) m.remove(); }
+  async function myvCheck() { const j = await api('/grok/myvoice', { get: 1 }).catch(() => ({})); if (!j.id) tip('カスタムの声がまだありません。設定の「自分の声」で、ElevenLabs の Voice ID を登録してください（それまではふだんの声で読みます）'); }
+  function mMenuDraw(m) { const v0 = ENG(), t0 = TIER();
+    m.innerHTML = '<p>考える（モデル）</p>' + ['X', 'G', 'Z'].map(t => '<button type="button" data-t="' + t + '" class="' + (t === t0 ? 'on' : '') + '"><span>' + MNAME[t] + '<small style="margin-left:8px">' + MSUB[t] + '</small></span><small>1回 ' + THINK_C[t] + '</small></button>').join('')
+      + '<p>声</p>' + ['text', 'gemini', 'xai', 'custom'].map(v => '<button type="button" data-v="' + v + '" class="' + (v === v0 ? 'on' : '') + '"><span>' + VNAME[v] + '</span><small>' + (v === 'text' ? '声なし' : v === 'custom' ? '自分の声' : '1分 ' + VOICE_M[v]) + '</small></button>').join('')
+      + '<p>いまの組み合わせ：' + esc(MNAME[t0] + '・' + VNAME[v0]) + ' … ' + rateOf(v0, t0) + ' クレジット</p>';
+    m.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); try { if (b.dataset.t) localStorage.setItem('grokTier', b.dataset.t); if (b.dataset.v) localStorage.setItem('hbVoiceEng', b.dataset.v); } catch (x) {} try { tierFill(); engFill(); vmodeFill(); } catch (x) {} mChipFill(); mMenuDraw(m);
+      if (b.dataset.v === 'custom') myvCheck(); else if (b.dataset.v) tip(VNAME[b.dataset.v] + 'にしました' + (ws ? '（次に話しはじめたときから）' : '')); }); }
+  $('mChip').onclick = e => { e.stopPropagation(); if ($('mMenu')) return mMenuClose(); const m = document.createElement('div'); m.id = 'mMenu'; mMenuDraw(m);
+    document.body.appendChild(m); const r = $('mChip').getBoundingClientRect(); m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px'; };
+  document.addEventListener('click', e => { if ($('mMenu') && !e.target.closest('#mMenu')) mMenuClose(); });
+  document.querySelectorAll('#tierBtns button,#engBtns button').forEach(b => b.addEventListener('click', mChipFill));
+  mChipFill();
   document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { $('setMsg').textContent = SETM[b.dataset.set] || ''; });
   if ($('addShop')) $('addShop').onclick = () => { go('chat'); const d = document.createElement('div'); d.className = 'pcard'; d.innerHTML = '<b>お店を追加</b>HATHABO ACE で作ったお店や宿の窓口を、ここからトークに加えられるようにします。いまは検証中なので、見本だけです。'; $('log').appendChild(d); $('log').scrollTop = 1e9; };
   // HATHABO CONNECTの案内カード（愛棒が、仕事の効率化の話で、使っているAIが分かったときに出す）
@@ -2421,7 +2454,7 @@ body.feedfs #feed > .dash{display:none}
     if (t && obWait) { $('txt').value = ''; $('sendF').classList.remove('typing'); const f = obWait; obWait = null; return f(t); }   // はじめの聞きとり中は、愛棒への答えとして受けとる
     if (!t) { $('talk').click(); return; }   // 何も書いていないとき、右の愛棒を押す＝声で話す
     if (ws && ready) { if (sendText(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); } return; }
-    if (rtDown) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   // 声の係につながらないときは、文字で答える（声は読みあげ）
+    if (rtDown || ENG() === 'text' || (VMODE() === 'save' && !ws)) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   // 11/29 文字だけ・カスタムは、つながずに文字で答える   // 声の係につながらないときは、文字で答える（声は読みあげ）
     pendT = t; $('txt').value = ''; $('sendF').classList.remove('typing'); say('あなた', t); $('talk').click();   // まだつないでいないときは、つないでから送る
     let n = 0; const iv = setInterval(() => { if (ws && ready && pendT) { const x = pendT; pendT = ''; clearInterval(iv); rows = { me: null, hb: null }; send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: x }] } }); send({ type: 'response.create' }); } else if (++n > 60) clearInterval(iv); }, 300); };
   $('txt').addEventListener('input', () => $('sendF').classList.toggle('typing', !!$('txt').value.trim()));
