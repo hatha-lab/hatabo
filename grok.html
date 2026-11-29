@@ -2189,13 +2189,14 @@ body.feedfs #feed > .dash{display:none}
   const helpOf = el => { for (const [q, t] of HELP) if (el && el.closest && el.closest(q)) return t; const b = el && el.closest && el.closest('button,[aria-label]'); const lb = b && (b.getAttribute('aria-label') || b.textContent || '').trim().slice(0, 20); return lb ? 'いま「' + lb + '」のあたりを触っていますね' : ''; };
   const INTRO = { chat: ['g-chat', 'ここはチャット、わたしとの会話です。下の欄に書くか、右の丸を押すと声で話せます'], talk: ['g-talk', 'ここはトークです。友だちや、お店の愛棒とのやりとりが並びます'], feed: ['g-feed', 'ここはフィードです。上下にめくると、投稿をわたしが読みあげます'], aibo: ['g-aibo', 'ここは愛棒の画面です。話しはじめるを押すと、声で話せます。プレゼンもできます'], panel: ['g-panel', 'ここはパネル、作業スペースです。下書きや議事録がここに開きます'] };
   let gIntroAfter = 0;
-  function guideIntro(k) { const x = INTRO[k]; if (!x) return; if (Date.now() < gIntroAfter) return setTimeout(() => guideIntro(k), gIntroAfter - Date.now() + 200); const seen = LS.g('hbGuideSeen', []); if (seen.includes(x[0])) return; setTimeout(() => { if (guideSay(x[1], x[0], true)) LS.s('hbGuideSeen', seen.concat(x[0])); }, 900); }
+  function guideIntro(k) { return;   // 11/29 使い方は、画面が変わるたびに一方的に説明しない（聞かれたら、操作もしながら答える）
+    const x = INTRO[k]; if (!x) return; if (Date.now() < gIntroAfter) return setTimeout(() => guideIntro(k), gIntroAfter - Date.now() + 200); const seen = LS.g('hbGuideSeen', []); if (seen.includes(x[0])) return; setTimeout(() => { if (guideSay(x[1], x[0], true)) LS.s('hbGuideSeen', seen.concat(x[0])); }, 900); }
   // 面が変わったとき
   let gLastView = '';
   setInterval(() => { const v = wide() ? '' : curPane === 'side' ? 'aibo' : curPane === 'pnl' ? 'panel' : curPane === 'chat' ? '' : curPane; if (v !== gLastView) { gLastView = v; if (v) guideIntro(v); } }, 700);
   // 迷い：何もないところを4秒に3回押す・同じものを10秒に2回開け閉めする・30秒なにもしない
   let gTaps = [], gLastEl = null, gIdle = 0, gOpen = [];
-  document.addEventListener('pointerdown', e => { gLastEl = e.target; clearTimeout(gIdle); gIdle = setTimeout(() => { if ($('log').children.length < 2 && guideOn) guideSay('なにか迷っていますか？' + (helpOf(gLastEl) || '下の欄に話しかけるか、右の丸を押すと声で話せます'), '', false); }, 30000);
+  document.addEventListener('pointerdown', e => { gLastEl = e.target; clearTimeout(gIdle); gIdle = setTimeout(() => { if (false && $('log').children.length < 2 && guideOn) guideSay('なにか迷っていますか？' + (helpOf(gLastEl) || '下の欄に話しかけるか、右の丸を押すと声で話せます'), '', false); }, 30000);
     const live = e.target.closest('button,a,input,textarea,select,label,video,[data-say],[data-cs]');
     if (!live) { const now = Date.now(); gTaps = gTaps.filter(t => now - t < 4000).concat(now); if (gTaps.length >= 3) { gTaps = []; guideSay(helpOf(e.target) || 'どこを触ればいいか、迷っていますか？話しかけてくれれば案内します', '', true); } }
     else { const id = live.id || live.dataset.cs || live.dataset.av || ''; if (id) { const now = Date.now(); gOpen = gOpen.filter(x => now - x[1] < 10000).concat([[id, now]]); if (gOpen.filter(x => x[0] === id).length >= 3) { gOpen = []; guideSay(helpOf(live), '', true); } } } }, true);
@@ -2223,7 +2224,7 @@ body.feedfs #feed > .dash{display:none}
     // 11/28 使い方は文字で読ませない：押すと点灯して、愛棒がいまの画面を声で案内する。もう一度押すと消える
     if (on) { guideAt = 0; LS.s('hbGuideSeen', []); gIntroAfter = Date.now() + 9000;
       const v = wide() ? (sideMode === 'feed' ? 'feed' : 'chat') : curPane === 'side' ? 'aibo' : curPane === 'pnl' ? 'panel' : curPane, x = INTRO[v] || INTRO.chat;
-      guideAt = Date.now(); setTimeout(() => tellAibo('（使い方の案内がオンになりました。いまの画面：' + x[1] + '。これをあなたの言葉で短く伝えて、「わからないところを触るか、聞いてください。画面も動かします」と添えて）'), 200); }   // 11/28 案内は愛棒だけ（別の声は出さない）。話していなければ、愛棒とつないでから
+      guideAt = Date.now(); setTimeout(() => tellAibo('（使い方モードになりました。いまの画面：' + x[1] + '。画面の説明はしない。まず「何をしたいですか？」と短く聞く。言われたら navi で画面を開いたりボタンを光らせたりして、いっしょに進める。電話・ナビ・調べもの・愛棒を送る・投稿もできる。自分からどんどん案内しない）'), 200); }   // 11/29 使い方は一方的な案内ではなく、聞いて・操作もする（おまかせ）   // 11/28 案内は愛棒だけ（別の声は出さない）。話していなければ、愛棒とつないでから
     else { $('helpSheet').hidden = true; sayStop(); } };
   $('gPill').onclick = () => { if (guideOn) $('rHelp').onclick(); };   // どの画面からでも、案内をとめられる
   const helpOpen = async () => { openSheet('helpSheet'); const j = await api('/grok/keys', {}).catch(() => ({})); const b = $('keysBox');   // 事務局のアカウントのときだけ、つなぎ先の鍵が入っているかを出す
