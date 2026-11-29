@@ -2155,7 +2155,7 @@ body.feedfs #feed > .dash{display:none}
   $('hjGo').onclick = () => { const n = $('hjName').value.trim().slice(0, 20); if (!n || !hjA) return; if (n !== $('name').value.trim()) { $('name').value = n; $('name').dispatchEvent(new Event('input')); }
     LS.s('hbArea', hjA); const f = AREAS.find(x => x[0] === hjA); LS.s('hbHogen', f ? f[1] : 0); $('hajime').hidden = true; document.body.classList.add('logged'); try { helloSync(); } catch (e) {} if (ws && ready) sendRole(); if (hjNext) hjNext(); };
   (async () => {
-    const j = await api('/grok/me', {}).catch(() => ({})); mePro = j.login ? !!j.pro : null;
+    const j = await api('/grok/me', {}).catch(() => ({})); mePro = j.login ? !!j.pro : null; window.__camp = j.campaign; try { campBanner(j.campaign); } catch (e) {}
     if (GAPP && j.need && !j.login) { giftRow(); return; }   // 11/29 アプリに入れたあと：ふつうの画面。トークに送った人（の愛棒）が出る。ログインはまだしなくていい
     if (GONLY && j.login) document.body.classList.add('giftg');   // 愛棒だけ：ログインしている人にも、このページだけ
     if (j.need && !j.login && j.gift) { document.body.classList.add('giftg'); setTimeout(() => note('ログインなしで、お試しで話せます（声は1日' + ((j.giftLeft || {}).sessions || 3) + '回まで）。会話を残す・友だちになるには、右上からログインしてください'), 2500); return; }   // 11/29 送られた愛棒は、ログインなしでまず話せる
@@ -2759,8 +2759,12 @@ body.feedfs #feed > .dash{display:none}
     { k: 'お知らせ', t: '話すだけで、おまかせ', d: '左の「おまかせ」を押して、したいことを話すだけ。愛棒が画面を開いて、いっしょに進めます。Android の声の案内もテスト中。', b: [['ためす', 'guide']], c: ['#ff7aa8', '#e8a23a'] },
   ];
   let bI = 0;
-  $('bSlides').innerHTML = BNR.map(x => '<div class="bslide" style="--b0:' + x.c[0] + ';--b1:' + x.c[1] + '"><div><small>' + esc(x.k) + '</small><h3>' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="bcta">' + x.b.map((y, i) => '<button type="button" class="' + (i ? 's' : '') + '" data-qa="' + y[1] + '">' + esc(y[0]) + '</button>').join('') + '</div></div></div>').join('');   // 11/28 右の丸は、ずっと回っているガチャの卵（下の ご縁ガチャ をここへ）。スライドは、ちがう中身を入れていく
-  $('bDots').innerHTML = BNR.map((_, i) => '<i data-bi="' + i + '"></i>').join('');
+  // 11/30 キャンペーン（事務局がPLの画面からはじめる）：いちばん前のバナーに出す。期限まで
+  let campOn = false; function campBanner(c) { if (!c || campOn || !(c.until > Date.now())) return; campOn = true; const end = new Date(c.until), md = (end.getMonth() + 1) + '/' + end.getDate();
+    BNR.unshift({ k: 'キャンペーン・' + md + 'まで', t: '愛棒を送ると、お礼が ' + c.mult + '倍', d: '送った愛棒から友だちが登録して話しはじめると、あなたに声 ' + c.inviteMin + '分（いつもの ' + c.mult + '倍）。' + md + 'まで。', b: [['愛棒を送る', 'give']], c: ['#ff5f6d', '#ffc371'] }); bDraw(); bGo(0); }
+  const bDraw = () => { $('bSlides').innerHTML = BNR.map(x => '<div class="bslide" style="--b0:' + x.c[0] + ';--b1:' + x.c[1] + '"><div><small>' + esc(x.k) + '</small><h3>' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="bcta">' + x.b.map((y, i) => '<button type="button" class="' + (i ? 's' : '') + '" data-qa="' + y[1] + '">' + esc(y[0]) + '</button>').join('') + '</div></div></div>').join('');   // 11/28 右の丸は、ずっと回っているガチャの卵（下の ご縁ガチャ をここへ）。スライドは、ちがう中身を入れていく
+  $('bDots').innerHTML = BNR.map((_, i) => '<i data-bi="' + i + '"></i>').join(''); };
+  bDraw(); setTimeout(() => { try { campBanner(window.__camp); } catch (e) {} }, 0);
   const bGo = i => { bI = (i + BNR.length) % BNR.length; $('bSlides').style.transform = 'translateX(' + (-100 * bI) + '%)'; document.querySelectorAll('#bDots i').forEach((d, j) => d.classList.toggle('on', j === bI)); };
   $('bDots').onclick = e => { const d = e.target.closest('[data-bi]'); if (d) bGo(+d.dataset.bi); };
   bGo(0); setInterval(() => { if (!document.hidden && wide()) bGo(bI + 1); }, 6000);

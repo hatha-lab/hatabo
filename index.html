@@ -2464,6 +2464,17 @@ html:has(> body.cl.av-hatabo), body.cl.av-hatabo { background-color: #0A1226; } 
 .lnqr { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; background: rgba(0,0,0,.55); padding: 16px; } .lnqr[hidden] { display: none; }
 .lnqr-c { width: min(360px, 100%); display: grid; gap: 10px; padding: 18px; border-radius: 18px; background: #fff; color: #111; text-align: center; } .lnqr-c svg { width: 100%; height: auto; } .lnqr-c small { word-break: break-all; font-size: 11px; opacity: .7; }
 @media print { body > *:not(#lnQrOv) { display: none !important; } #lnQrOv { position: static; background: #fff; } #lnQrOv .hbrow2 { display: none; } }
+
+.plnext{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.6}
+/* 11/30 事務局のホーム＝PL */
+.plbox h3{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.plbox h3 span{font-size:26px}
+.plh{margin:14px 0 6px;font-size:13px;color:var(--hbmuted,#9aa)}
+.pltbl{overflow-x:auto}.pltbl table{width:100%;border-collapse:collapse;font-size:13.5px}
+.pltbl td,.pltbl th{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:right;white-space:nowrap}
+.pltbl td:first-child,.pltbl th:first-child{text-align:left;white-space:normal}
+.pltbl th{font-size:12px;opacity:.7;font-weight:600}
+.pltbl .plsum td{border-top:1px solid rgba(255,255,255,.25)}
+.plok{color:#5fd39a}.plng{color:#ff7a84}
 </style>
 </head>
 <body>
@@ -5250,11 +5261,52 @@ html:has(> body.cl.av-hatabo), body.cl.av-hatabo { background-color: #0A1226; } 
       const fail = P.filter(r => r.payFail), unread = ((HBP.con && HBP.con.threads) || []).filter(t => t.unread && !t.mine), mon = new Date(); mon.setDate(1); mon.setHours(0, 0, 0, 0);
       const fresh = P.filter(r => (r.at || 0) >= mon.getTime()).length, recent = P.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 6), dt = t => t ? new Date(t).toLocaleDateString('ja-JP') : '';
       const card = (go, big, label, sub, cls) => `<button type="button" class="oh-card ${cls || ''}" data-oh="${go}"><b>${big}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</button>`;
-      body.innerHTML = `<div class="hbc oh-hero"><div class="k">HATHABO OFFICE</div><h3>事務局のホーム</h3><p class="hbmuted">${new Date().toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' })}・押すと、その人たちの一覧が開きます</p>
+      // 11/30 事務局のホーム＝PL：今月の売上・原価・利益と、計画（採算シミュレーターの置き値）とのずれ。数字は今月1日から
+      const PLAN = { pro_rate: 5, churn_rate: 5, viral_per_pro: 0.3, cost_rate: 20, cost_per_pro: 1475, cost_per_free: 148 };
+      const plHtml = L => { if (!L) return ''; const y = v => v == null ? '—' : (v < 0 ? '−' : '') + n(Math.abs(Math.round(v))) + '円', pct = v => v == null ? '—' : v + '%';
+        const row = (lab, plan, act, fmt, bad) => { const d = act == null || plan == null ? '' : act - plan, ng = d !== '' && (bad === 'up' ? d > 0 : d < 0); return `<tr><td>${lab}</td><td>${fmt(plan)}</td><td><b>${fmt(act)}</b></td><td class="${d === '' ? '' : ng ? 'plng' : 'plok'}">${d === '' ? '' : (d > 0 ? '+' : d < 0 ? '−' : '±') + fmt(Math.abs(Math.round(d * 100) / 100)).replace(/^−/, '')}</td></tr>`; };
+        const flat = v => v == null ? '—' : String(v);
+        return `<div class="hbc plbox"><div class="k">PL・${esc(L.month)}</div><h3>今月の利益 <span class="${L.profit < 0 ? 'plng' : 'plok'}">${y(L.profit)}</span></h3>
+          <div class="pltbl"><table><tbody>
+            <tr><td>売上（会員の月額）</td><td colspan="3"><b>${y(L.revenue)}</b>　Pro ${n(L.pro)}人</td></tr>
+            <tr><td>原価：アプリのAI</td><td colspan="3">${y(L.cost_app)}</td></tr>
+            <tr><td>原価：検証ページ（声・頭・読み上げ）</td><td colspan="3">${y(L.cost_grok)}</td></tr>
+            <tr><td>決済の手数料（3.6%）</td><td colspan="3">${y(L.fee)}</td></tr>
+            <tr class="plsum"><td>利益</td><td colspan="3"><b>${y(L.profit)}</b></td></tr></tbody></table></div>
+          <h4 class="plh">計画とのずれ</h4>
+          <div class="pltbl"><table><thead><tr><th>指標</th><th>計画</th><th>実績</th><th>ずれ</th></tr></thead><tbody>
+            ${row('Pro率（会員 ÷ 人数）', PLAN.pro_rate, L.pro_rate, pct, 'down')}
+            ${row('解約率（今月やめた ÷ 会員）', PLAN.churn_rate, L.churn_rate, pct, 'up')}
+            ${row('広がり率（紹介で来た人 ÷ Pro）', PLAN.viral_per_pro, L.viral_per_pro, flat, 'down')}
+            ${row('原価率（原価 ÷ 売上）', PLAN.cost_rate, L.cost_rate, pct, 'up')}
+            ${row('Pro 1人の原価', PLAN.cost_per_pro, L.cost_per_pro, y, 'up')}
+            ${row('お試し 1人の原価', PLAN.cost_per_free, L.cost_per_free, y, 'up')}
+          </tbody></table></div>
+          <p class="hbmuted" style="font-size:12px;margin:8px 0 0">今月の新規 ${n(L.fresh)}人（うち紹介 ${n(L.viral)}人）・お試し ${n(L.free)}人・今月やめた ${n(L.churned)}人。計画は採算シミュレーターの置き値（原価率は月額の約2割が目標）。赤は計画より悪いところ。</p></div>`; };
+      // 11/30 施策（キャンペーン）：倍率と日数を入れて試算 → はじめると、アプリのホームのバナーに出る。期限が過ぎたら自動で元に
+      const NEXT = L => { const t = []; if (!L) return t;
+        if (L.viral_per_pro != null && L.viral_per_pro < PLAN.viral_per_pro) t.push('広がりが計画より少ない → 招待のお礼を 2倍にするキャンペーン（下）か、会話のあとの「この話、送りますか？」');
+        if (L.churn_rate != null && L.churn_rate > PLAN.churn_rate) t.push('解約が計画より多い → 育ちの記録をホームに出す・毎日の報連相で育つ実感を');
+        if (L.cost_rate != null && L.cost_rate > PLAN.cost_rate) t.push('原価率が高い → X スタンダードや「端末の声」への切りかえを案内');
+        if (L.pro_rate != null && L.pro_rate < PLAN.pro_rate) t.push('Pro率が低い → 送られた愛棒の第一声を磨いて、送りたくなる瞬間を増やす');
+        return t; };
+      const campHtml = S2 => { if (!S2.pl) return ''; const c = S2.campaign, d = t => new Date(t).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }), nx = NEXT(S2.pl);
+        return `<div class="hbc plbox"><div class="k">CAMPAIGN</div><h3>いまの施策と次の一手</h3>
+          <p style="margin:0 0 8px">${c ? `<b class="plok">実施中：${esc(c.label)}（${d(c.until)}まで）</b> <button type="button" class="hbmini" id="campStop">とめる</button>` : '<span class="hbmuted">いまキャンペーンはありません</span>'}</p>
+          ${nx.length ? '<ul class="plnext">' + nx.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="hbmuted" style="font-size:12.5px">計画どおり、または計画より良い数字です。</p>'}
+          <div class="hbrow2" style="margin-top:8px;flex-wrap:wrap;gap:8px"><label>招待のお礼 <select class="hbin" id="campM"><option value="1.5">1.5倍</option><option value="2" selected>2倍</option><option value="3">3倍</option></select></label><label>期間 <select class="hbin" id="campD"><option value="3">3日</option><option value="7" selected>7日</option><option value="14">14日</option></select></label></div>
+          <p class="hbmuted" id="campSim" style="font-size:12.5px;margin:8px 0"></p>
+          <button type="button" class="hbbtn" id="campGo">このキャンペーンをはじめる（ホームのバナーに出ます）</button></div>`; };
+      body.innerHTML = plHtml(s.pl) + campHtml(s) + `<div class="hbc oh-hero"><div class="k">HATHABO OFFICE</div><h3>事務局のホーム</h3><p class="hbmuted">${new Date().toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' })}・押すと、その人たちの一覧が開きます</p>
           <div class="oh-grid">${card('all', n(P.length), 'アカウント', '今月の新規 ' + n(fresh) + '人')}${HB_ST_KEYS.map(k => card(k, n(cnt(k)), hbStName(k), k === 'team' ? 'ハタラボのチーム' : '', k)).join('')}${card('pay', n(fail.length), '支払いの失敗', '', fail.length ? 'warn' : '')}${s.apiYen != null ? card('api', n(s.api), '今月のAPI（回）', '約' + n(s.apiYen) + '円') : ''}${card('unread', n(unread.length), '返事待ちの会話', '', unread.length ? 'warn' : '')}</div></div>
         <div class="hbc"><div class="k">TODAY</div><p class="hbmuted" style="font-size:12px;margin:0 0 6px">使い切った人 ${usedUp}・使い切ったあとに買った人 ${rebuy}（チームは数えていません）</p><h3>今日やること</h3>${[].concat(fail.map(r => ['u:' + r.code, String(r.name || '（名前なし）').replace(/さん$/, '') + 'さんの支払いが失敗しています']), unread.slice(0, 5).map(t => ['p:' + t.id, String(t.vname || 'お客さま').replace(/さん$/, '') + 'さんから返事待ちの会話があります'])).map(([k, l]) => `<button type="button" class="oh-todo" data-tk2="${esc(k)}">${esc(l)}</button>`).join('') || '<p class="hbmuted">いま急いでやることはありません。</p>'}</div>
         <div class="hbc"><div class="k">RECENT</div><h3>新しく来た人</h3>${recent.map(r => `<div class="hbrow"><div><button type="button" class="adname" data-auser="${esc(r.code)}">${esc(r.name || '（名前なし）')}</button><span>${dt(r.at)}${r.parentName ? '・' + esc(r.parentName) + 'さんの紹介' : ''}</span></div></div>`).join('') || '<p class="hbmuted">まだありません。</p>'}</div>
         <div class="hbc"><div class="k">MENU</div><h3>管理のメニュー</h3><div class="oh-menu"><button type="button" data-go="console">窓口の会話</button><button type="button" data-go="admin">利用者の一覧</button><button type="button" data-go="org">ハタボ エース・ハタボ ワークス（法人と施設）</button><button type="button" data-go="goen">全員のご縁マップ</button><button type="button" data-go="aids">AIDの一覧</button><button type="button" data-go="reqs">事務局への声</button>${J.perm === 'top' ? '<button type="button" data-go="perms">役割と権限</button>' : ''}</div></div>`;
+      { const cm = body.querySelector('#campM'), cd = body.querySelector('#campD'), out = body.querySelector('#campSim'), L = s.pl || {};
+        const sim = () => { if (!cm) return; const m = Number(cm.value), dd = Number(cd.value), pro = Math.max(L.pro || 0, 1), base = pro * 5 * 0.3 * 0.2 * dd / 30, lift = base * 0.3 * (m - 1), extra = base + lift, voice = (s.inviteMin || 10) * (m - 1) * extra * 9 * 0.7 + (s.inviteMin || 10) * lift * 9 * 0.7;
+          out.textContent = '試算（いまの Pro ' + n(pro) + '人・1人5通・試す30%・登録20%・お礼2倍で送る数+30%）：期間中に紹介で来る人 約' + extra.toFixed(1) + '人（ふだんより +' + lift.toFixed(1) + '人）、お礼の原価 +' + n(Math.round(voice)) + '円。くわしくは採算シミュレーターで。'; };
+        if (cm) { cm.onchange = cd.onchange = sim; sim(); body.querySelector('#campGo').onclick = e => { if (!confirm('招待のお礼 ' + cm.value + '倍を ' + cd.value + '日はじめます。アプリのホームにバナーが出ます。よろしいですか？')) return; e.target.disabled = true; jrSend({ type: 'campaign_set', mult: Number(cm.value), days: Number(cd.value) }); }; }
+        const cs = body.querySelector('#campStop'); if (cs) cs.onclick = () => { if (confirm('キャンペーンをとめますか？')) { cs.disabled = true; jrSend({ type: 'campaign_set', mult: 1 }); } }; }
       body.querySelectorAll('[data-oh]').forEach(b => b.onclick = () => { const k = b.dataset.oh; HBP.adminQ = ''; HBP.adminK = k === 'pay' ? 'pay' : 'person'; HBP.adminS = HB_ST_KEYS.includes(k) ? k : ''; if (k === 'api') HBP.adminK = ''; if (k === 'unread') { HBP.page = 'console'; if (J.ready) jrSend({ type: 'console', as: 'office' }); return hbpRender(); } HBP.page = 'admin'; hbpRender(); hbpChats(); });
       body.querySelectorAll('[data-tk2]').forEach(b => b.onclick = () => hbpOpenTalk(b.dataset.tk2));
       body.querySelectorAll('[data-auser]').forEach(b => b.onclick = () => hbpOpenUser(b.dataset.auser));
