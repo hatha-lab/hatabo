@@ -888,6 +888,22 @@ body.feedfs #feed > .dash{display:none}
   .log{max-height:40vh}
   #toTalk{display:none}
 }
+/* 11/29 人とのトークも AIBOT のトークと同じ形に：相手の名前はいちばん上の段のまん中、その下の段は「もどる」と「電話・≡」だけ、上を読んでいると右下に↓ */
+.hdm{display:none}
+#dmTalk{position:relative}
+#dmJump{bottom:calc(80px + env(safe-area-inset-bottom))}
+@media (max-width:899px){
+  body.dmopen .top .htitle.hdm{display:flex !important;grid-column:2;grid-row:1;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;max-width:50vw;padding:4px 6px;border-radius:999px;justify-self:center}
+  body.dmopen .top .hdm .pav{width:26px;height:26px;font-size:13px;flex:none}
+  body.dmopen .top .hdm span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0}
+  body.dmopen .top .hdm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+  body.dmopen .top .hdm small{font-size:10.5px;color:var(--sub)}
+  body.dmopen #hdr .logo span,body.dmopen .top .logo span{display:none !important}
+  #dmSheet .dmh > #dmAv,#dmSheet .dmh > .dmt{display:none !important}
+  #dmSheet .dmh #dmCall{margin-left:auto}
+  #dmSheet .dmh{padding:2px 0 4px}
+  #pane-chat::after{content:'';position:absolute;left:0;right:0;bottom:0;height:calc(30px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,var(--bg) 55%);z-index:3;pointer-events:none}   /* 入力欄の下に会話の文字がのぞかないように */
+}
 </style>
 </head>
 <body>
@@ -896,6 +912,7 @@ body.feedfs #feed > .dash{display:none}
   <header class="top">
     <div class="logo"><img src="hathabo-logo.webp" alt="HATHABO"><span>HATHABO</span></div>
     <button type="button" class="htitle" id="hTitle" aria-label="いま話している愛棒"><i id="hTitleAv"><img src="hataboy-face.webp" alt=""></i><b id="hTitleN">ハタボーイ</b></button>
+    <button type="button" class="htitle hdm" id="hTitleDm" aria-label="トークの相手"><i id="hTitleDmAv" class="pav">?</i><span><b id="hTitleDmN">トーク</b><small id="hTitleDmS">友だち</small></span></button>
     <button class="fs" id="fsBtn" type="button" aria-label="全画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <div class="tr"><button class="end" id="endBtn" type="button">終わる</button><button type="button" class="hb" id="hSpk" aria-label="スピーカー">🔊</button><button type="button" class="hb" id="hMic" aria-label="マイク">🎙</button><button type="button" class="newm omkt" id="omkTop" aria-label="おまかせ" title="おまかせ：話せば、案内も操作もします"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button><button type="button" class="newm" id="newM" aria-label="作成">＋</button><div class="av" id="avTop">あ</div></div>
     <div class="cmenu2" id="cMenu2" hidden><p class="cmh ct">つながる</p><button type="button" data-cm="talk"><i>💬</i>新しいトーク</button><button type="button" data-cm="friend"><i>＋</i>友だち追加</button><button type="button" data-cm="group"><i>👥</i>グループ作成<small>メールで招く</small></button><button type="button" data-cm="give"><i>🎁</i>愛棒を渡す<small>URL・QR</small></button><p class="cmh cr">つくる</p><button type="button" data-cm="post"><i>📷</i>投稿</button><button type="button" data-cm="draft"><i>📝</i>新しいたたき台</button><button type="button" data-cm="aibo"><i>✦</i>愛棒の追加</button></div>
@@ -1024,7 +1041,7 @@ body.feedfs #feed > .dash{display:none}
     <div class="dmh"><button type="button" class="dmback" data-close="dmSheet" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="pav" id="dmAv">?</i><span class="dmt"><b id="dmName">トーク</b><small id="dmSub">友だち</small></span><button type="button" class="dmi" id="dmDraftBtn" aria-label="返信の下書き"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="dmi" id="dmGrp" aria-label="グループを作る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M19 8v6M16 11h6"/></svg></button><button type="button" class="dmi" id="dmVoice" aria-label="声を聴く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><i class="pav" id="dmAv2" hidden></i><small id="dmVoiceL" hidden></small></button><button type="button" class="dmi" id="dmVideo" aria-label="ビデオ通話"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button><button type="button" class="dmi call" id="dmCall" aria-label="電話する"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><button type="button" class="dmi" id="dmMenu" aria-label="メニュー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <div class="dmguide" id="dmGuide" hidden></div>
     <div class="seg2" id="dmTabs"><button type="button" class="on" data-dt="talk">トーク</button><button type="button" data-dt="draft">下書き</button></div>
-    <div id="dmTalk"><div class="log dmlog" id="dmLog"></div><form class="cbar dmbar" id="dmF"><input id="dmTxt" autocomplete="off" placeholder="メッセージ"><button type="submit" class="dmsend" aria-label="送る"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button></form></div>
+    <div id="dmTalk"><div class="log dmlog" id="dmLog"></div><button type="button" class="jumpdn" id="dmJump" aria-label="最新へ" hidden>↓<i id="dmJumpN"></i></button><form class="cbar dmbar" id="dmF"><input id="dmTxt" autocomplete="off" placeholder="メッセージ"><button type="submit" class="dmsend" aria-label="送る"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button></form></div>
     <div id="dmDraft" hidden><p class="note">愛棒がこのトークを読んで、返信の下書きを作ります。送る前に、かならず自分で確かめてください。</p><button type="button" class="postbtn" id="dmMake">返信の下書きを作ってもらう</button><textarea id="dmDraftTxt" placeholder="ここに下書きが出ます"></textarea><div class="pbtns"><button type="button" id="dmDraftSend">この文面で送る</button><button type="button" id="dmDraftClear">やめる</button></div></div>
   </div>
   <div class="cmenu2 avmenu" id="avMenu" hidden><p id="avWho">アカウント</p><button type="button" data-av="me"><i>👤</i>マイページ</button><button type="button" data-av="area"><i>🗾</i>地域・話し方（方言）</button><button type="button" data-av="guide"><i>🗣</i><span id="avGuide">声の案内：オン</span></button><button type="button" data-av="theme"><i>🌓</i><span id="avTheme">表示：ダーク</span></button><button type="button" data-av="plan"><i>💳</i>料金・トッピング</button><button type="button" data-av="out" class="danger"><i>⏻</i>ログアウト</button></div>
@@ -2763,11 +2780,14 @@ body.feedfs #feed > .dash{display:none}
   { const hm = $('hMic').onclick; }
   // 人どうしのトーク（おたがいフォロー＝ご縁の人）：トーク｜下書き。右下の相手のアイコンで声を聴く
   let dmWith = '', dmName = '', dmMsgs = [], dmTimer = 0;
-  let dmSpoken = 0;
+  let dmSpoken = 0, dmNear = true, dmSeen = 0, dmJN = 0; const dmJSync = () => { const b = $('dmJump'); if (!b) return; b.hidden = dmNear; if (dmNear) dmJN = 0; $('dmJumpN').textContent = dmJN ? String(Math.min(dmJN, 99)) : ''; };   // 11/29 人とのトークも、上を読んでいるときは勝手に下へ戻さず、右下の↓（新しい数つき）で最新へ
+  $('dmLog').addEventListener('scroll', () => { const L = $('dmLog'); dmNear = L.scrollHeight - L.scrollTop - L.clientHeight < 160; dmJSync(); }, { passive: true });
+  $('dmJump').onclick = () => { dmNear = true; $('dmLog').scrollTo({ top: $('dmLog').scrollHeight, behavior: 'smooth' }); dmJSync(); };
+  $('hTitleDm').onclick = e => { e.stopPropagation(); $('dmMenu').click(); };   // 上のまん中の名前を押すと、≡ と同じメニュー
   async function dmLoad(text, aibo, call) {
     if (!dmWith) return; const grp = dmWith.startsWith('g:'), j = await api(grp ? '/grok/gdm' : '/grok/dm', grp ? { team: dmWith.slice(2), text: text || '', aibo: !!aibo } : { with: dmWith, text: text || '', aibo: !!aibo, call: !!call }).catch(() => ({}));
     if (grp && j.msgs) j.msgs.forEach(m => { if (!m.mine && m.name) m.text = m.name + '：' + m.text; });   // グループは、だれの発言か名前をつける
-    if (j.msgs) { dmMsgs = j.msgs; try { if (wide()) dcVoice(); } catch (e) {} $('dmLog').innerHTML = j.msgs.map(m => '<div class="row ' + (m.mine ? 'me' : 'hb') + (m.aibo ? ' aibo' : '') + (m.rusu ? ' rusu' : '') + '" data-i="' + esc(String(dmName || '?').slice(0, 1)) + '"><span>' + (m.rusu ? '<small class="who">' + esc(dmName) + 'さんの愛棒（お留守番）</small>' : '') + (m.call ? '📞 ' : '') + esc(m.text) + (m.aibo && !m.rusu ? '\n（愛棒の下書きから）' : '') + '</span></div>').join('') || '<p class="note">まだメッセージがありません。最初のひとことを送ってみてください。</p>'; $('dmLog').scrollTop = 1e9; }
+    if (j.msgs) { dmMsgs = j.msgs; try { if (wide()) dcVoice(); } catch (e) {} $('dmLog').innerHTML = j.msgs.map(m => '<div class="row ' + (m.mine ? 'me' : 'hb') + (m.aibo ? ' aibo' : '') + (m.rusu ? ' rusu' : '') + '" data-i="' + esc(String(dmName || '?').slice(0, 1)) + '"><span>' + (m.rusu ? '<small class="who">' + esc(dmName) + 'さんの愛棒（お留守番）</small>' : '') + (m.call ? '📞 ' : '') + esc(m.text) + (m.aibo && !m.rusu ? '\n（愛棒の下書きから）' : '') + '</span></div>').join('') || '<p class="note">まだメッセージがありません。最初のひとことを送ってみてください。</p>'; if (dmNear || !dmSeen) { $('dmLog').scrollTop = 1e9; dmNear = true; } else if (j.msgs.length > dmSeen) dmJN += j.msgs.length - dmSeen; dmSeen = j.msgs.length; dmJSync(); }
     else if (j.error) $('dmLog').innerHTML = '<p class="note">' + esc(j.error) + '</p>';
   }
   function dmPlace() { const d = $('dmSheet'), c = $('pane-chat'); if (!d || !c) return; if (wide()) { if (d.parentNode !== c) c.appendChild(d); } else if (d.parentNode !== document.body) document.body.appendChild(d); }   // 11/29 PC はまん中、スマホはいままでどおり全画面
@@ -2775,7 +2795,7 @@ body.feedfs #feed > .dash{display:none}
   function openDm(key, name) { dmPlace();
     dmWith = key; dmName = name; $('dmName').textContent = name; { const P = (feedData && feedData.people) || [], x = P.find(y => y.key === key), t = key.startsWith('g:') && teams.find(y => 'g:' + y.id === key); $('dmSub').textContent = t ? 'グループ・' + t.members.length + '人' : x && x.follow && x.followsMe ? 'ご縁' : '友だち'; }
     document.body.classList.toggle('dmgroup', key.startsWith('g:')); $('dmAv').textContent = $('dmAv2').textContent = name.slice(0, 1); $('dmVoiceL').textContent = name + 'さんの声を聴く';
-    $('dmLog').innerHTML = ''; $('dmDraftTxt').value = ''; dmTab('talk'); $('dmSheet').hidden = false; dmLoad(); try { dmGuide(); } catch (e) {} if (wide()) { if (!$('artBody').dataset.id) artFolder(); else sideShow('panel'); } clearInterval(dmTimer); dmTimer = setInterval(() => { if ($('dmSheet').hidden) clearInterval(dmTimer); else dmLoad(); }, 5000);
+    $('dmLog').innerHTML = ''; dmNear = true; dmSeen = 0; dmJN = 0; $('dmDraftTxt').value = ''; dmTab('talk'); $('dmSheet').hidden = false; try { htopSync(); } catch (e) {} dmLoad(); try { dmGuide(); } catch (e) {} if (wide()) { if (!$('artBody').dataset.id) artFolder(); else sideShow('panel'); } clearInterval(dmTimer); dmTimer = setInterval(() => { if ($('dmSheet').hidden) clearInterval(dmTimer); else dmLoad(); }, 5000);
   }
   function dmTab(t) { document.querySelectorAll('#dmTabs button').forEach(b => b.classList.toggle('on', b.dataset.dt === t)); $('dmTalk').hidden = t !== 'talk'; $('dmDraft').hidden = t !== 'draft'; }
   document.querySelectorAll('#dmTabs button').forEach(b => b.onclick = () => dmTab(b.dataset.dt));
@@ -2854,7 +2874,7 @@ body.feedfs #feed > .dash{display:none}
   $('dmVideo').onclick = () => callGo(true);
   // 11/29 トークの右上は LINE のように「電話」と「≡」だけ。≡に、下書き・グループ・声で聴く・案内役をまとめる
   // スマホ：人とのトークは、いちばん上の段の下から（ホーム・おまかせ・プロフィールがどの画面でも押せるように）
-  function htopSync() { const t = document.querySelector('#hdr .top') || document.querySelector('.top'); if (!t) return; document.documentElement.style.setProperty('--htop', Math.round(t.getBoundingClientRect().bottom) + 'px'); document.body.classList.toggle('dmopen', !$('dmSheet').hidden); }
+  function htopSync() { const t = document.querySelector('#hdr .top') || document.querySelector('.top'); if (!t) return; document.documentElement.style.setProperty('--htop', Math.round(t.getBoundingClientRect().bottom) + 'px'); document.body.classList.toggle('dmopen', !$('dmSheet').hidden); try { $('hTitleDmN').textContent = $('dmName').textContent; $('hTitleDmS').textContent = $('dmSub').textContent; $('hTitleDmAv').textContent = $('dmAv').textContent; } catch (e) {} }
   new MutationObserver(htopSync).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', htopSync); setTimeout(htopSync, 500);
   $('dmMenu').onclick = e => { e.stopPropagation(); let k = $('dmMenuBox'); if (k) { k.remove(); return; } const pk = $('callPick'); if (pk) pk.remove();
     const hasGuide = !!(tbGet()[dmWith]); k = document.createElement('div'); k.id = 'dmMenuBox'; k.className = 'cmenu2';
