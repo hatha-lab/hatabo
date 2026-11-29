@@ -331,6 +331,8 @@ body.offi #log .row.hb::before{background:#fff url(hathabo-emblem-w.webp) center
 /* 11/28 パソコンの左の列：プラグイン・使い方・プロフィールは、いつもいちばん下に見える（愛棒がふえても下にかくれない） */
 @media (min-width:900px){ .rail #rPlug,.rail #rHelp,.rail #railProf{position:sticky;background:var(--bg);padding:4px 0;z-index:2;flex:0 0 auto} .rail #rPlug{bottom:144px} .rail #rHelp{bottom:72px;margin-top:0} .rail #railProf{bottom:0} }
 .rail .rp{margin-top:6px}
+/* 11/29 下のプラグイン・使い方・プロフィールは、背景をぬって、上の愛棒が透けて重ならないように（すきまもふさぐ） */
+@media (min-width:900px){ .rail #rPlug,.rail #rHelp,.rail #railProf{align-self:stretch;background:var(--bg)} .rail #rHelp{box-shadow:0 -12px 0 var(--bg)} .rail #railProf{box-shadow:0 16px 0 var(--bg)} .rail #rPlug{box-shadow:0 -12px 0 var(--bg),0 -22px 14px -6px var(--bg)} }
 /* 11/28 左下はすっきり細く：プラグイン・使い方は小さく、プロフィールは丸いアイコンだけ（名前は押すと出る） */
 @media (min-width:900px){ .rail #rPlug i,.rail #rHelp i{width:34px;height:34px;border-radius:10px;box-shadow:none;border:1px solid var(--line)} .rail #rPlug,.rail #rHelp{font-size:9.5px;gap:2px} .rail #rPlug{bottom:98px} .rail #rHelp{bottom:48px} .rail #railProf{font-size:0;gap:0;padding:8px 0 10px;margin-top:0;border-top:1px solid var(--line);width:100%} .rail #railProf .pav{width:30px;height:30px;font-size:12px;box-shadow:0 0 0 2px var(--bg),0 0 0 3px rgba(255,255,255,.2)} .rail #railProf:hover .pav{box-shadow:0 0 0 2px var(--bg),0 0 0 3px #3b6cf6} }
 .plg{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
@@ -862,6 +864,7 @@ body.feedfs #feed > .dash{display:none}
     <button class="tl" type="button" id="offAcc"><i class="pl offi-ic"><img src="hathabo-emblem-w.webp" alt=""></i><span><b>HATHABO 公式 <small class="badge">公式</small></b><small>HATHABO ACE のご案内・お知らせ（あなたの愛棒とは別です）</small></span></button>
     
     <button class="tl" type="button" id="addFriend"><i class="pl">＋</i><span><b>友だちを追加</b><small>QRを見せる・URLを送る。読んだ人とトークでつながります</small></span></button>
+    <button class="tl" type="button" id="sendAibo"><i class="pl" style="background:#4f8cff;color:#fff">🎁</i><span><b>愛棒を送る</b><small>QR・URLで友だちになって、あなたの愛棒を案内役に付けて送る</small></span></button>
     <p class="dash">トーク＝つながっている友だち。検証URLから来た人どうしは、はじめからつながっています。愛棒とのやりとり（チャット）は真ん中の面です。アプリを開くと、LINEでのログインを聞かれることがあります。</p>
     </div>
   </section>
@@ -2237,7 +2240,7 @@ body.feedfs #feed > .dash{display:none}
   const GV_ROLE_DESC = { 営業: '相手の話をよく聞き、こちらのサービスを押しつけずに案内する。くわしい話は持ち主につなぐ', 受付: 'お客さまの用件をていねいに聞き、よくある質問に答え、必要なら持ち主に伝える', 案内: '場所・使い方・できることを、短くわかりやすく案内する', 誕生日: '相手の誕生日をお祝いし、楽しく話す' };
   const tbGet = () => LS.g('hbTalkBot', {}), tgGet = () => LS.g('hbTalkGot', {});
   function giveOpen(o) { o = o || {}; const B = [{ name: aiboName || 'ハタボーイ', role: 'あなたの愛棒', s: 0, c: 3, voice: mainVoice(), main: 1 }].concat(LS.g('hbBots', []));
-    $('artT').textContent = '愛棒を渡す'; const b = $('artBody'); b.dataset.id = 'give'; let gi = Math.max(0, Math.min(B.length - 1, o.bi | 0)), mode = o.withKey ? 'friend' : (o.mode || 'bot'), role = '';
+    $('artT').textContent = '愛棒を渡す'; const b = $('artBody'); b.dataset.id = 'give'; let gi = Math.max(0, Math.min(B.length - 1, o.bi | 0)), mode = o.withKey ? 'friend' : (o.mode || 'friend'), role = '';
     const vo = VOICES.map(v => '<option value="' + v[0] + '">' + v[0] + '（' + esc(v[1]) + '）</option>').join('');
     b.innerHTML = '<div class="gv2"><h6>① どの愛棒を</h6><div class="gvl">' + B.map((x, i) => '<button type="button" class="gvb' + (i === gi ? ' on' : '') + '" data-gi="' + i + '"><i>' + (x.main ? '<img src="hataboy-face.webp" alt="" style="border-radius:50%">' : bot(x.s || 0, x.c || 0)) + '</i><b>' + esc(x.name) + '</b><small>' + esc(x.role || '') + '</small></button>').join('') + '</div>'
       + '<h6>② 渡し方</h6>' + (o.withKey ? '<div class="gvfix">' + esc(o.to || '') + 'さんとのトークに、この愛棒を「案内役」として付けます</div>'
@@ -2276,6 +2279,7 @@ body.feedfs #feed > .dash{display:none}
       $('gvStop').onclick = () => gvStop(j.a, $('gvStop'));
       gvHist(); };
     sideShow('panel'); }
+  if ($('sendAibo')) $('sendAibo').onclick = () => giveOpen({ mode: 'friend' });   // 11/29 トーク一覧の「愛棒を送る」：友だちになって、トークに案内役で付く
   async function gvStop(a, btn) { const r = await api('/grok/shareoff', { a }).catch(() => ({})); if (btn) btn.textContent = r.ok ? '止めました' : '止められませんでした';
     if (r.ok) { LS.s('hbGiven', LS.g('hbGiven', []).map(x => x.a === a ? Object.assign(x, { off: 1 }) : x)); const T = tbGet(); for (const k of Object.keys(T)) if (T[k].a === a) delete T[k]; LS.s('hbTalkBot', T); try { gvHist(); dmGuide(); } catch (e) {} } }
   function gvHist() { const h = $('gvHist'); if (!h) return; const L = LS.g('hbGiven', []); if (!L.length) { h.innerHTML = ''; return; }
