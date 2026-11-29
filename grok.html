@@ -137,10 +137,10 @@ body.gonly #orb{display:none !important}   /* 11/29 送られた愛棒だけの�
   /* 11/28 スマホのスレッド：上でも発言が透けて見えるように。愛棒の名前の帯は透明に、上のボタンのガラスもうすく */
   /* 11/28 スマホのチャット：上の帯は完全に透かす。ぼかしは上ほど強く、下に向かって消える（発言が上まで見える）。ボタンは浮いた丸のまま */
   body.onchat #hdr{background:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;border-bottom:0 !important;isolation:isolate}
-  body.onchat #hdr::before{content:'';position:absolute;inset:0 0 -28px 0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 75%,transparent) 0%,color-mix(in srgb,var(--bg) 30%,transparent) 60%,transparent 100%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent);mask-image:linear-gradient(180deg,#000 50%,transparent)}
+  body.onchat #hdr::before{content:'';position:absolute;inset:0 0 -28px 0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 78%,transparent 100%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent);mask-image:linear-gradient(180deg,#000 80%,transparent)}   /* 11/29 上のタブの下に会話の文字が透けて重なっていたので、上の帯は会話の色でしっかりぬる（下のはしだけ、ふわっと消える） */
   #hdr .dots{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px;width:max-content;margin:0 auto 6px}
-  body.onchat #hdr .csub{background:color-mix(in srgb,var(--card) 94%,transparent)}
-  #pane-chat .thead{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 30%,transparent),transparent) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;pointer-events:none}
+  body.onchat #hdr .csub,body.onchat #hdr .dots{background:var(--card) !important}
+  #pane-chat .thead{background:var(--bg) !important;box-shadow:0 12px 14px -2px var(--bg) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;pointer-events:none}
   #pane-chat .thead > *{pointer-events:auto} #pane-chat .thead b{text-shadow:0 1px 6px rgba(0,0,0,.8)}
   #pane-chat .log{padding-top:calc(var(--hh,118px) + 64px) !important;padding-bottom:calc(150px + env(safe-area-inset-bottom)) !important}   /* 11/29 上はタブ2段の下から、下は球と入力欄の上まで */
   #pane-talk{padding-top:calc(var(--hh,118px) + 6px)}   /* 11/28 スマホ：トークの左の列・一覧が上のボタンの下にもぐらないように */
@@ -2265,7 +2265,7 @@ body.feedfs #feed > .dash{display:none}
   function guideSet(on) { guideOn = on; setTimeout(() => { try { qsetSync(); } catch (e) {} }, 0); LS.s('hbGuide2', on ? 1 : 0); $('avGuide').textContent = '声の案内：' + (on ? 'オン' : 'オフ'); if (!on && guideAt && !(ws && ready)) sayStop(); $('gPill').hidden = true; try { orbSync(); } catch (e) {} const h = $('rHelp'); h.classList.toggle('gon', on);  const hs = $('hgTog'); if (hs) hs.classList.toggle('on', on); }
   guideSet(guideOn);
   const gBusy = () => !guideOn || nameOnly || !$('deck').hidden || (sayEl && !sayEl.paused) || document.hidden;
-  function guideSay(t, key, force) { if (!WT && !tok && !$('key').value.trim()) return false;   // ログインしていないときは案内しない（声が出せないので）
+  function guideSay(t, key, force) { return false;   /* 11/29 おまかせは、聞かれたら答える形。触ったところの案内・フィードのひとこと・スレッドの読みあげを、勝手に話しかけない（会話のとちゅうに「ここは私との会話です」と割りこんでいた） */ if (!WT && !tok && !$('key').value.trim()) return false;   // ログインしていないときは案内しない（声が出せないので）
     if (!t || gBusy() || (key && guideDone.has(key))) return false; if (!force && Date.now() - guideAt < 8000) return false;
     if (key) guideDone.add(key); guideAt = Date.now();   // 文字は出さない（声で案内する）
     if (ws && ready) { tellAibo('（画面の案内メモ：' + t + '。これを、あなたの言葉でひとことだけ伝えて。ほかの話はしない）'); return true; }   // 声で話しているときは、愛棒が自分の声で案内する
