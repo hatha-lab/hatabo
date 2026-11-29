@@ -637,6 +637,7 @@ body.feedfs #feed > .dash{display:none}
 .tlw{position:relative;overflow:hidden;border-radius:14px}
 .tlw .tl{position:relative;z-index:1;width:100%;background:var(--bg,#07080c);transition:transform .2s}
 .tlact{position:absolute;inset:0;display:none;align-items:center;padding:0 18px;color:#fff;font-size:12.5px;white-space:pre-line;text-align:center}
+.gsw .tlact.r{background:#e5484d !important}.gfold .gchev{margin-left:auto;font-style:normal;color:var(--sub);font-size:16px;padding:0 6px}
 .tlw.sl .tlact.l{display:flex;background:#3b6cf6;justify-content:flex-start}.tlw.sr .tlact.r{display:flex;background:#6b7280;justify-content:flex-end}
 /* 11/29 トークの一覧を LINE くらいの細さに（1画面に入る数をふやす）。お店・公式も友だちと同じ一覧に */
 #pane-talk .tl{padding:6px 2px;gap:11px;margin-bottom:0} #pane-talk .tl .pl{width:44px;height:44px;flex:0 0 44px;font-size:18px} #pane-talk .tl b{font-size:15px;font-weight:600} #pane-talk .tl small{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #pane-talk .tl span{gap:1px} #pane-talk .tlw{border-radius:10px} #pane-talk .sub2{margin:8px 0 0}
@@ -861,7 +862,7 @@ body.feedfs #feed > .dash{display:none}
     <button type="button" id="rFolder" class="rfold"><i><img src="folder-aibo.webp" alt=""></i>フォルダ<br>愛棒</button>
     <button type="button" id="mkBot"><i style="background:#2a2e3c">＋</i>愛棒を<br>つくる</button>
     <button type="button" id="rPlug" class="plugb"><i style="background:#1d2130"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg></i>プラグイン</button>
-    <button type="button" id="rHelp" class="plugb"><i style="background:#1d2130"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8M12 17.2v.1"/></svg></i>使い方</button>
+    <button type="button" id="rHelp" class="plugb" title="おまかせ：話せば、愛棒が案内も操作もします"><i style="background:#1d2130"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></i>おまかせ</button>
     <button type="button" class="rp" id="railProf"><i class="pav" id="avRail">あ</i>プロフィール</button>
   </aside>
     <div class="tlist">
@@ -968,7 +969,7 @@ body.feedfs #feed > .dash{display:none}
     <div id="dmDraft" hidden><p class="note">愛棒がこのトークを読んで、返信の下書きを作ります。送る前に、かならず自分で確かめてください。</p><button type="button" class="postbtn" id="dmMake">返信の下書きを作ってもらう</button><textarea id="dmDraftTxt" placeholder="ここに下書きが出ます"></textarea><div class="pbtns"><button type="button" id="dmDraftSend">この文面で送る</button><button type="button" id="dmDraftClear">やめる</button></div></div>
   </div>
   <div class="cmenu2 avmenu" id="avMenu" hidden><p id="avWho">アカウント</p><button type="button" data-av="me"><i>👤</i>マイページ</button><button type="button" data-av="area"><i>🗾</i>地域・話し方（方言）</button><button type="button" data-av="guide"><i>🗣</i><span id="avGuide">声の案内：オン</span></button><button type="button" data-av="theme"><i>🌓</i><span id="avTheme">表示：ダーク</span></button><button type="button" data-av="plan"><i>💳</i>料金・トッピング</button><button type="button" data-av="out" class="danger"><i>⏻</i>ログアウト</button></div>
-  <button type="button" class="gpill" id="gPill" hidden aria-label="案内をとめる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8M12 17h.01"/></svg></button>
+  <button type="button" class="gpill" id="gPill" hidden aria-label="おまかせをとめる"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8M12 17h.01"/></svg></button>
   <div class="sheet setx" id="setSheet" hidden>
     <div class="sh"><b>設定</b><button type="button" class="close" data-close="setSheet">閉じる</button></div>
     <div class="sgrp plan"><div class="srow0"><b id="stPlan">Free プラン</b><small id="stUse"></small></div><div class="sbar"><i id="stBar"></i></div><button type="button" class="slink" data-st="plan">アップグレード・トッピング</button></div>
@@ -1407,7 +1408,7 @@ body.feedfs #feed > .dash{display:none}
     S.send = str => { let o; try { o = JSON.parse(str); } catch (e) { return; } const t = o.type;
       if (t === 'session.update' && !setup) { setup = true; const ss = o.session || {}, T = (ss.tools || []).concat(typeof UI_TOOL !== 'undefined' ? [UI_TOOL] : []), web = T.some(x => x.type === 'web_search');
         gs({ setup: { model: 'models/' + (j.model || 'gemini-3.8-live'), generationConfig: { responseModalities: ['AUDIO'], speechConfig: { languageCode: 'ja-JP', voiceConfig: { prebuiltVoiceConfig: { voiceName: j.gvoice || 'Kore' } } } },   /* 11/29 Gemini は話す言葉を決めないと英語がまざるので、日本語にする */
-          systemInstruction: { parts: [{ text: String(ss.instructions || j.instructions || '') + '\n\n【ことば】いつも日本語で話す。英語の言葉や英語の言いかえをまぜない（相手が英語で話しかけたときだけ英語）。考えていることや手順を口に出さない。' }] }, tools: [{ functionDeclarations: decl(T) }].concat(web ? [{ googleSearch: {} }] : []), inputAudioTranscription: {}, outputAudioTranscription: {} } }); return; }
+          systemInstruction: { parts: [{ text: String(ss.instructions || j.instructions || '') + '\n\n【ことば】いつも日本語で話す。英語の言葉や英語の言いかえをまぜない。ただし「英語で話して」など、ほかの言葉で話してと頼まれたときや、相手が英語で話しかけてきたときは、その言葉で話す（「日本語にもどして」と言われるまで、そのまま）。考えていることや手順を口に出さない。' }] }, tools: [{ functionDeclarations: decl(T) }].concat(web ? [{ googleSearch: {} }] : []), inputAudioTranscription: {}, outputAudioTranscription: {} } }); return; }
       if (t === 'input_audio_buffer.append') return gs({ realtimeInput: { audio: { data: o.audio, mimeType: 'audio/pcm;rate=' + RATE } } });
       if (t === 'conversation.item.create' && o.item) { const it = o.item;
         if (it.type === 'function_call_output') return gs({ toolResponse: { functionResponses: [{ id: it.call_id, name: names[it.call_id] || '', response: { output: String(it.output || '') } }] } });
@@ -2224,7 +2225,7 @@ body.feedfs #feed > .dash{display:none}
     // 11/28 使い方は文字で読ませない：押すと点灯して、愛棒がいまの画面を声で案内する。もう一度押すと消える
     if (on) { guideAt = 0; LS.s('hbGuideSeen', []); gIntroAfter = Date.now() + 9000;
       const v = wide() ? (sideMode === 'feed' ? 'feed' : 'chat') : curPane === 'side' ? 'aibo' : curPane === 'pnl' ? 'panel' : curPane, x = INTRO[v] || INTRO.chat;
-      guideAt = Date.now(); setTimeout(() => tellAibo('（使い方モードになりました。いまの画面：' + x[1] + '。画面の説明はしない。まず「何をしたいですか？」と短く聞く。言われたら navi で画面を開いたりボタンを光らせたりして、いっしょに進める。電話・ナビ・調べもの・愛棒を送る・投稿もできる。自分からどんどん案内しない）'), 200); }   // 11/29 使い方は一方的な案内ではなく、聞いて・操作もする（おまかせ）   // 11/28 案内は愛棒だけ（別の声は出さない）。話していなければ、愛棒とつないでから
+      guideAt = Date.now(); setTimeout(() => tellAibo('（おまかせモードになりました。いまの画面：' + x[1] + '。画面の説明はしない。まず「何をしたいですか？」と短く聞く。言われたら navi で画面を開いたりボタンを光らせたりして、いっしょに進める。電話・ナビ・調べもの・愛棒を送る・投稿もできる。自分からどんどん案内しない）'), 200); }   // 11/29 使い方は一方的な案内ではなく、聞いて・操作もする（おまかせ）   // 11/28 案内は愛棒だけ（別の声は出さない）。話していなければ、愛棒とつないでから
     else { $('helpSheet').hidden = true; sayStop(); } };
   $('gPill').onclick = () => { if (guideOn) $('rHelp').onclick(); };   // どの画面からでも、案内をとめられる
   const helpOpen = async () => { openSheet('helpSheet'); const j = await api('/grok/keys', {}).catch(() => ({})); const b = $('keysBox');   // 事務局のアカウントのときだけ、つなぎ先の鍵が入っているかを出す
@@ -2334,8 +2335,16 @@ body.feedfs #feed > .dash{display:none}
   const GST = { sent: 'まだ開かれていません', opened: '開かれました', talking: 'お試しで話しています', friend: '友だちになりました' };
   let giftsAt = 0;
   async function giftsDraw(force) { if (!WT || (!force && Date.now() - giftsAt < 20000)) return; giftsAt = Date.now(); const j = await api('/grok/myshares', {}).catch(() => ({})), L = (j.shares || []).filter(x => x.on && x.status !== 'friend'); const box = $('tlGifts'); if (!box) return;
-    box.innerHTML = L.length ? '<div class="tlh"><b>送った愛棒</b><small>相手の様子</small></div>' + L.map((x, i) => '<button class="tl" type="button" data-gi2="' + i + '"><i class="pl" style="background:#4f8cff;color:#fff">🎁</i><span><b>' + (x.to ? esc(x.to) + 'さん' : '（名前なし）') + '<small class="gst ' + x.status + '">' + GST[x.status] + '</small></b><small>' + esc((x.name || '愛棒') + '・' + (x.log.length ? x.log[x.log.length - 1].t.slice(0, 40) : (x.opens ? x.opens + '回 開かれました' : 'URL・QRを送ったところ'))) + '</small></span></button>').join('') : '';
-    box.querySelectorAll('[data-gi2]').forEach(b => b.onclick = () => { const x = L[+b.dataset.gi2]; $('artT').textContent = (x.to ? x.to + 'さんへ' : '') + '（' + (x.name || '愛棒') + '）'; const bd = $('artBody'); bd.dataset.id = 'giftlog';
+    const op = LS.g('hbGiftsOpen', 0), cnt = {}; L.forEach(x => cnt[x.status] = (cnt[x.status] || 0) + 1);   // 11/29 送った愛棒は、ひとつにたたんで、押すと開く
+    const sum = ['talking', 'opened', 'sent'].filter(k => cnt[k]).map(k => ({ talking: '話している', opened: '開かれた', sent: 'まだ' })[k] + cnt[k]).join('・');
+    box.innerHTML = L.length ? '<button type="button" class="tl gfold" id="gFold"><i class="pl" style="background:#4f8cff;color:#fff">🎁</i><span><b>送った愛棒（' + L.length + '）</b><small>' + esc(sum) + '</small></span><em class="gchev">' + (op ? '⌃' : '⌄') + '</em></button>' + (op ? L.map((x, i) => '<div class="tlw gsw" data-ga="' + esc(x.a) + '"><div class="tlact r"><b>消す</b></div><button class="tl" type="button" data-gi2="' + i + '"><i class="pl" style="background:#2a3550;color:#fff;font-size:15px">' + esc((x.to || '？').slice(0, 1)) + '</i><span><b>' + (x.to ? esc(x.to) + (/(さん|くん|君|ちゃん|様|さま)$/.test(x.to) ? '' : 'さん') : '（名前なし）') + '<small class="gst ' + x.status + '">' + GST[x.status] + '</small></b><small>' + esc((x.name || '愛棒') + '・' + (x.log.length ? x.log[x.log.length - 1].t.slice(0, 40) : (x.opens ? x.opens + '回 開かれました' : 'URL・QRを送ったところ'))) + '</small></span></button></div>').join('') + '<p class="note swn">左にスワイプで消す</p>' : '') : '';
+    if ($('gFold')) $('gFold').onclick = () => { LS.s('hbGiftsOpen', op ? 0 : 1); giftsAt = 0; giftsDraw(true); };
+    box.querySelectorAll('.gsw').forEach(w => { const bt = w.querySelector('.tl'); let x0 = 0, y0 = 0, dx = 0, on = false, lock = '';   // 11/29 左にスワイプで消す
+      w.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; on = true; lock = ''; bt.style.transition = 'none'; }, { passive: true });
+      w.addEventListener('touchmove', e => { if (!on) return; const t = e.touches[0], ddx = t.clientX - x0, ddy = t.clientY - y0; if (!lock) lock = Math.abs(ddx) > Math.abs(ddy) + 4 ? 'x' : Math.abs(ddy) > 8 ? 'y' : ''; if (lock !== 'x') return; e.stopPropagation(); dx = Math.max(-110, Math.min(0, ddx)); bt.style.transform = 'translateX(' + dx + 'px)'; w.classList.toggle('sr', dx < 0); }, { passive: true });
+      w.addEventListener('touchend', () => { if (!on) return; on = false; bt.style.transition = ''; bt.style.transform = ''; w.classList.remove('sr');
+        if (dx < -70) gvDel(w.dataset.ga); if (Math.abs(dx) > 8) { bt.dataset.sw = '1'; setTimeout(() => delete bt.dataset.sw, 300); } }); });
+    box.querySelectorAll('[data-gi2]').forEach(b => b.onclick = () => { if (b.dataset.sw) return; const x = L[+b.dataset.gi2]; $('artT').textContent = (x.to ? x.to + 'さんへ' : '') + '（' + (x.name || '愛棒') + '）'; const bd = $('artBody'); bd.dataset.id = 'giftlog';
       bd.innerHTML = '<p><span class="gst ' + x.status + '" style="margin:0">' + GST[x.status] + '</span>　' + (x.opens || 0) + '回 開かれました</p><div class="glog">' + (x.log.length ? x.log.map(l => '<p class="' + l.w + '">' + (l.w === 'g' ? '相手：' : esc(x.name) + '：') + esc(l.t) + '</p>').join('') : '<p class="note">まだ話していません</p>') + '</div><div class="pbtns"><button type="button" id="glStop">このURLを止める</button><button type="button" id="glDel">一覧から消す</button></div>';
       $('glStop').onclick = () => gvStop(x.a, $('glStop')); $('glDel').onclick = async () => { await gvDel(x.a); bd.innerHTML = '<p class="note">消しました</p>'; }; sideShow('panel'); }); }
   setInterval(() => { if (!document.hidden) giftsDraw(); }, 30000);
@@ -2526,7 +2535,7 @@ body.feedfs #feed > .dash{display:none}
     { k: 'アプリを接続', t: 'いつものツールと、つながる', d: 'LINE公式アカウント・Googleドライブ ほか129のサービス。仕事が、声ひとつで回ります。', b: [['アプリを見る', 'plug']], c: ['#2ee6a6', '#3b6cf6'] },
     { k: '愛棒をつくる', t: '家でも、仕事でも、遊びでも', d: 'お店の窓口・電話のお留守番・家庭教師・お風呂の相手…45の役割から、あなたの愛棒を。', b: [['つくる', 'mk']], c: ['#e8a23a', '#e0517f'] },
     { k: '料金', t: 'Pro 月2,980円・Max 月10,000円', d: 'いちばん賢いAIを、毎日。足りない日は、1時間3,000円の使い放題を足すだけ。', b: [['料金を見る', 'plan']], c: ['#7c5cf0', '#24a7e0'] },
-    { k: 'お知らせ', t: '愛棒が、声で案内します', d: '左の「使い方」を押すと点灯。わからないところを触ると、愛棒が声で教えてくれます。Android の声の案内もテスト中。', b: [['ためす', 'guide']], c: ['#ff7aa8', '#e8a23a'] },
+    { k: 'お知らせ', t: '話すだけで、おまかせ', d: '左の「おまかせ」を押して、したいことを話すだけ。愛棒が画面を開いて、いっしょに進めます。Android の声の案内もテスト中。', b: [['ためす', 'guide']], c: ['#ff7aa8', '#e8a23a'] },
   ];
   let bI = 0;
   $('bSlides').innerHTML = BNR.map(x => '<div class="bslide" style="--b0:' + x.c[0] + ';--b1:' + x.c[1] + '"><div><small>' + esc(x.k) + '</small><h3>' + esc(x.t) + '</h3><p>' + esc(x.d) + '</p><div class="bcta">' + x.b.map((y, i) => '<button type="button" class="' + (i ? 's' : '') + '" data-qa="' + y[1] + '">' + esc(y[0]) + '</button>').join('') + '</div></div></div>').join('');   // 11/28 右の丸は、ずっと回っているガチャの卵（下の ご縁ガチャ をここへ）。スライドは、ちがう中身を入れていく
