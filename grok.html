@@ -613,6 +613,8 @@ body.feedfs #feed > .dash{display:none}
 .tlw .tl{position:relative;z-index:1;width:100%;background:var(--bg,#07080c);transition:transform .2s}
 .tlact{position:absolute;inset:0;display:none;align-items:center;padding:0 18px;color:#fff;font-size:12.5px;white-space:pre-line;text-align:center}
 .tlw.sl .tlact.l{display:flex;background:#3b6cf6;justify-content:flex-start}.tlw.sr .tlact.r{display:flex;background:#6b7280;justify-content:flex-end}
+/* 11/29 トークの一覧を LINE くらいの細さに（1画面に入る数をふやす）。お店・公式も友だちと同じ一覧に */
+#pane-talk .tl{padding:6px 2px;gap:11px;margin-bottom:0} #pane-talk .tl .pl{width:44px;height:44px;flex:0 0 44px;font-size:18px} #pane-talk .tl b{font-size:15px;font-weight:600} #pane-talk .tl small{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #pane-talk .tl span{gap:1px} #pane-talk .tlw{border-radius:10px} #pane-talk .sub2{margin:8px 0 0}
 .tl.pin{background:#10162a}.tl .pinm{margin-left:auto;font-style:normal;font-size:13px;opacity:.85}
 .swn{font-size:11px;text-align:center;margin-top:6px}
 .mkft{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:6px 0 4px}
@@ -840,9 +842,8 @@ body.feedfs #feed > .dash{display:none}
     <div class="search">名前・メッセージを検索</div>
     <div id="tlTeams"></div>
     <div id="tlPeople"><p class="note">検証ページに来た人が、ここに友だちとして並びます。</p></div>
-    <p class="sub2">お店・公式</p>
     <button class="tl" type="button" id="offAcc"><i class="pl offi-ic"><img src="hathabo-emblem-w.webp" alt=""></i><span><b>HATHABO 公式 <small class="badge">公式</small></b><small>HATHABO ACE のご案内・お知らせ（あなたの愛棒とは別です）</small></span></button>
-    <p class="sub2">追加</p>
+    
     <button class="tl" type="button" id="addFriend"><i class="pl">＋</i><span><b>友だちを追加</b><small>QRを見せる・URLを送る。読んだ人とトークでつながります</small></span></button>
     <p class="dash">トーク＝つながっている友だち。検証URLから来た人どうしは、はじめからつながっています。愛棒とのやりとり（チャット）は真ん中の面です。アプリを開くと、LINEでのログインを聞かれることがあります。</p>
     </div>
