@@ -110,6 +110,8 @@ html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
 /* 11/28 4つめの面（愛棒・パネル）。パソコンは列、スマホは左右にスワイプ */
 #pane-side{display:flex;flex-direction:column;gap:6px}
 #pane-side .sidetabs{align-self:center;width:min(300px,86%);flex:0 0 auto;margin:2px 0 6px}#pane-side .sidetabs button{flex:1;white-space:nowrap}
+/* 11/29 PC：人とのトークを開いているとき、右の愛棒の上に「壁打ち」（相手には見えない相談） */
+.dmcoach{margin:6px 10px 8px;padding:10px;border:1px solid var(--line);border-radius:16px;background:rgba(79,140,255,.06);display:flex;flex-direction:column;gap:8px;max-height:46vh}.dmcoach[hidden]{display:none}.dch b{display:block;font-size:13px}.dch small{font-size:11px;color:var(--sub)}.dcchips{display:flex;gap:5px;flex-wrap:wrap}.dcchips button{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer}.dcchips button:hover{border-color:#4f8cff}.dclog{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0}.dclog:empty{display:none}.dclog p{margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap}.dclog p.q{color:var(--sub);font-size:12px}.dclog p.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.dclog p.a button{display:block;margin-top:6px;border:1px solid #4f8cff;background:transparent;color:#4f8cff;font:inherit;font-size:11px;border-radius:999px;padding:2px 10px;cursor:pointer}.dcf{display:flex;gap:6px}.dcf input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px}.dcf button{border:0;background:#4f8cff;color:#fff;border-radius:50%;width:32px;height:32px;font-weight:800;cursor:pointer}
 #sideAibo{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow-y:auto}@media (min-width:900px){#pane-pnl{display:none !important}}#sideAibo[hidden],#sidePanel[hidden]{display:none}
 #sidePanel{flex:1;min-height:0;overflow-y:auto}
 #sideAibo .ring{width:min(62vw,240px)}
@@ -923,6 +925,7 @@ body.feedfs #feed > .dash{display:none}
   <div class="przm" id="przM" hidden><button type="button" id="przDoc">資料でプレゼン（写真・PDF）</button><button type="button" id="przFs">愛棒だけ大きく</button></div>
   <section class="pane" id="pane-side">
     <div class="seg2 csub sidetabs" id="sideTabs"><button type="button" data-cs="thread">スレッド</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="feed">フィード</button></div>
+    <div class="dmcoach" id="dmCoach" hidden><div class="dch"><b id="dcT">トークについて相談</b><small>あなたと愛棒だけの話。相手には見えません</small></div><div class="dcchips"><button type="button" data-dc="reply">返信を考えて</button><button type="button" data-dc="sum">まとめて</button><button type="button" data-dc="care">気をつけることは？</button><button type="button" data-dc="next">次にすること</button></div><div class="dclog" id="dcLog"></div><form class="dcf" id="dcF"><input id="dcTxt" autocomplete="off" placeholder="愛棒に相談する"><button type="submit" aria-label="相談する">↑</button></form></div>
     <div class="sidev" id="sideAibo"></div>
     <div class="sidev" id="sidePanel" hidden>
       <div class="sh"><img src="folder-aibo.webp" alt="" style="border-radius:50%"><b id="artT">パネル</b><button type="button" class="close" id="artFold" aria-label="フォルダ愛棒">📁</button><button type="button" class="close" id="artWide" aria-label="大きくする">⤢</button><button type="button" class="close" id="artClose">閉じる</button></div>
@@ -2471,6 +2474,17 @@ body.feedfs #feed > .dash{display:none}
   function dmTab(t) { document.querySelectorAll('#dmTabs button').forEach(b => b.classList.toggle('on', b.dataset.dt === t)); $('dmTalk').hidden = t !== 'talk'; $('dmDraft').hidden = t !== 'draft'; }
   document.querySelectorAll('#dmTabs button').forEach(b => b.onclick = () => dmTab(b.dataset.dt));
   $('dmF').onsubmit = e => { e.preventDefault(); const t = $('dmTxt').value.trim(); if (!t) return; $('dmTxt').value = ''; dmLoad(t); };
+  // 11/29 壁打ち：PC で人とのトークを開いているとき、右の愛棒に「どう返そう」を相談する。相手には届かない
+  const DC_Q = { reply: '返信の案を2つ。トークで送る短い文面だけ（それぞれ1〜3文）', sum: 'このトークを3行でまとめて。相手が何を求めているかも', care: 'このトークで、返すときに気をつけることを短く3つ', next: 'このトークのあと、わたしが次にすることを短く3つ' };
+  function dcSync() { const on = wide() && !$('dmSheet').hidden && !String(dmWith || '').startsWith('g:'); $('dmCoach').hidden = !on; if (on) { $('dcT').textContent = dmName + 'さんとのトークについて相談'; if ($('dcLog').dataset.w !== dmWith) { $('dcLog').innerHTML = ''; $('dcLog').dataset.w = dmWith; } } }
+  new MutationObserver(dcSync).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', dcSync);
+  async function dcAsk(q, label) { const L = $('dcLog'), qp = document.createElement('p'), ap = document.createElement('p'); qp.className = 'q'; qp.textContent = label || q; ap.className = 'a'; ap.textContent = '考えています…'; L.append(qp, ap); L.scrollTop = L.scrollHeight;
+    const talk = dmMsgs.slice(-20).map(m => (m.mine ? 'わたし' : dmName + 'さん') + '：' + m.text).join('\n');
+    const j = await api('/grok/brain', { question: '（' + dmName + 'さんとのトークを見ながら、わたしが自分の愛棒に相談している。相手には見えない）' + q, talk }).catch(() => ({}));
+    ap.textContent = j.answer || '答えられませんでした。'; if (j.answer) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'トークの入力欄に入れる'; b.onclick = () => { $('dmTxt').value = j.answer; $('dmTxt').focus(); }; ap.appendChild(b); }
+    L.scrollTop = L.scrollHeight; }
+  document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => dcAsk(DC_Q[b.dataset.dc], b.textContent));
+  $('dcF').onsubmit = e => { e.preventDefault(); const t = $('dcTxt').value.trim(); if (!t) return; $('dcTxt').value = ''; dcAsk(t); };
   $('dmMake').onclick = async () => {
     $('dmMake').disabled = true; $('dmDraftTxt').value = '愛棒が考えています…';
     const talk = dmMsgs.slice(-20).map(m => (m.mine ? 'わたし' : dmName + 'さん') + '：' + m.text).join('\n');
