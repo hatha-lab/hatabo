@@ -111,11 +111,12 @@ html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
 #pane-side{display:flex;flex-direction:column;gap:6px}
 #pane-side .sidetabs{align-self:center;width:min(300px,86%);flex:0 0 auto;margin:2px 0 6px}#pane-side .sidetabs button{flex:1;white-space:nowrap}
 /* 11/29 PC：人とのトークを開いているとき、右の愛棒の上に「壁打ち」（相手には見えない相談） */
+#sideThread{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}#sideThread[hidden]{display:none}#sideThread .dmcoach{flex:1;max-height:none}
 .dmcoach{flex:0 0 auto;margin:6px 10px 8px;padding:10px;border:1px solid var(--line);border-radius:16px;background:rgba(79,140,255,.06);display:flex;flex-direction:column;gap:8px;max-height:46vh}.dmcoach[hidden]{display:none}.dch b{display:block;font-size:13px}.dch small{font-size:11px;color:var(--sub)}.dcchips{display:flex;gap:5px;flex-wrap:wrap}.dcchips button{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:12px;padding:3px 10px;border-radius:999px;cursor:pointer}.dcchips button:hover{border-color:#4f8cff}.dclog{overflow-y:auto;display:flex;flex-direction:column;gap:6px;min-height:0}.dclog:empty{display:none}.dclog p{margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap}.dclog p.q{color:var(--sub);font-size:12px}.dclog p.a{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}.dclog p.a button{display:block;margin-top:6px;border:1px solid #4f8cff;background:transparent;color:#4f8cff;font:inherit;font-size:11px;border-radius:999px;padding:2px 10px;cursor:pointer}.dcf{display:flex;gap:6px}.dcf input{flex:1;min-width:0;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:7px 12px}.dcf button{border:0;background:#4f8cff;color:#fff;border-radius:50%;width:32px;height:32px;font-weight:800;cursor:pointer}
 #sideAibo{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow-y:auto}@media (min-width:900px){#pane-pnl{display:none !important}}#sideAibo[hidden],#sidePanel[hidden]{display:none}
 #sidePanel{flex:1;min-height:0;overflow-y:auto}
 #sideAibo .ring{width:min(62vw,240px)}
-@media (min-width:900px){ #pane-side{border-left:1px solid var(--line)} body.nS #pane-chat #cTabs{display:flex !important;margin:0 auto 8px} body:not(.nC) #sideTabs [data-cs=thread]{display:none} #sideTabs{width:min(240px,80%) !important} }
+@media (min-width:900px){ #pane-side{border-left:1px solid var(--line)} body.nS #pane-chat #cTabs{display:flex !important;margin:0 auto 8px} body:not(.nC):not(.dmon) #sideTabs [data-cs=thread]{display:none} body.dmon #sideTabs [data-cs=aibo]{display:none} #sideTabs{width:min(240px,80%) !important} }
 @media (min-width:900px){ body.nC #sideTabs{width:min(380px,92%) !important} #dots [data-p=feed]{display:none} body.sfeed #pane-side{display:none !important} body:not(.sfeed) #pane-feed{display:none !important} #pane-feed #sideTabs{margin:0 auto 8px;display:flex} #pane-feed{border-left:1px solid var(--line)} }
 @media (max-width:899px){ .csub [data-cs=feed]{display:none} #sideAibo .bnr{display:none} }
 @media (max-width:899px){ #pHome{display:none} body.phome #pHome{display:block;position:fixed;left:0;right:0;top:var(--hh,118px);bottom:0;z-index:14;overflow-y:auto;background:var(--bg);padding:12px 16px calc(24px + env(safe-area-inset-bottom));animation:phin .22s ease-out} body.phome #pHome .dash2{display:block} body.phome #hdr .logo img{box-shadow:0 0 0 2px #3b6cf6;border-radius:50%} @keyframes phin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}} }
@@ -927,6 +928,7 @@ body.feedfs #feed > .dash{display:none}
   <section class="pane" id="pane-side">
     <div class="seg2 csub sidetabs" id="sideTabs"><button type="button" data-cs="thread">スレッド</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="feed">フィード</button></div>
     <div class="dmcoach" id="dmCoach" hidden><div class="dch"><b id="dcT">トークについて相談</b><small>あなたと愛棒だけの話。相手には見えません</small></div><div class="dcchips"><button type="button" data-dc="reply">返信を考えて</button><button type="button" data-dc="sum">まとめて</button><button type="button" data-dc="care">気をつけることは？</button><button type="button" data-dc="next">次にすること</button></div><div class="dclog" id="dcLog"></div><form class="dcf" id="dcF"><input id="dcTxt" autocomplete="off" placeholder="愛棒に相談する"><button type="submit" aria-label="相談する">↑</button></form></div>
+    <div class="sidev" id="sideThread" hidden></div>
     <div class="sidev" id="sideAibo"></div>
     <div class="sidev" id="sidePanel" hidden>
       <div class="sh"><img src="folder-aibo.webp" alt="" style="border-radius:50%"><b id="artT">パネル</b><button type="button" class="close" id="artFold" aria-label="フォルダ愛棒">📁</button><button type="button" class="close" id="artWide" aria-label="大きくする">⤢</button><button type="button" class="close" id="artClose">閉じる</button></div>
@@ -1504,7 +1506,7 @@ body.feedfs #feed > .dash{display:none}
   setTimeout(panelPlace, 0); addEventListener('resize', () => setTimeout(panelPlace, 0));
   function sideShow(m) { if (m === 'feed' && !wide()) return go('feed');
     sideMode = m; if (!wide()) { $('sideAibo').hidden = false; panelPlace(); go(m === 'panel' ? 'pnl' : 'side'); return; }
-    $('sideAibo').hidden = m !== 'aibo'; $('sidePanel').hidden = m !== 'panel';
+    $('sideAibo').hidden = m !== 'aibo'; $('sidePanel').hidden = m !== 'panel'; $('sideThread').hidden = m !== 'thread';   // 11/29 友だちのトークを開いているときの「スレッド」＝その人についての相談
     // 11/28 パソコン：右の列＝愛棒｜パネル｜フィード。フィードのときは、右の列にフィードを出す（スマホくらいの縦長の幅なので、縦の動画も崩れない）
     const t = $('sideTabs'), host = m === 'feed' && wide() ? $('pane-feed') : $('pane-side'); if (t.parentNode !== host) host.insertBefore(t, host.firstChild);
     document.body.classList.toggle('sfeed', m === 'feed'); if (m === 'feed') { loadFeed(); } try { colsSync(); } catch (e) {} csubSync(); }
@@ -1513,6 +1515,7 @@ body.feedfs #feed > .dash{display:none}
   // 11/28 Chat の中：スレッド｜愛棒｜パネル（スワイプでもとなりへ）
   document.querySelectorAll('.csub button').forEach(b => b.onclick = () => { const v = b.dataset.cs;
     if (wide()) { const h = LS.g('hbHideCols', []), need = v === 'thread' ? 'nC' : 'nS'; if (h.includes(need)) { LS.s('hbHideCols', h.filter(x => x !== need)); colsSync(); } }   // パソコン：その列がかくれていたら出す
+    if (v === 'thread' && wide() && document.body.classList.contains('dmon')) return sideShow('thread');
     if (v === 'thread') { go('chat'); if (wide()) $('txt').focus(); return csubSync(); }
     if (!wide()) { if (v === 'panel' && !$('artBody').dataset.id) artFolder(); return go(v === 'panel' ? 'pnl' : 'side'); }   // スマホ：それぞれの面へ
     if (v === 'panel' && !$('artBody').dataset.id) artFolder(); else sideShow(v); });
@@ -1623,6 +1626,7 @@ body.feedfs #feed > .dash{display:none}
     vidIO = new IntersectionObserver(es => es.forEach(en => { const v = en.target; if (en.isIntersecting && en.intersectionRatio >= 0.6) { v.muted = !vidSound; v.play().catch(err => { if (err && err.name === 'NotAllowedError') { v.muted = true; vidSound = false; v.play().catch(() => {}); } }); } else v.pause(); }), { root: $('feed'), threshold: [0, 0.6, 1] });
     $('feed').querySelectorAll('video').forEach(v => { v.muted = true; v.setAttribute('muted', ''); v.autoplay = true; v.loop = !vidSound; v.onended = () => { if (vidSound) feedNext(v.closest('.post')); v.play().catch(() => {}); }; v.playsInline = true; v.preload = 'auto'; vidIO.observe(v); }); }
   function renderFeed(msg) {
+    if (document.body.classList.contains('dmon') && dmWith && wide()) { const mine = ((feedData && feedData.posts) || []).filter(p => p.by === dmWith); $('feed').innerHTML = '<p class="dash">' + esc(dmName) + 'さんの投稿</p>' + (mine.length ? mine.map(p => '<div class="post' + (p.img ? '' : ' tx') + '"><div class="ph"><i class="pav">' + esc(p.name.slice(0, 1)) + '</i><b>' + esc(p.name) + '</b><small>' + ago(p.at) + '</small></div>' + (p.img ? '<img class="pimg" loading="lazy" alt="" src="' + base + '/feed/img/' + encodeURIComponent(p.img) + '">' : '') + '<p class="pt">' + esc(p.text || '') + '</p></div>').join('') : '<p class="note">まだ投稿がありません。</p>'); return; }   // 11/29 友だちのトークを開いているときは、その人の投稿だけ
     let h = '<div class="post"><div class="ph"><img src="hathabo-logo.webp" alt=""><b>ハタボ公式</b><span class="badge">公式</span><small>見本</small></div><video src="feed_cm.mp4" poster="feed_cm.jpg" playsinline muted loop preload="metadata"></video><p class="pt" style="padding-top:10px">すべての人に、AIの愛棒を。ハタボのCMができました。話すだけで、あなたの代わりに動いてくれる愛棒です。</p>' + paH('data-slike', 's-cm', sLiked.has('s-cm'), 128 + (sLiked.has('s-cm') ? 1 : 0), 'すべての人に、AIの愛棒を。ハタボのCMができました。') + '</div>';
     if (msg) h += '<p class="dash">' + esc(msg) + '</p>';
     const real = (feedData && feedData.posts) || [], sam = FEED_SAMPLE.map(x => '<div class="post"><div class="ph">' + (x.logo ? '<img src="hathabo-logo.webp" alt="">' : '<i class="pav">' + esc(x.name.slice(0, 1)) + '</i>') + '<b>' + esc(x.name) + '</b>' + (x.shop ? '<span class="badge">お店</span>' : '') + '<small>' + esc(x.aiName ? x.aiName + '（愛棒）' : '') + '・利用シーン</small></div><img class="pimg" loading="lazy" alt="" src="' + x.img + '"' + (x.pos ? ' style="object-position:' + x.pos + '"' : '') + '><p class="pt" style="padding-top:10px">' + esc(x.text) + '</p>' + paH('data-slike', x.id, sLiked.has(x.id), x.likes + (sLiked.has(x.id) ? 1 : 0), x.text) + '</div>');
@@ -2499,18 +2503,25 @@ body.feedfs #feed > .dash{display:none}
   $('dmF').onsubmit = e => { e.preventDefault(); const t = $('dmTxt').value.trim(); if (!t) return; $('dmTxt').value = ''; dmLoad(t); };
   // 11/29 壁打ち：PC で人とのトークを開いているとき、右の愛棒に「どう返そう」を相談する。相手には届かない
   const DC_Q = { reply: '返信の案を2つ。トークで送る短い文面だけ（それぞれ1〜3文）', sum: 'このトークを3行でまとめて。相手が何を求めているかも', care: 'このトークで、返すときに気をつけることを短く3つ', next: 'このトークのあと、わたしが次にすることを短く3つ' };
-  function dcSync() { const c = $('dmCoach'), a = $('sideAibo'); if (c.parentNode !== a || a.firstChild !== c) a.insertBefore(c, a.firstChild);   // 11/29 タブ（愛棒・パネル・フィード）の下、「愛棒」の中だけに出す
-    const on = wide() && !$('dmSheet').hidden && !String(dmWith || '').startsWith('g:'); c.hidden = !on;
-    if (on) { $('dcT').textContent = dmName + 'さんとのトークについて相談'; if ($('dcLog').dataset.w !== dmWith) { $('dcLog').innerHTML = ''; $('dcLog').dataset.w = dmWith; } dcVoice(); } }
+  // 11/29 友だちのトークを開いているとき（PC）：右は「スレッド（その人についての相談）・パネル・フィード（その人の投稿）」。愛棒とふつうに話す画面とは分ける
+  function dcSync() { const c = $('dmCoach'), t = $('sideThread'); if (c.parentNode !== t) t.appendChild(c);
+    const on = wide() && !$('dmSheet').hidden && !String(dmWith || '').startsWith('g:'), was = document.body.classList.contains('dmon'); c.hidden = !on; document.body.classList.toggle('dmon', on);
+    if (on) { $('dcT').textContent = dmName + 'さんについての相談'; if ($('dcLog').dataset.w !== dmWith) { $('dcLog').dataset.w = dmWith; dcLoad(); } if (!was || sideMode === 'aibo') sideShow('thread'); else if (sideMode === 'feed') { try { renderFeed(); } catch (e) {} } dcVoice(); }
+    else if (was) { if (sideMode === 'thread') sideShow('aibo'); else if (sideMode === 'feed') { try { renderFeed(); } catch (e) {} } } }
+  const dcKey = () => 'hbCoach:' + dmWith;
+  function dcLoad() { const L = $('dcLog'); L.innerHTML = ''; LS.g(dcKey(), []).forEach(x => dcRow(x.q, x.a)); L.scrollTop = L.scrollHeight; }
+  function dcRow(q, a) { const L = $('dcLog'), qp = document.createElement('p'), ap = document.createElement('p'); qp.className = 'q'; qp.textContent = q; ap.className = 'a'; ap.textContent = a; L.append(qp, ap);
+    if (a && a !== '考えています…') { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'トークの入力欄に入れる'; b.onclick = () => { $('dmTxt').value = a; $('dmTxt').focus(); }; ap.appendChild(b); } return ap; }
   // 11/29 声でも：トークを開いているあいだ、声のハタボーイにもそのトークを伝えておく（「さやかさんとの話、どう思う？」に答えられる）。相手には届かない
   let dcVoiced = '';
   function dcVoice() { try { if (!(ws && ready) || !dmWith || !dmMsgs.length) return; const sig = dmWith + ':' + dmMsgs.length; if (dcVoiced === sig) return; dcVoiced = sig;
     send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: 'いま持ち主は、' + dmName + 'さんとのトークを開いている（相手には聞こえない。持ち主に聞かれたら、この中身をもとに相談に乗る。自分から読み上げない）。最近のやりとり：\n' + dmMsgs.slice(-12).map(m => (m.mine ? '持ち主' : dmName + 'さん') + '：' + m.text).join('\n') }] } }); } catch (e) {} }
   new MutationObserver(dcSync).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', dcSync);
-  async function dcAsk(q, label) { const L = $('dcLog'), qp = document.createElement('p'), ap = document.createElement('p'); qp.className = 'q'; qp.textContent = label || q; ap.className = 'a'; ap.textContent = '考えています…'; L.append(qp, ap); L.scrollTop = L.scrollHeight;
+  async function dcAsk(q, label) { const L = $('dcLog'), key = dcKey(), ap = dcRow(label || q, '考えています…'); L.scrollTop = L.scrollHeight;
     const talk = dmMsgs.slice(-20).map(m => (m.mine ? 'わたし' : dmName + 'さん') + '：' + m.text).join('\n');
     const j = await api('/grok/brain', { question: '（' + dmName + 'さんとのトークを見ながら、わたしが自分の愛棒に相談している。相手には見えない）' + q, talk }).catch(() => ({}));
-    ap.textContent = j.answer || '答えられませんでした。'; if (j.answer) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'トークの入力欄に入れる'; b.onclick = () => { $('dmTxt').value = j.answer; $('dmTxt').focus(); }; ap.appendChild(b); }
+    const a = j.answer || '答えられませんでした。'; if (key !== dcKey()) { LS.s(key, LS.g(key, []).concat({ q: label || q, a, at: Date.now() }).slice(-40)); return; }   // とちゅうでトークをかえたら、元の人のスレッドに残す
+    ap.remove(); L.lastChild && L.lastChild.className === 'q' && L.lastChild.remove(); dcRow(label || q, a); if (j.answer) LS.s(key, LS.g(key, []).concat({ q: label || q, a, at: Date.now() }).slice(-40));   // その人のスレッドとして、この端末に残す（40こまで）
     L.scrollTop = L.scrollHeight; }
   document.querySelectorAll('[data-dc]').forEach(b => b.onclick = () => dcAsk(DC_Q[b.dataset.dc], b.textContent));
   $('dcF').onsubmit = e => { e.preventDefault(); const t = $('dcTxt').value.trim(); if (!t) return; $('dcTxt').value = ''; dcAsk(t); };
