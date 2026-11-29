@@ -1149,7 +1149,7 @@ body.feedfs #feed > .dash{display:none}
   const HB = (s, lv) => { try { if (lv !== undefined) bars.forEach((b, i) => { b.style.height = (6 + lv * 22 * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + Date.now() / 140)))) + 'px'; }); if (lv !== undefined) $('orb').style.setProperty('--lv', Math.min(1, lv).toFixed(3)); if (window.HB) { if (s) window.HB.setState(s); if (lv !== undefined) window.HB.setLevel(lv); } } catch (e) {} };   // 3Dのハタボーイ（読みこめなくても会話は続ける）
   function say(who, t) {
     if (!t) return;
-    if (who === 'あなた') { deckVoice(t); naviVoice(t); }   // 11/28 声だけでプレゼンを動かす（はじめて・次・もどって・止めて・おわり）
+    lastAct = Date.now(); if (who === 'あなた') { deckVoice(t); naviVoice(t); }   // 11/28 声だけでプレゼンを動かす（はじめて・次・もどって・止めて・おわり）
     const k = who === 'あなた' ? 'me' : 'hb';
     if (!rows[k]) { const d = document.createElement('div'); d.className = 'row ' + k; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = who; $('log').appendChild(d); rows[k] = d; rows[k === 'me' ? 'hb' : 'me'] = null; const o = { who, text: '', at: new Date().toTimeString().slice(0, 5) }; turns.push(o); all.push(o); if (turns.length > 30) turns.shift(); if (all.length > 3000) all.shift(); }
     rows[k].lastChild.textContent += t; turns[turns.length - 1].text += t; if (k === 'hb') { $('cap').textContent = rows[k].lastChild.textContent; $('tlLast').textContent = rows[k].lastChild.textContent.slice(0, 60); } $('log').scrollTop = 1e9;
@@ -1181,7 +1181,7 @@ body.feedfs #feed > .dash{display:none}
     const st = ['はじめまして', 'しりあい', 'なかよし', '愛棒'], i = Math.max(0, st.indexOf(memo.stage)), n = memo.n || 0;
     $('barI').style.width = Math.min(100, n / 15 * 100) + '%'; [...$('steps').children].forEach((x, j) => x.classList.toggle('on', j === i)); $('growNote').textContent = '覚えたこと ' + n + (memo.stage ? '（' + memo.stage + '）' : ''); $('grow').textContent = (memo.stage ? '育ち具合：' + memo.stage + '（覚えたこと ' + memo.n + '）' : '') + (minFrom >= 0 ? '　議事録をとっています' : quiet ? '　静かにしています' : ''); }
   const reply = (callId, output, speak) => { send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: callId, output } }); if (speak !== false) send({ type: 'response.create' }); };
-  function hold(callId, why) { quietAfter = 2; note(why === 'quiet' ? '（静かにしています。「ハタボーイ」と呼ぶと戻ります）' : '（議事録をとっています。「ハタボーイ、まとめて」で終わります）'); reply(callId, why === 'quiet' ? '静かにしています。「はい」とだけ言う。' : '記録をはじめました。一言だけ伝える。'); }
+  function hold(callId, why) { quietAfter = 2; holdWhy = why; note(why === 'quiet' ? '（静かにしています。「ハタボーイ」と呼ぶと戻ります）' : '（議事録をとっています。「ハタボーイ、まとめて」で終わります）'); reply(callId, why === 'quiet' ? '静かにしています。「はい」とだけ言う。' : '記録をはじめました。一言だけ伝える。'); }
   async function minutes(callId, args) {
     let action = ''; try { action = JSON.parse(args || '{}').action || ''; } catch (e) {}
     if (action === 'start') { minFrom = all.length; return hold(callId, 'minutes'); }
@@ -1250,7 +1250,7 @@ body.feedfs #feed > .dash{display:none}
     if (t === 'response.created' && quiet) { send({ type: 'response.cancel' }); hush(); return; }   // 黙っている間は、返事を止める
     if (t === 'response.done' && quietAfter && !(ev.response && ev.response.status === 'cancelled') && --quietAfter === 0) { quiet = true; grow(); return; }   // 止めた返事は数えない   // 道具を呼んだ返事と、そのあとの一言が終わってから黙る
     if (quiet && /^response\.(output_audio|audio|output_audio_transcript|audio_transcript|output_text)\./.test(t)) return;
-    if (t === 'response.output_audio.delta' || t === 'response.audio.delta') { if (ev.delta) play(ev.delta); return; }
+    if (t === 'response.output_audio.delta' || t === 'response.audio.delta') { lastAct = Date.now(); if (ev.delta) play(ev.delta); return; }
     if (t === 'input_audio_buffer.speech_started') { hush(); HB('listen', 0); return; }
     if (t === 'input_audio_buffer.speech_stopped') { HB('idle', 0); return; }
     if (t === 'conversation.item.input_audio_transcription.completed') { const tx = ev.transcript || ''; say('あなた', tx);
@@ -1310,11 +1310,13 @@ body.feedfs #feed > .dash{display:none}
       node.port.onmessage = e => { if (ready && !muted) send({ type: 'input_audio_buffer.append', audio: toB64(e.data, ctx.sampleRate) }); };
       src.connect(node);
       endTimer = setTimeout(() => stop('1回の上限（' + (j.maxMin || 15) + '分）になりました'), (j.maxMin || 15) * 60000);
-      liveAt = Date.now(); $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
+      liveAt = lastAct = Date.now(); holdWhy = ''; $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
       rtDown = false; setTimeout(() => { if (!ready && ws) { ready = true; state('話しかけてください'); } }, 1500);   // session.updated が来ないときも、少し待ってから送りはじめる
     } catch (e) { rtDown = true; stop(String(e.message || e)); }
   }
-  let baseTools = [], uiOff = false, uiAdded = false, lastErr = '', liveAt = 0;
+  let baseTools = [], uiOff = false, uiAdded = false, lastErr = '', liveAt = 0, lastAct = 0, holdWhy = '';
+  // 11/29 声は「つないでいる時間」でお金がかかる。だれも話さないまま5分（議事録のときは15分）たったら、いったん切る
+  setInterval(() => { if (!ws || !ready || !lastAct || ($('deck') && !$('deck').hidden)) return; const lim = (holdWhy && holdWhy !== 'quiet' ? 15 : 5) * 60000; if (Date.now() - lastAct > lim) stop('しばらく話がなかったので、いったん切りました（声はつないでいる時間で料金がかかるため）'); }, 30000);
   function stop(why) {
     if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
     const w = ws; ws = null; clearTimeout(endTimer);
