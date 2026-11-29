@@ -113,6 +113,7 @@ html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
 /* 11/29 PC：人とのトークを開いているとき、右の愛棒の上に「壁打ち」（相手には見えない相談） */
 /* 11/29 送られた愛棒のURL（ログインなし）：愛棒が大きく出る画面だけ。左の列・トーク・タブは出さず、上に「自分の愛棒を作る」 */
 body.giftg #pane-talk,body.giftg #pane-chat,body.giftg #pane-feed,body.giftg #sideTabs,body.giftg #cTabs,body.giftg #dots,body.giftg .top .tr{display:none !important}body.giftg #toTalk,body.giftg #sideAibo .prz{display:none !important}body.giftg .panes{display:block !important;overflow:hidden !important}body.giftg #pane-side{display:flex !important;flex-direction:column;width:100% !important;max-width:620px;height:100%;margin:0 auto;border:0 !important;overflow-y:auto}
+body.gonly #orb{display:none !important}   /* 11/29 送られた愛棒だけの画面は、下のマイク・おわるで話す（丸い球はインストールのボタンに重なるので出さない） */
 .giftban{display:flex;align-items:center;gap:10px;margin:10px 12px 4px;padding:12px 14px;border-radius:16px;background:linear-gradient(90deg,rgba(79,140,255,.18),rgba(224,81,127,.14));border:1px solid rgba(79,140,255,.35)}.giftban span{flex:1;font-size:13px;line-height:1.5}.giftban b{display:block;font-size:14px}.giftban button{flex:none;border:0;background:#fff;color:#111;font:inherit;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer}.giftban[hidden]{display:none}.giftban em{font-style:normal;display:block}.giftban a{display:inline-block;margin-top:4px;font-size:12px;color:#9ec1ff}.giftbar{display:flex;flex-direction:column;align-items:center;gap:8px;margin:10px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom))}body.giftg #sideAibo .ring{width:min(52vw,210px)}body.giftg #sideAibo .chip{display:none}.giftbar #gbGo{width:100%;max-width:360px;border:0;background:#fff;color:#111;font:inherit;font-weight:800;font-size:15px;padding:13px;border-radius:999px;cursor:pointer;box-shadow:0 6px 24px rgba(79,140,255,.25)}.giftbar #gbGo[hidden]{display:none}.giftbar .giftins{margin:0;max-width:360px}body.gonly #giftBan{display:none !important}.giftbar #gbT{font-size:13px;color:var(--sub);font-weight:400;text-align:center}.giftbar #gbMine{font-size:13px;color:#9ec1ff;text-decoration:none}.giftbar #gbMine[hidden]{display:none}.opbtn{display:inline-block;padding:10px 16px;border-radius:999px;background:#4f8cff;color:#fff !important;font-weight:800;text-decoration:none}
 .giftnt{font-size:11px;color:var(--sub);opacity:.8}
 .gst{display:inline-block;font-size:10px;padding:1px 7px;border-radius:999px;margin-left:6px;border:1px solid var(--line);color:var(--sub);font-weight:400}.gst.opened{border-color:#e8a23a;color:#e8a23a}.gst.talking{border-color:#4f8cff;color:#4f8cff}.gst.friend{border-color:#3fb27f;color:#3fb27f}.glog p{margin:0 0 8px;font-size:13px;line-height:1.6}.glog p.g{color:var(--ink)}.glog p.b{color:var(--sub);padding-left:10px;border-left:2px solid #4f8cff}
@@ -1429,7 +1430,7 @@ body.feedfs #feed > .dash{display:none}
     return S; }
   function stop(why) { clearTimeout(capT);
     if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
-    const w = ws; ws = null; clearTimeout(endTimer);
+    const w = ws; ws = null; giftHi = 0; clearTimeout(endTimer);
     try { w && w.close(); } catch (e) {}
     try { src && src.disconnect(); node && node.disconnect(); out && out.disconnect(); } catch (e) {}
     out = null; clearTimeout(talkT);
@@ -1507,7 +1508,7 @@ body.feedfs #feed > .dash{display:none}
   setTimeout(homeSync, 0);
   document.querySelector('.top .logo').onclick = () => { if (!wide()) return phomeToggle(); homeForce = true; homeSync(); sub('thread'); };   // パソコン：エンブレム／HATHABO でホーム。スマホは今までどおりトーク（左）   // エンブレム／HATHABO：ホームへ
   setTimeout(helloSync, 0);
-  function nameSync() { try { helloSync(); } catch (e) {} $('aname').textContent = 'マイ愛棒（' + aiboName + '）'; $('aname2').textContent = aiboName; try { if (!curBot) $('tHeadN').textContent = aiboName; } catch (e) {} }
+  function nameSync() { try { helloSync(); } catch (e) {} if (!(() => { try { return GA && curBot && curBot.temp; } catch (e) { return false; } })()) $('aname').textContent = 'マイ愛棒（' + aiboName + '）';   /* 11/29 送られた愛棒の画面では「マイ愛棒」にしない */ $('aname2').textContent = aiboName; try { if (!curBot) $('tHeadN').textContent = aiboName; } catch (e) {} }
   function who() { const n = $('name').value.trim(); $('who').textContent = n ? n + 'さん' : 'あなた'; $('meDot').textContent = $('avTop').textContent = n ? n.slice(0, 1) : 'あ'; $('avTop').classList.toggle('on', !!n); }
   $('name').addEventListener('input', who); who();
   // 画面の並び：トーク ← Chat → Feed。スマホは横にスワイプ（指を右へ＝トーク、左へ＝Feed）、パソコンは3列で全部見える
@@ -1756,7 +1757,7 @@ body.feedfs #feed > .dash{display:none}
   // ガチャ（検証用・1日1回・課金なし）
   const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const today = () => new Date().toLocaleDateString('ja-JP');
-  const GP = [['着せかえ', 5, ['金のマント', '星の王冠', '夜空のスカーフ']], ['限定スタンプ', 25, ['ありがとう', 'よろしく', 'ナイス']], ['ありがとうポイント', 70, ['5pt', '10pt', '20pt']]];
+  const GP = [['キャラ', 5, ['金のマント', '星の王冠', '夜空のスカーフ']], ['限定スタンプ', 25, ['ありがとう', 'よろしく', 'ナイス']], ['ありがとうポイント', 70, ['5pt', '10pt', '20pt']]];
   // はじけるしかけ（はじめのガチャ）：光のつぶが外へ飛ぶ
   function burst(el) { const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + 90, C = ['#8fb0ff', '#e8a23a', '#6bd59a', '#a98bf5', '#ff7aa8', '#fff'];
     for (let i = 0; i < 46; i++) { const d = document.createElement('i'), a = Math.random() * Math.PI * 2, v = 110 + Math.random() * 190; d.className = 'spark'; d.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;background:' + C[i % C.length] + ';--x:' + Math.cos(a) * v + 'px;--y:' + Math.sin(a) * v + 'px;animation-delay:' + (Math.random() * 0.12) + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
@@ -1837,7 +1838,9 @@ body.feedfs #feed > .dash{display:none}
   // 11/28 ハタボーイと HATHABO 公式の線引き：ハタボーイ＝その人の愛棒（キャラ・友だち）。公式＝運営（HATHA LAB）の窓口。声・名前・アイコン・話し方を分ける
   const OFF_ROLE = 'ここからは「HATHABO 公式」として話す。HATHABO 公式は、ハタボを運営する HATHA LAB の公式アカウント（お知らせ・新しい機能・使い方・料金・規約・お問い合わせの窓口）。あなたはハタボーイではない。ハタボーイは、それぞれの人の愛棒（キャラクター）で、公式とは別。一人称は「わたしたち」、です・ます調で、キャラの口ぐせや絵文字は使わない。雑談や個人的な相談は「それはあなたの愛棒のハタボーイにどうぞ」と案内する。いちばん案内したいのは HATHABO ACE（お店・宿・会社向けのプラン）。ACE は、受付・予約・営業・サポートなど役割つきの愛棒を何体でも作れて、お客さまの対応を24時間まかせられる。料金は Team が月3万円から、大きな会社の Enterprise は個別に見積もり。初期費用があり、くわしくは見積もりで伝える。無料で試せる範囲もある。相手がお店や仕事をしていそうなら「お客さまの対応は、いまどうしていますか？」から聞いて、ACE で何が楽になるかを1つだけ具体的に話す。押しつけない。決まった数字以外は言い切らない。わからないことは、わからないと言い、info@hatha-lab.com を案内する。';
   const spkName = () => (curBot && curBot.name) || aiboName;
+  let giftHi = 0;
   function sendRole() { if (!(ws && ready)) return; const x = curBot; send({ type: 'session.update', session: { voice: (x && (x.voice || CO_VOICE[x.c])) || mainVoice() } }); const r = x ? ROLES.find(y => y[0] === x.role) : null;
+    if (x && x.temp && GA) { if (!giftHi) { giftHi = 1; send({ type: 'response.create', response: { instructions: 'いま相手がこの画面を開いた。話しはじめのあいさつ（最初のひとことと、だれの愛棒かの名乗り）を、短く言う。' } }); } return; }   // 11/29 送られた愛棒の人柄はサーバーの設定に入っている。ここでは、はじめのあいさつだけ言わせる（ふつうのハタボーイのあいさつにしない）
     send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: x && x.off ? OFF_ROLE : x ? 'ここからは「' + x.name + '」という名前の愛棒として話す。役割は「' + x.role + '」：' + (x.desc || (r ? r[1] : '')) + '。' + (x.gyo ? '業種・場面は「' + x.gyo + '」。例や言い方をこの業種に合わせる。' : '') + 'この役割に合うことを中心に、短く手伝う。役割の外のことを頼まれたら、ハタボーイにもどるよう一言すすめる。' + hogenLine(x.ho || 0, x.sp == null ? 1 : x.sp) : 'ここからは、いつものハタボーイで話す。' + hogenLine(myHogen(), 1) }] } }); }
   // スタンプ工房：アイデア（と写真）→ Kling AI で4案 → えらんで保存。カードはスレッドの中（更新しても残るので、押すしくみは log 全体で受ける）
   function stampCard() { const d = document.createElement('div'); d.className = 'pcard stampc'; d.innerHTML = '<b>🎨 スタンプ工房</b><small>どんなスタンプにしたいか、ひとことで。写真をもとにもできます</small><textarea class="stx" maxlength="200" placeholder="例：ハタボーイが笑顔で「ありがとう」"></textarea><label class="stph">📷 写真をもとにする（なくてもOK）<input type="file" accept="image/png,image/jpeg" hidden></label><button type="button" class="postbtn" data-stamp="go">4つの案を作る</button><div class="stout"></div>'; $('log').appendChild(d); $('log').scrollTop = 1e9; }
@@ -2321,7 +2324,7 @@ body.feedfs #feed > .dash{display:none}
       + '<h6>② 渡し方</h6>' + (o.withKey ? '<div class="gvfix">' + esc(o.to || '') + 'さんとのトークに、この愛棒を「案内役」として付けます</div>'
         : '<div class="gvmode"><button type="button" data-md="bot"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="10" r="5"/><path d="M8 20h8"/></svg>愛棒だけ</b><small>営業・受付・お客さま向け。相手は愛棒と話せます。あなたとのトークはつながりません</small></button>'
         + '<button type="button" data-md="friend"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5M11 19c.6-3 2.6-4.5 5-4.5s4.4 1.5 5 4.5"/></svg>友だちになって渡す</b><small>知り合い向け。QR・URLで友だちになり、トークがつながります。トークにこの愛棒が案内役で付きます</small></button></div>')
-      + '<h6>③ この相手向けに変える<em>もとの愛棒は変わりません</em></h6><div class="gvroles">' + GV_ROLES.map(r => '<button type="button" data-rl="' + r[0] + '" class="' + (r[0] === role ? 'on' : '') + '">' + r[1] + '</button>').join('') + '</div>'
+      + '<h6>③ この相手向けに変える<em>この相手だけの設定です。ふだんの愛棒（ハタボーイなど）には入りません</em></h6><div class="gvroles">' + GV_ROLES.map(r => '<button type="button" data-rl="' + r[0] + '" class="' + (r[0] === role ? 'on' : '') + '">' + r[1] + '</button>').join('') + '</div>'
       + '<div class="gvf" style="margin-top:8px"><label>名前<input id="gvName" maxlength="16"></label><label>声<select id="gvVoice">' + vo + '</select></label>'
       + '<label class="w">話し方・どんな愛棒か<textarea id="gvDesc" rows="2" maxlength="300"></textarea></label>'
       + '<label class="w">最初のひとこと（相手が開くと、愛棒が言います）<input id="gvMsg" maxlength="120" placeholder="例：はじめまして！よろしくね"></label>'
