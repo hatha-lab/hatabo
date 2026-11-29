@@ -1303,7 +1303,7 @@ body.feedfs #feed > .dash{display:none}
       try { dest = ctx.createMediaStreamDestination(); spk = spk || Object.assign(document.createElement('audio'), { autoplay: true, playsInline: true }); spk.setAttribute('playsinline', ''); spk.srcObject = dest.stream; spk.play().catch(() => {}); } catch (e) { dest = null; }
       await ctx.resume();
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); mic.getAudioTracks().forEach(t => t.enabled = !muted);
-      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, tier: TIER(), eng: ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || '', name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' }) });
+      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, tier: TIER(), brain: THINK() === 'N' ? 'off' : '', eng: ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || '', name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' }) });
       const j = await r.json().catch(() => ({}));
       if (j.save) { note(j.error || '節約の声で話します'); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); setTimeout(() => saveStart(), 50); return; }   // 11/29 X か、今日の分を使い切ったら節約の声へ
       if (!r.ok || !j.token) throw new Error(j.error || ('つなげませんでした（' + r.status + '）'));
@@ -1513,7 +1513,8 @@ body.feedfs #feed > .dash{display:none}
   const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'いま' : m < 60 ? m + '分前' : m < 1440 ? Math.round(m / 60) + '時間前' : Math.round(m / 1440) + '日前'; };
   const VIS = { all: '全体', friends: '友だち', goen: 'ご縁のみ' };
   // AIのかしこさ（X はやい・G かしこい・Z いちばんかしこい）。だれでも変えられる。ふだんは Z
-  const TIER = () => { try { return localStorage.getItem('grokTier') || 'Z'; } catch (e) { return 'Z'; } };
+  const THINK = () => { try { return localStorage.getItem('grokTier') || 'Z'; } catch (e) { return 'Z'; } };   // 11/29 N＝考えるなし（声だけ）
+  const TIER = () => THINK() === 'N' ? 'X' : THINK();
   const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim() }, body)) }).then(r => r.json().catch(() => ({})).then(j => (j.status = r.status, j)));
   async function loadFeed(force) {
     if (!force && feedData && Date.now() - feedAt < 20000) return renderFeed();
@@ -2217,19 +2218,20 @@ body.feedfs #feed > .dash{display:none}
   document.querySelectorAll('#engBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('hbVoiceEng', b.dataset.eng); } catch (e) {} engFill(); $('setMsg').textContent = VDESC[b.dataset.eng] || ''; if (b.dataset.eng === 'custom') myvCheck(); if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
   engFill();
   // 11/29 入力欄の右下：いまの AI と声（例「Opus 5.5・プレミアム」）。押すと「考える」3つ×「声」4つから選ぶ。減るクレジット（1クレジット＝原価1円）つき
-  const MNAME = { X: 'X', G: 'G', Z: 'Z' }, MSUB = { X: '速い・軽い', G: 'バランス', Z: 'いちばん賢い' }, VNAME = { text: '文字だけ', gemini: 'スタンダード', xai: 'プレミアム', custom: 'カスタム' };
-  const THINK_C = { X: 0.1, G: 2, Z: 4 }, VOICE_M = { gemini: 5, xai: 12 };
+  const MNAME = { N: '声だけ', X: 'X', G: 'G', Z: 'Z' }, MSUB = { N: '声のAIだけで話す', X: '速い・軽い', G: 'バランス', Z: 'いちばん賢い' }, VNAME = { text: '文字だけ', gemini: 'スタンダード', xai: 'プレミアム', custom: 'カスタム' };
+  const THINK_C = { N: 0, X: 0.1, G: 2, Z: 4 }, VOICE_M = { gemini: 5, xai: 12 };
   const VDESC = { text: '文字だけ：声を使わず、文字でやりとり。減るのは考える分だけ（いちばん長く使えます）', gemini: 'スタンダード：リアルタイムで話す・割りこめる。つないでいる1分で5クレジット', xai: 'プレミアム：いちばん自然な声。つないでいる1分で12クレジット', custom: 'カスタム：自分の声で読み上げ。端末で聞きとるので割りこめず、少し待ちます。返事1回で約0.75＋考える分' };
   const rateOf = (v, t) => v === 'text' ? THINK_C[t] + '／回' : v === 'custom' ? (1.5 + THINK_C[t] * 2).toFixed(1).replace(/\.0$/, '') + '／分' : (VOICE_M[v] + THINK_C[t] / 2).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + '／分';
-  function mChipFill() { const c = $('mChip'); if (c) c.innerHTML = esc(MNAME[TIER()] || 'Z') + '<em>・' + VNAME[ENG()] + '</em> ▾'; }
+  function mChipFill() { const c = $('mChip'); if (c) c.innerHTML = esc(MNAME[THINK()] || 'Z') + '<em>・' + VNAME[ENG()] + '</em> ▾'; }
   function mMenuClose() { const m = $('mMenu'); if (m) m.remove(); }
   async function myvCheck() { const j = await api('/grok/myvoice', { get: 1 }).catch(() => ({})); if (!j.id) tip('カスタムの声がまだありません。設定の「自分の声」で、ElevenLabs の Voice ID を登録してください（それまではふだんの声で読みます）'); }
-  function mMenuDraw(m) { const v0 = ENG(), t0 = TIER();
-    m.innerHTML = '<p>考える（モデル）</p>' + ['X', 'G', 'Z'].map(t => '<button type="button" data-t="' + t + '" class="' + (t === t0 ? 'on' : '') + '"><span>' + MNAME[t] + '<small style="margin-left:8px">' + MSUB[t] + '</small></span><small>1回 ' + THINK_C[t] + '</small></button>').join('')
+  function mMenuDraw(m) { const v0 = ENG(), t0 = THINK();
+    m.innerHTML = '<p>考える（モデル）</p>' + ['N', 'X', 'G', 'Z'].map(t => '<button type="button" data-t="' + t + '" class="' + (t === t0 ? 'on' : '') + '"><span>' + MNAME[t] + '<small style="margin-left:8px">' + MSUB[t] + '</small></span><small>' + (t === 'N' ? '考える分なし' : '1回 ' + THINK_C[t]) + '</small></button>').join('')
       + '<p>声</p>' + ['text', 'gemini', 'xai', 'custom'].map(v => '<button type="button" data-v="' + v + '" class="' + (v === v0 ? 'on' : '') + '"><span>' + VNAME[v] + '</span><small>' + (v === 'text' ? '声なし' : v === 'custom' ? '自分の声' : '1分 ' + VOICE_M[v]) + '</small></button>').join('')
       + '<p>いまの組み合わせ：' + esc(MNAME[t0] + '・' + VNAME[v0]) + ' … ' + rateOf(v0, t0) + ' クレジット</p>';
-    m.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); try { if (b.dataset.t) localStorage.setItem('grokTier', b.dataset.t); if (b.dataset.v) localStorage.setItem('hbVoiceEng', b.dataset.v); } catch (x) {} try { tierFill(); engFill(); vmodeFill(); } catch (x) {} mChipFill(); mMenuDraw(m);
-      if (b.dataset.v === 'custom') myvCheck(); else if (b.dataset.v) tip(VNAME[b.dataset.v] + 'にしました' + (ws ? '（次に話しはじめたときから）' : '')); }); }
+    m.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); let fix = ''; try { if (b.dataset.t) { localStorage.setItem('grokTier', b.dataset.t); if (b.dataset.t === 'N' && ['text', 'custom'].includes(ENG())) { localStorage.setItem('hbVoiceEng', 'xai'); fix = '声だけは、スタンダードかプレミアムで話します（プレミアムにしました）'; } }
+      if (b.dataset.v) { localStorage.setItem('hbVoiceEng', b.dataset.v); if (THINK() === 'N' && ['text', 'custom'].includes(b.dataset.v)) { localStorage.setItem('grokTier', 'X'); fix = VNAME[b.dataset.v] + 'は考える AI が答えるので、X にしました'; } } } catch (x) {} try { tierFill(); engFill(); vmodeFill(); } catch (x) {} mChipFill(); mMenuDraw(m);
+      if (fix) tip(fix); else if (b.dataset.v === 'custom') myvCheck(); else if (b.dataset.v) tip(VNAME[b.dataset.v] + 'にしました' + (ws ? '（次に話しはじめたときから）' : '')); }); }
   $('mChip').onclick = e => { e.stopPropagation(); if ($('mMenu')) return mMenuClose(); const m = document.createElement('div'); m.id = 'mMenu'; mMenuDraw(m);
     document.body.appendChild(m); const r = $('mChip').getBoundingClientRect(); m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px'; };
   document.addEventListener('click', e => { if ($('mMenu') && !e.target.closest('#mMenu')) mMenuClose(); });
