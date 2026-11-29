@@ -498,7 +498,7 @@ body.feedfs #feed > .dash{display:none}
 .sheet.apps .asearch input{flex:1;border:0 !important;outline:0;background:transparent !important;font-size:16px;color:#111;padding:0 !important;margin:0;box-shadow:none;height:24px !important;min-height:0 !important;line-height:24px}
 .tierset{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 12px;border-bottom:1px solid var(--line)}
 .tierset span{font-size:14px}
-#tierBtns{display:flex;gap:6px}
+#tierBtns,#engBtns{display:flex;gap:6px}#engBtns button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:6px 12px;font-weight:800;font-size:14px;cursor:pointer;line-height:1.1}#engBtns button small{display:block;font-size:10px;font-weight:500;color:var(--sub)}#engBtns button.on{background:#f2f4fa;color:#111;border-color:#f2f4fa}#engBtns button.on small{color:#555}
 #tierBtns button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px;cursor:pointer;line-height:1.1}
 #tierBtns button small{display:block;font-size:10px;font-weight:500;color:var(--sub)}
 #tierBtns button.on{background:#f2f4fa;color:#111;border-color:#f2f4fa}
@@ -1102,7 +1102,8 @@ body.feedfs #feed > .dash{display:none}
     <div class="card set">
       <p class="h">料金・お支払い</p><div class="paylinks"><button type="button" class="pl1" data-sheet="planSheet"><b>料金・お支払い</b><small>Free・Pro・Max・エース</small></button><button type="button" class="pl1" data-sheet="planSheet"><b>トッピング</b><small>返事・声・使い放題</small></button></div>
       <p class="h">設定</p>
-      <div class="tierset"><span>AIのかしこさ</span><div id="tierBtns"><button type="button" data-tier="X">X<small>Grok</small></button><button type="button" data-tier="G">G<small>Sonnet</small></button><button type="button" data-tier="Z">Z<small>Opus</small></button></div></div>
+      <div class="tierset"><span>AIのかしこさ</span><div id="tierBtns"><button type="button" data-tier="X">X<small>Haiku</small></button><button type="button" data-tier="G">G<small>Sonnet</small></button><button type="button" data-tier="Z">Z<small>Opus</small></button></div></div>
+      <div class="tierset"><span>声の係</span><div id="engBtns"><button type="button" data-eng="xai">xAI<small>1分 約12円</small></button><button type="button" data-eng="gemini">Gemini<small>1分 約5円</small></button></div></div>
       <div class="setl"><button type="button" data-set="voice">声（話すときの声・端末の声に切りかえ）</button><button type="button" data-set="notice">通知</button><button type="button" data-set="privacy">プライバシー（覚えたことを見る・消す）</button><button type="button" data-set="help">使い方</button></div>
       <p class="note" id="setMsg"></p>
     </div>
@@ -1297,17 +1298,19 @@ body.feedfs #feed > .dash{display:none}
       try { dest = ctx.createMediaStreamDestination(); spk = spk || Object.assign(document.createElement('audio'), { autoplay: true, playsInline: true }); spk.setAttribute('playsinline', ''); spk.srcObject = dest.stream; spk.play().catch(() => {}); } catch (e) { dest = null; }
       await ctx.resume();
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); mic.getAudioTracks().forEach(t => t.enabled = !muted);
-      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, tier: TIER(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || '', name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' }) });
+      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, tier: TIER(), eng: ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || '', name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' }) });
       const j = await r.json().catch(() => ({}));
+      if (j.save) { note(j.error || '節約の声で話します'); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); setTimeout(() => saveStart(), 50); return; }   // 11/29 X か、今日の分を使い切ったら節約の声へ
       if (!r.ok || !j.token) throw new Error(j.error || ('つなげませんでした（' + r.status + '）'));
+      clearTimeout(capT); if (j.left) capT = setTimeout(() => { if (!ws) return; note('今日の最上位の声の時間を使い切りました。ここからは節約の声になります'); stop(); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); }, j.left * 1000);
       if (j.memo) { memo = j.memo; grow(); }
       aiboName = j.aibo || 'ハタボーイ'; nameSync();
       if (j.preset) $('preset').textContent = 'このページの設定：' + j.preset;
-      ws = new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);
+      curEng = j.eng || 'xai'; ws = curEng === 'gemini' ? gemSock(j) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);
       ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } onEvent(ev); };
       ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（xAI）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn('xai close', e && e.code, e && e.reason, lastErr); stop(why); };   // 11/28 なぜ切れたかを出す
       ws.onerror = () => { rtDown = !ready; noteOnce(ready ? 'つながりが切れました。もう一度「話しはじめる」を押すと、つなぎなおします' : '声の係（xAI）につながりませんでした。少しして、もう一度押してください。文字なら、このまま書いて送れます'); };
-      await new Promise((ok, ng) => { ws.onopen = ok; setTimeout(() => ng(new Error('xAI につながりませんでした')), 10000); });
+      await new Promise((ok, ng) => { ws.onopen = ok; setTimeout(() => ng(new Error((curEng === 'gemini' ? 'Gemini' : 'xAI') + ' につながりませんでした')), 10000); });
       send({ type: 'session.update', session: { instructions: j.instructions, voice: j.voice, turn_detection: { type: 'server_vad' }, tools: (baseTools = j.tools || []),  ...(j.reasoning ? { reasoning: j.reasoning } : {}),
         audio: { input: { format: { type: 'audio/pcm', rate: RATE }, ...(j.transcription ? { transcription: j.transcription } : {}) }, output: { format: { type: 'audio/pcm', rate: RATE } } } } });
       // マイク → 小分けにして送る
@@ -1329,8 +1332,44 @@ body.feedfs #feed > .dash{display:none}
   let baseTools = [], uiOff = false, uiAdded = false, lastErr = '', liveAt = 0, lastAct = 0, holdWhy = '';
   // 11/29 声は「つないでいる時間」でお金がかかる。だれも話さないまま5分（議事録のときは15分）たったら、いったん切る
   setInterval(() => { if (!ws || !ready || !lastAct || ($('deck') && !$('deck').hidden)) return; const lim = (holdWhy && holdWhy !== 'quiet' ? 15 : 5) * 60000; if (Date.now() - lastAct > lim) stop('しばらく話がなかったので、いったん切りました（声はつないでいる時間で料金がかかるため）'); }, 30000);
-  function stop(why) {
-    if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
+  let capT = 0, curEng = 'xai';
+  // 11/29 Gemini Live を、xAI と同じ形の出来事に直して使う（声のしくみの残りはそのまま）
+  function gemSock(j) {
+    const g = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
+    const S = { readyState: 0, onopen: null, onmessage: null, onclose: null, onerror: null }, emit = o => { try { S.onmessage && S.onmessage({ data: JSON.stringify(o) }); } catch (e) {} };
+    let setup = false, inTx = '', speaking = false, names = {};
+    const up = x => Array.isArray(x) ? x.map(up) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'type' && typeof v === 'string' ? v.toUpperCase() : up(v)])) : x;
+    const decl = T => (T || []).filter(t => t.type === 'function').map(t => ({ name: t.name, description: String(t.description || '').slice(0, 1000), ...(t.parameters ? { parameters: up(t.parameters) } : {}) }));
+    const gs = o => { try { if (g.readyState === 1) g.send(JSON.stringify(o)); } catch (e) {} };
+    g.onopen = () => { S.readyState = 1; S.onopen && S.onopen(); };
+    g.onerror = e => { S.onerror && S.onerror(e); };
+    g.onclose = e => { S.readyState = 3; S.onclose && S.onclose(e); };
+    g.onmessage = async e => { let m; try { m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text()); } catch (x) { return; }
+      if (m.setupComplete) { emit({ type: 'session.updated' }); return; }
+      if (m.toolCall) { (m.toolCall.functionCalls || []).forEach(f => { names[f.id] = f.name; emit({ type: 'response.function_call_arguments.done', name: f.name, call_id: f.id, arguments: JSON.stringify(f.args || {}) }); }); return; }
+      if (m.goAway) note('（Gemini の声がまもなく切れます）');
+      const c = m.serverContent; if (!c) return;
+      if (c.inputTranscription && c.inputTranscription.text) { if (!inTx) emit({ type: 'input_audio_buffer.speech_started' }); inTx += c.inputTranscription.text; }
+      if (c.interrupted) { emit({ type: 'input_audio_buffer.speech_started' }); speaking = false; }
+      const parts = (c.modelTurn && c.modelTurn.parts) || [];
+      if ((parts.length || c.outputTranscription) && !speaking) { speaking = true; if (inTx) { emit({ type: 'conversation.item.input_audio_transcription.completed', transcript: inTx }); inTx = ''; } emit({ type: 'response.created' }); }
+      parts.forEach(p => { if (p.inlineData && p.inlineData.data) emit({ type: 'response.output_audio.delta', delta: p.inlineData.data }); });
+      if (c.outputTranscription && c.outputTranscription.text) emit({ type: 'response.output_audio_transcript.delta', delta: c.outputTranscription.text });
+      if (c.turnComplete || c.generationComplete && !speaking) { if (inTx) { emit({ type: 'conversation.item.input_audio_transcription.completed', transcript: inTx }); inTx = ''; } if (speaking) emit({ type: 'response.done', response: { status: 'completed', output: [] } }); speaking = false; } };
+    S.send = str => { let o; try { o = JSON.parse(str); } catch (e) { return; } const t = o.type;
+      if (t === 'session.update' && !setup) { setup = true; const ss = o.session || {}, T = (ss.tools || []).concat(typeof UI_TOOL !== 'undefined' ? [UI_TOOL] : []), web = T.some(x => x.type === 'web_search');
+        gs({ setup: { model: 'models/' + (j.model || 'gemini-3.8-live'), generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: j.gvoice || 'Kore' } } } },
+          systemInstruction: { parts: [{ text: String(ss.instructions || j.instructions || '') }] }, tools: [{ functionDeclarations: decl(T) }].concat(web ? [{ googleSearch: {} }] : []), inputAudioTranscription: {}, outputAudioTranscription: {} } }); return; }
+      if (t === 'input_audio_buffer.append') return gs({ realtimeInput: { audio: { data: o.audio, mimeType: 'audio/pcm;rate=' + RATE } } });
+      if (t === 'conversation.item.create' && o.item) { const it = o.item;
+        if (it.type === 'function_call_output') return gs({ toolResponse: { functionResponses: [{ id: it.call_id, name: names[it.call_id] || '', response: { output: String(it.output || '') } }] } });
+        const tx = (it.content || []).map(x => x.text || '').join(''); if (tx) gs({ realtimeInput: { text: tx } }); return; }
+      if (t === 'response.create' && o.response && o.response.instructions) return gs({ realtimeInput: { text: '（ページからの指示：' + o.response.instructions + '）' } });
+      /* response.cancel・後からの session.update は、Gemini では使わない（止めるのはページの側で音を消す） */ };
+    S.close = () => { try { g.close(); } catch (e) {} };
+    return S; }
+  function stop(why) { clearTimeout(capT);
+    if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
     const w = ws; ws = null; clearTimeout(endTimer);
     try { w && w.close(); } catch (e) {}
     try { src && src.disconnect(); node && node.disconnect(); out && out.disconnect(); } catch (e) {}
@@ -1344,6 +1383,7 @@ body.feedfs #feed > .dash{display:none}
   $('talk').onclick = () => { if (VMODE() === 'save') return svOn ? saveStop() : saveStart(); if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
   // 11/29 声のしくみ：最上位（xAI のリアルタイムの声。1分 約12円）と、節約（端末で聞きとる → 答えを作る → 読み上げる。1往復 約1〜3円）を、設定で切りかえて比べられる
   const VMODE = () => { try { return localStorage.getItem('hbVmode') || 'live'; } catch (e) { return 'live'; } };
+  const ENG = () => { try { return localStorage.getItem('hbVoiceEng') === 'gemini' ? 'gemini' : 'xai'; } catch (e) { return 'xai'; } };   // 11/29 声の係：xAI か Gemini（×かしこさ X・G・Z で6プラン）
   function vmodeFill() { const sv = VMODE() === 'save'; if ($('stVmode')) $('stVmode').textContent = sv ? '節約' : '最上位'; if ($('stVmodeSub')) $('stVmodeSub').textContent = sv ? '節約：端末で聞きとって、答えを読み上げる（1往復 約1〜3円）' : '最上位：リアルタイムで聞いて話す（1分 約12円）'; }
   setTimeout(vmodeFill, 0);
   let svOn = false, svRec = null, svBusy = false;
@@ -2140,7 +2180,7 @@ body.feedfs #feed > .dash{display:none}
     else if (a === 'help') { close(); if (!guideOn) $('rHelp').onclick(); }
     else if (a === 'android') { close(); helpOpen(); if (a === 'android') setTimeout(() => { const g = $('andG'); if (g) g.scrollIntoView({ block: 'start' }); }, 300); }
     else if (a === 'vmode') { const n = VMODE() === 'save' ? 'live' : 'save'; if (ws) stop(); if (svOn) saveStop(); try { localStorage.setItem('hbVmode', n); } catch (x) {} vmodeFill(); $('stMsg').textContent = n === 'save' ? '節約にしました。端末で聞きとって、答えを読み上げます（1往復 約1〜3円）。最上位より少し待ちます' : '最上位にしました。リアルタイムで聞いて話します（1分 約12円）'; }
-    else if (a === 'tier') { const n = { X: 'G', G: 'Z', Z: 'X' }[TIER()] || 'Z'; try { localStorage.setItem('grokTier', n); } catch (x) {} try { tierFill(); } catch (x) {} setFill(); $('stMsg').textContent = n === 'Z' ? 'Z：むずかしい相談は Claude Opus が考えます。' : n === 'G' ? 'G：むずかしい相談は Claude Sonnet が考えます。' : 'X：ぜんぶ Grok で答えます（いちばん速い）。'; }
+    else if (a === 'tier') { const n = { X: 'G', G: 'Z', Z: 'X' }[TIER()] || 'Z'; try { localStorage.setItem('grokTier', n); } catch (x) {} try { tierFill(); } catch (x) {} setFill(); $('stMsg').textContent = n === 'Z' ? 'Z：むずかしい相談は Claude Opus が考えます。' : n === 'G' ? 'G：むずかしい相談は Claude Sonnet が考えます。' : 'X：むずかしい相談は Claude Haiku が考えます（いちばん安い）。'; }
     else if (a === 'area') { close(); hjA = LS.g('hbArea', ''); hajimeOpen(null); }
     else if (a === 'guide') { guideSet(!guideOn); setFill(); }
     else if (a === 'theme') { const n = { dark: 'light', light: 'auto', auto: 'dark' }[LS.g('hbTheme', 'dark')] || 'dark'; LS.s('hbTheme', n); themeSync(); setFill(); }
@@ -2157,8 +2197,11 @@ body.feedfs #feed > .dash{display:none}
   document.querySelectorAll('[data-sheet]').forEach(b => b.onclick = () => openSheet(b.dataset.sheet));
   const SETM = { voice: '声は、いまは ara（エア）の声です。端末の声への切りかえは、これから入ります。', notice: '通知は、友だちからのトークと、愛棒の留守番の伝言を、これから届けられるようにします。', privacy: '覚えたことを見るときは「何を覚えてる？」、消すときは「〇〇を忘れて」と愛棒に言ってください。', help: '真ん中のチャットで書くか、愛棒の画面で話しかけてください。左へなぞるとトーク、右へなぞると Feed です。' };
   function tierFill() { document.querySelectorAll('#tierBtns button').forEach(b => b.classList.toggle('on', b.dataset.tier === TIER())); }
-  document.querySelectorAll('#tierBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('grokTier', b.dataset.tier); } catch (e) {} tierFill(); $('setMsg').textContent = b.dataset.tier === 'Z' ? 'Z：むずかしい相談は Claude Opus（いちばん賢い）が考えます。ふだんはこれ。' : b.dataset.tier === 'G' ? 'G：むずかしい相談は Claude Sonnet が考えます。' : 'X：ぜんぶ Grok だけで答えます（いちばん速い）。いまのことは Grok が自分で調べます。'; if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
+  document.querySelectorAll('#tierBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('grokTier', b.dataset.tier); } catch (e) {} tierFill(); $('setMsg').textContent = b.dataset.tier === 'Z' ? 'Z：むずかしい相談は Claude Opus（いちばん賢い）が考えます。' : b.dataset.tier === 'G' ? 'G：むずかしい相談は Claude Sonnet が考えます。' : 'X：むずかしい相談は Claude Haiku が考えます（いちばん安い）。'; if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
   tierFill();
+  function engFill() { document.querySelectorAll('#engBtns button').forEach(b => b.classList.toggle('on', b.dataset.eng === ENG())); }
+  document.querySelectorAll('#engBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('hbVoiceEng', b.dataset.eng); } catch (e) {} engFill(); $('setMsg').textContent = b.dataset.eng === 'gemini' ? 'Gemini の声にしました（1分 約5円・割りこめます）。考えるのは、かしこさで選んだ Claude です。' : 'xAI の声にしました（1分 約12円・いちばん自然）。'; if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
+  engFill();
   document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { $('setMsg').textContent = SETM[b.dataset.set] || ''; });
   if ($('addShop')) $('addShop').onclick = () => { go('chat'); const d = document.createElement('div'); d.className = 'pcard'; d.innerHTML = '<b>お店を追加</b>HATHABO ACE で作ったお店や宿の窓口を、ここからトークに加えられるようにします。いまは検証中なので、見本だけです。'; $('log').appendChild(d); $('log').scrollTop = 1e9; };
   // HATHABO CONNECTの案内カード（愛棒が、仕事の効率化の話で、使っているAIが分かったときに出す）
