@@ -1414,12 +1414,12 @@ body.feedfs #feed > .dash{display:none}
   function saveTurn(t) { return new Promise(async ok => { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null };
     const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t + '\n（声で話しています。2〜3文で短く、話しことばで）', talk }).catch(() => ({}));
     const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
-    say(spkName(), a); rows = { me: null, hb: null }; state('話しています…'); speak(a.slice(0, 240), (!curBot && (MYV() || ENG() === 'custom')) ? 'me' : (curBot && curBot.voice) || CO_VOICE[(curBot && curBot.c) || 0] || 'ara', () => ok()); setTimeout(ok, 45000); }); }
+    say(spkName(), a); rows = { me: null, hb: null }; state('話しています…'); speak(a.slice(0, 240), (ENG() === 'custom' || (!curBot && MYV())) ? 'me' : (curBot && curBot.voice) || CO_VOICE[(curBot && curBot.c) || 0] || 'ara', () => ok()); setTimeout(ok, 45000); }); }
 
   async function brainReply(t) { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null }; t = t + await urlCtx(t);
     const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t, talk }).catch(() => ({}));
     const a = String(j.answer || '').trim(); if (!a) return noteOnce('いま答えられませんでした。少しして、もう一度送ってください');
-    say(spkName(), a); rows = { me: null, hb: null }; if (ENG() !== 'text') speak(a.slice(0, 200), (!curBot && (MYV() || ENG() === 'custom')) ? 'me' : (curBot && curBot.voice) || 'ara', () => {}); }
+    say(spkName(), a); rows = { me: null, hb: null }; if (ENG() !== 'text') speak(a.slice(0, 200), (ENG() === 'custom' || (!curBot && MYV())) ? 'me' : (curBot && curBot.voice) || 'ara', () => {}); }
   function noteOnce(t) { const L = $('log').lastElementChild; if (L && L.classList.contains('brain') && L.textContent === t) return; note(t); }
   $('endBtn').onclick = () => { if (ws) stop(); };
   $('fsBtn').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} };
@@ -1571,8 +1571,9 @@ body.feedfs #feed > .dash{display:none}
   function sayUnlock() { try { sayEl.src = SILENT; sayEl.play().catch(() => {}); } catch (e) {} }
   // 11/28 読み上げはサーバーの声だけ（xAI → だめなら Google）。ブラウザの機械の声には切りかえない（パソコンで機械の声になっていた）
   function tip(t) { const d = document.createElement('div'); d.className = 'ftoast in'; d.style.cursor = 'default'; d.innerHTML = '<span><b>' + esc(t) + '</b></span>'; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
-  async function speak(text, voice, done) { sayStop(); const my = sayN; sayUnlock();   // 押したその場で音を使えるようにしておく（待っているあいだに許可が切れないように）
-    let j = await api('/grok/tts', { text, voice }).catch(() => ({}));
+  const botKey = () => curBot && !curBot.off ? 'b:' + curBot.name : 'main';   // 11/29 カスタムの声は愛棒ごと
+  async function speak(text, voice, done, bk) { sayStop(); const my = sayN; sayUnlock();   // 押したその場で音を使えるようにしておく（待っているあいだに許可が切れないように）
+    let j = await api('/grok/tts', { text, voice, bot: voice === 'me' ? (bk || botKey()) : '' }).catch(() => ({}));
     if (!j.audio && my === sayN) j = await api('/grok/tts', { text, voice: 'ara' }).catch(() => ({}));   // もう一回だけ、ふだんの声で
     if (my !== sayN) return;   // とちゅうで次へめくったら読まない
     if (j.audio) { sayAud = sayEl; sayEl.onended = () => done && done(); sayEl.src = 'data:audio/mpeg;base64,' + j.audio; sayEl.play().catch(() => { tip('音を出せませんでした。もう一度押してください'); done && done(); }); return; }
@@ -1926,7 +1927,11 @@ body.feedfs #feed > .dash{display:none}
   if ($('connRe')) $('connRe').onclick = () => { $('connSheet').hidden = true; growOpen('grow'); };
   // 11/29 育てる：はじめの設定・ほかのAIから引っこす・覚えたこと
   function gsBots() { const B = [{ name: aiboName || 'ハタボーイ', role: 'あなたの愛棒', s: 0, c: 3, voice: 'ara', main: 1 }].concat(LS.g('hbBots', []));
-    $('gsBots').innerHTML = B.map((b, i) => '<div class="gsbot"><span class="av">' + (b.main ? '<img src="hataboy-face.webp" alt="">' : bot(b.s, b.c)) + '</span><div><b>' + esc(b.name) + '</b><small>' + esc(b.role || '') + (b.voice ? '・声 ' + esc(b.voice) : '') + '・覚えたことは共有</small>' + (b.main ? '' : '<textarea rows="2" data-bi="' + (i - 1) + '" placeholder="話し方のメモ（例：ていねいに、短く）">' + esc(b.desc || '') + '</textarea>') + '</div></div>').join('');
+    $('gsBots').innerHTML = B.map((b, i) => '<div class="gsbot"><span class="av">' + (b.main ? '<img src="hataboy-face.webp" alt="">' : bot(b.s, b.c)) + '</span><div><b>' + esc(b.name) + '</b><small>' + esc(b.role || '') + (b.voice ? '・声 ' + esc(b.voice) : '') + '・覚えたことは共有</small>' + '<div class="gsadd" style="margin-top:6px"><input data-elk="' + esc(b.main ? 'main' : 'b:' + b.name) + '" maxlength="40" placeholder="カスタムの声（Voice ID）"><button type="button" data-elsave="' + esc(b.main ? 'main' : 'b:' + b.name) + '">保存</button><button type="button" data-eltry="' + esc(b.main ? 'main' : 'b:' + b.name) + '">試す</button></div>' + (b.main ? '' : '<textarea rows="2" data-bi="' + (i - 1) + '" placeholder="話し方のメモ（例：ていねいに、短く）">' + esc(b.desc || '') + '</textarea>') + '</div></div>').join('');
+    // 11/29 愛棒ごとのカスタムの声（ElevenLabs の Voice ID）。声を「カスタム」にしたとき、その愛棒はこの声で読み上げる
+    api('/grok/myvoice', { get: 1 }).then(j => { const M = j.map || {}; $('gsBots').querySelectorAll('[data-elk]').forEach(i => { i.value = M[i.dataset.elk] || ''; }); }).catch(() => {});
+    $('gsBots').querySelectorAll('[data-elsave]').forEach(b => b.onclick = async () => { const k = b.dataset.elsave, v = $('gsBots').querySelector('[data-elk="' + k + '"]').value.trim(); const j = await api('/grok/myvoice', { bot: k, id: v }).catch(() => ({})); tip(j.ok ? (v ? 'カスタムの声を登録しました' + (j.ready ? '' : '（サーバーに ElevenLabs の鍵が入ると使えます）') : 'カスタムの声を消しました') : (j.error || '登録できませんでした')); });
+    $('gsBots').querySelectorAll('[data-eltry]').forEach(b => b.onclick = () => speak('こんにちは。この声で話します。', 'me', null, b.dataset.eltry));
     $('gsBots').querySelectorAll('textarea[data-bi]').forEach(t => t.onchange = () => { const L = LS.g('hbBots', []), x = L[+t.dataset.bi]; if (x) { x.desc = t.value.trim().slice(0, 300); LS.s('hbBots', L); tip('話し方のメモを保存しました'); } });
     api('/grok/links', {}).then(j => { const C = j.connect || [], A = j.api || [];
       $('gsLinks').innerHTML = '<p><span>HATHABO CONNECT（Claude・ChatGPT などから使う）</span><button type="button" class="gsst' + (C.length ? ' on' : '') + '" id="gsConn">' + (C.length ? 'オン：' + esc(C.map(x => x.name).join('・')) : 'オフ・つなぐ') + '</button></p>'
