@@ -1313,7 +1313,7 @@ body.feedfs #feed > .dash{display:none}
       if (j.preset) $('preset').textContent = 'このページの設定：' + j.preset;
       curEng = j.eng || 'xai'; ws = curEng === 'gemini' ? gemSock(j) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);
       ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } onEvent(ev); };
-      ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（xAI）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn('xai close', e && e.code, e && e.reason, lastErr); stop(why); };   // 11/28 なぜ切れたかを出す
+      ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（' + (curEng === 'gemini' ? 'スタンダード' : 'プレミアム') + '）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn(curEng + ' close', e && e.code, e && e.reason, lastErr); stop(why); };   // 11/28 なぜ切れたかを出す
       ws.onerror = () => { rtDown = !ready; noteOnce(ready ? 'つながりが切れました。もう一度「話しはじめる」を押すと、つなぎなおします' : '声の係につながりませんでした。少しして、もう一度押してください。文字なら、このまま書いて送れます'); };
       await new Promise((ok, ng) => { ws.onopen = ok; setTimeout(() => ng(new Error('声の係（' + (curEng === 'gemini' ? 'スタンダード' : 'プレミアム') + '）につながりませんでした')), 10000); });
       send({ type: 'session.update', session: { instructions: j.instructions, voice: j.voice, turn_detection: { type: 'server_vad' }, tools: (baseTools = j.tools || []),  ...(j.reasoning ? { reasoning: j.reasoning } : {}),
