@@ -921,11 +921,10 @@ body.feedfs #feed > .dash{display:none}
 #thList .thbr{margin-left:14px;width:calc(100% - 14px);border-left:2px solid #3b6cf6;border-radius:0 10px 10px 0}
 #thList b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#thList small{display:block;color:var(--sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* 11/30 愛棒の部屋と人の部屋を同じ作りに（スマホ）：Talk・Chat・Feed は一覧の画面だけ。部屋を開いたら 上のまん中に名前／左に もどる・右に 電話と ≡／その下にタブ（愛棒は 会話・愛棒・パネル、人は 会話・パネル）／右スワイプで一覧へ */
+/* 11/30 愛棒の部屋と人の部屋を同じ作りに（スマホ）：Talk・Chat・Feed はどの画面でもいちばん上に残す（ハタボーイの中で消えていた）。部屋を開いたら 上のまん中に名前／左に もどる・右に 電話と ≡／その下にタブ（愛棒は 会話・愛棒・パネル、人は 会話・パネル）／右スワイプで一覧へ */
 .roomrow{display:none}
 .rseg{display:none}
 @media (max-width:899px){
-  body.onchat #dots{display:none !important}
   body.onchat #roomRow{display:flex;padding:0 max(12px,env(safe-area-inset-left)) 2px;position:static;background:transparent}
   #roomRow .dmi{width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}#roomRow .dmi svg{width:17px;height:17px}
   #roomRow #roomCall{margin-left:auto}
@@ -1657,7 +1656,7 @@ body.feedfs #feed > .dash{display:none}
   $('aiFab').onclick = e => { e.stopPropagation(); aiMenuOpen(true); };
   document.addEventListener('click', e => { if (!e.target.closest('#aiMenu')) $('aiMenu').hidden = true; });
   document.addEventListener('fullscreenchange', () => document.body.classList.toggle('fsdoc', document.fullscreenElement === document.documentElement));
-  dotBtns.forEach(b => b.onclick = () => { if (!wide()) return go(b.dataset.p); if (b.dataset.p === 'feed') { sideShow(sideMode === 'feed' ? 'aibo' : 'feed'); colsSync(); return; }   /* 11/29 パソコンも AIBOT・Talk・Chat・Feed の並び。Feed は右の列をフィードにする／もどす */
+  dotBtns.forEach(b => b.onclick = () => { if (!wide()) { const d = $('dmSheet'); if (d && !d.hidden) d.hidden = true;   /* 11/30 人のトークを開いているときに Talk を押すと一覧へ */ return go(b.dataset.p); } if (b.dataset.p === 'feed') { sideShow(sideMode === 'feed' ? 'aibo' : 'feed'); colsSync(); return; }   /* 11/29 パソコンも AIBOT・Talk・Chat・Feed の並び。Feed は右の列をフィードにする／もどす */
     const c = colKey[b.dataset.p], cs = [c], h = LS.g('hbHideCols', []), nh = h.includes(c) ? h.filter(x => !cs.includes(x)) : h.concat(cs);
     if (PANES.every(p => nh.includes(colKey[p]))) return; LS.s('hbHideCols', nh); colsSync(); window.dispatchEvent(new Event('resize')); if (b.dataset.p === 'feed' || b.dataset.p === 'talk') loadFeed(); });
   setTimeout(colsSync, 0); window.addEventListener('resize', () => { clearTimeout(window.__cs); window.__cs = setTimeout(colsSync, 150); });
@@ -2962,7 +2961,7 @@ body.feedfs #feed > .dash{display:none}
   $('dmVideo').onclick = () => callGo(true);
   // 11/29 トークの右上は LINE のように「電話」と「≡」だけ。≡に、下書き・グループ・声で聴く・案内役をまとめる
   // スマホ：人とのトークは、いちばん上の段の下から（ホーム・おまかせ・プロフィールがどの画面でも押せるように）
-  function htopSync() { const t = document.querySelector('#hdr .top') || document.querySelector('.top'); if (!t) return; document.documentElement.style.setProperty('--htop', Math.round(t.getBoundingClientRect().bottom) + 'px'); document.body.classList.toggle('dmopen', !$('dmSheet').hidden); try { $('hTitleDmN').textContent = $('dmName').textContent; $('hTitleDmS').textContent = $('dmSub').textContent; $('hTitleDmAv').textContent = $('dmAv').textContent; } catch (e) {} }
+  function htopSync() { const t = (!wide() && $('dots') && $('dots').offsetParent) ? $('dots') : (document.querySelector('#hdr .top') || document.querySelector('.top')); if (!t) return; document.documentElement.style.setProperty('--htop', Math.round(t.getBoundingClientRect().bottom) + 'px'); document.body.classList.toggle('dmopen', !$('dmSheet').hidden); try { $('hTitleDmN').textContent = $('dmName').textContent; $('hTitleDmS').textContent = $('dmSub').textContent; $('hTitleDmAv').textContent = $('dmAv').textContent; } catch (e) {} }
   new MutationObserver(htopSync).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', htopSync); setTimeout(htopSync, 500);
   $('dmMenu').onclick = e => { e.stopPropagation(); let k = $('dmMenuBox'); if (k) { k.remove(); return; } const pk = $('callPick'); if (pk) pk.remove();
     const hasGuide = !!(tbGet()[dmWith]); k = document.createElement('div'); k.id = 'dmMenuBox'; k.className = 'cmenu2';
