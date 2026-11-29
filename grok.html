@@ -730,6 +730,7 @@ body.feedfs #feed > .dash{display:none}
 .gbtn{width:100%;border:0;border-radius:999px;background:#f2f4fa;color:#111;font-weight:800;padding:8px;margin-top:6px;cursor:pointer}
 .gbtn:disabled{opacity:.5}
 .dash2{display:none}
+.privbox .h,.reqbox .h{font-size:12px;font-weight:700;color:var(--sub);margin:14px 0 6px}.privrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;margin-bottom:6px;font:inherit;cursor:pointer}.privrow span{flex:1}.privrow b{display:block;font-size:14px}.privrow small{font-size:11.5px;color:var(--sub)}.privrow .sw{flex:none;width:40px;height:24px;border-radius:12px;background:var(--line);position:relative;transition:.2s}.privrow .sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}.privrow .sw.on{background:#3b6cf6}.privrow .sw.on i{left:19px}.reqrow{display:flex;align-items:center;gap:8px;padding:6px 0}.reqrow b{flex:1;font-size:14px}.reqrow button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:12px;cursor:pointer}.reqrow button[data-ok]{background:#3b6cf6;border-color:#3b6cf6;color:#fff}.reqbox{border:1px solid var(--line);border-radius:14px;padding:4px 12px 8px;margin:6px 0}.eggres{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:20px 8px}.eggres small{color:var(--sub);font-size:12.5px;line-height:1.6}
 .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 14px}
 .kpis div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
 .kpis b{display:block;font-size:18px}
@@ -875,6 +876,7 @@ body.feedfs #feed > .dash{display:none}
     <div class="tlh top1"><b>トーク</b><small>つながっている友だち</small><button type="button" class="tladd" id="tlAdd" aria-label="トークをつくる">＋</button></div>
     <div class="search">名前・メッセージを検索</div>
     <div id="tlTeams"></div>
+    <div id="tlReqs"></div>
     <div id="tlGifts"></div>
     <div id="tlPeople"><p class="note">検証ページに来た人が、ここに友だちとして並びます。</p></div>
     <button class="tl" type="button" id="offAcc"><i class="pl offi-ic"><img src="hathabo-emblem-w.webp" alt=""></i><span><b>HATHABO 公式 <small class="badge">公式</small></b><small>HATHABO ACE のご案内・お知らせ（あなたの愛棒とは別です）</small></span></button>
@@ -1138,6 +1140,7 @@ body.feedfs #feed > .dash{display:none}
     <button type="button" class="mapbtn tomap">ご縁マップを見る</button>
     <p class="pn" id="pName">あなた</p>
     <div class="pchips"><span class="pts" id="pPts">ありがとうポイント 0 pt</span></div>
+    <div class="privbox" id="privBox"></div>
     <div class="pbtns"><button type="button" id="pEdit">呼び名を変える</button><button type="button" id="pQr">友だちを追加（QR）</button><button type="button" id="pPeople">検証している人をフォロー</button></div>
     <div id="peopleList" hidden></div>
     <div class="hidl" id="hidList"></div>
@@ -1692,7 +1695,7 @@ body.feedfs #feed > .dash{display:none}
     if (e.target.closest('[data-talkbot],[data-ask],[data-share],[data-fol]')) feedHold(true);   // やりとりをはじめたら、自動でめくるのを止める
     const card = e.target.closest('#feed .post'); if (card && !e.target.closest('button,video,a') && !document.body.classList.contains('feedfs')) { document.body.classList.add('feedfs'); dotOn('feed'); card.scrollIntoView(); return; }
     if (sl) { const k = sl.dataset.slike; sLiked.has(k) ? sLiked.delete(k) : sLiked.add(k); renderFeed(); return; }
-    if (f) { await api('/grok/follow', { who: f.dataset.fol, on: !f.classList.contains('on') }); loadFeed(true); }
+    if (f) { const r = await api('/grok/follow', { who: f.dataset.fol, on: !f.classList.contains('on') }).catch(() => ({})); if (r.pending) tip('鍵アカなので、フォローを申請しました'); loadFeed(true); }
     if (l) { await api('/grok/like', { id: l.dataset.like, on: !l.classList.contains('on') }); loadFeed(true); }
     if (a) { if (sendText('この投稿について教えて：「' + a.dataset.ask + '」')) go('chat'); }
     const tb = e.target.closest('[data-talkbot]'); if (tb) { const x = FEED_SAMPLE.find(y => y.id === tb.dataset.talkbot); if (!x) return;   // 利用シーンの愛棒と話してみる（その場だけ。保存しない）
@@ -1720,7 +1723,7 @@ body.feedfs #feed > .dash{display:none}
   // プロフィール（インスタのような画面）：数・ポイント・育ち・試してみる・ほかの機能
   function hidFill() { const H = LS.g('hbHide', []), P = (feedData && feedData.people) || []; $('hidList').innerHTML = H.length ? '<p class="h">非表示の友だち<small>トークの一覧に出さない人。押すともどります</small></p>' + H.map(k => { const x = P.find(y => y.key === k); return '<button type="button" class="hidb" data-unhid="' + esc(k) + '"><i class="pav">' + esc((x ? x.name : k).slice(0, 1)) + '</i>' + esc(x ? x.name : k) + '<em>表示する</em></button>'; }).join('') : ''; }
   $('hidList').addEventListener('click', e => { const b = e.target.closest('[data-unhid]'); if (!b) return; LS.s('hbHide', LS.g('hbHide', []).filter(k => k !== b.dataset.unhid)); hidFill(); peopleRows(); });
-  function profFill() { try { hidFill(); } catch (e) {} 
+  function profFill() { try { hidFill(); } catch (e) {} try { privDraw(); } catch (e) {} 
     const n = $('name').value.trim(), m = (feedData && feedData.me) || {};
     $('pAv').textContent = n ? n.slice(0, 1) : 'あ'; $('avRail').textContent = n ? n.slice(0, 1) : 'あ'; $('pName').textContent = n ? n + 'さん' : 'あなた（呼び名をまだ入れていません）';
     $('cPosts').textContent = m.posts || 0; $('cFollowers').textContent = m.followers || 0; $('cFollowing').textContent = m.following || 0;
@@ -2615,9 +2618,28 @@ body.feedfs #feed > .dash{display:none}
   { const EGGV = [['#3b6cf6', 'rex', 'はきはきした声', '#24d6c8'], ['#e0517f', 'carina', 'やわらかい声', '#e8a23a'], ['#3b6cf6', 'sal', 'なめらかな声', '#2ee6a6'], ['#7c5cf0', 'orion', '深い声', '#24a7e0'], ['#e8a23a', 'eve', '元気な声', '#ff7aa8'], ['#1fa77a', 'liora', 'やさしい声', '#c8f06a'], ['#c0392b', 'leo', '力強い声', '#ffb347'], ['#24a7e0', 'luna', 'ふんわりした声', '#f4f1ff'], ['#5b2bd1', 'atlas', 'どっしりした声', '#ff6ec7'], ['#0f8b8d', 'ara', 'あたたかい声', '#ffd36e']], EGG = EGGV.map(x => x[0]); let ei = 0;   // もとの声の丸（2色のにじみ）を、色ちがいをたくさん   // 何色が出るかな：ひと回りごとに色がかわる。出た色で、生まれる愛棒の声がきまる
     const egg = $('bEgg'), paint = i => { egg.style.setProperty('--ec', EGGV[i][0]); egg.style.setProperty('--ec2', EGGV[i][3]); }; paint(0); egg.querySelector('.eggc').addEventListener('animationiteration', () => { ei = (ei + 1) % EGG.length; paint(ei); });
     // 引いたら：色がくるくる変わって、卵が割れて、愛棒が生まれる → ガチャの画面へ
-    egg.onclick = () => { if (egg.classList.contains('rolling') || egg.classList.contains('open')) return; egg.classList.add('rolling'); let n = 0;
+    egg.onclick = () => { if (egg.classList.contains('rolling') || egg.classList.contains('open')) return; if (LS.g('hbGacha', {}).last) return eggGoen();   // 11/29 はじめの1回だけ自分の愛棒。そのあとは、ほかの人の愛棒と出会う「ご縁ガチャ」（1日1回・ご縁がふえると回数もふえる）
+      egg.classList.add('rolling'); let n = 0;
       const iv = setInterval(() => { ei = (ei + 1) % EGG.length; paint(ei); if (++n > 14) { clearInterval(iv); egg.classList.remove('rolling'); egg.classList.add('open'); const g = EGGV[ei]; LS.s('hbEgg', { c: g[0], v: g[1], at: Date.now() }); egg.querySelector('small').textContent = g[2] + 'の愛棒が生まれた！'; speak('こんにちは！' + g[2] + 'で話すよ。よろしくね', g[1], () => {}); setTimeout(() => { egg.querySelector('small').textContent = 'つながるほど、引ける'; }, 5000);
         setTimeout(() => { growOpen('gacha'); setTimeout(() => egg.classList.remove('open'), 600); }, 1100); } }, 110); }; }
+  async function eggGoen() { const egg = $('bEgg'), sm = egg.querySelector('small'); if (!WT) return tip('ご縁ガチャは、ログインすると引けます');
+    egg.classList.add('rolling'); const j = await api('/grok/egg', {}).catch(() => ({})); await new Promise(r => setTimeout(r, 900)); egg.classList.remove('rolling');
+    if (j.limit) return tip(j.error || 'きょうのご縁ガチャは引きました'); if (j.none || !j.key) return tip('いまは、出会える愛棒がいません。「ご縁ガチャに出る」の人がふえると出会えます');
+    egg.classList.add('open'); sm.textContent = j.name + 'さんの愛棒と出会った！'; setTimeout(() => { egg.classList.remove('open'); sm.textContent = 'つながるほど、引ける'; }, 4000);
+    const bd = $('artBody'); $('artT').textContent = 'ご縁ガチャ'; bd.dataset.id = 'egg';
+    bd.innerHTML = '<div class="eggres"><i class="pav big">' + esc(j.name.slice(0, 1)) + '</i><b>' + esc(j.name) + 'さんの愛棒と出会いました</b><small>' + (j.lock ? 'この人は鍵アカです。フォローは申請になり、承認されるとつながります' : 'フォローすると、投稿が見られます。おたがいフォローでトークがつながります') + '</small><button type="button" class="postbtn" id="eggFol"' + (j.pending ? ' disabled' : '') + '>' + (j.pending ? '申請中です' : j.lock ? 'フォローを申請する' : 'フォローする') + '</button></div>';
+    $('eggFol').onclick = async () => { const r = await api('/grok/follow', { who: j.key }).catch(() => ({})); $('eggFol').disabled = true; $('eggFol').textContent = r.pending ? '申請しました' : r.ok ? 'フォローしました' : 'できませんでした'; feedAt = 0; loadFeed(true).catch(() => {}); };
+    if (!wide()) { try { phomeToggle(false); } catch (e) {} go('pnl'); } else sideShow('panel'); }
+  // 11/29 公開の設定（プロフィール）：鍵アカ と ご縁ガチャに出る は別のスイッチ。申請はここと、トーク一覧の上に出る
+  async function privDraw() { if (!WT) return; const j = await api('/grok/priv', {}).catch(() => ({})); if (j.lock == null) return; const box = $('privBox');
+    const sw = (k, on, t, d) => '<button type="button" class="privrow" data-pv="' + k + '"><span><b>' + t + '</b><small>' + d + '</small></span><em class="sw' + (on ? ' on' : '') + '"><i></i></em></button>';
+    box.innerHTML = '<p class="h">公開の設定</p>' + sw('lock', j.lock, '鍵アカ', 'オンにすると、フォローはあなたの承認が要ります') + sw('gacha', j.gacha, 'ご縁ガチャに出る', 'オンにすると、ほかの人のご縁ガチャで、あなたの愛棒が出ます（鍵アカでも出られます）') + reqHtml(j.reqs);
+    box.querySelectorAll('[data-pv]').forEach(b => b.onclick = async () => { const k = b.dataset.pv; await api('/grok/priv', { [k]: !j[k] }).catch(() => {}); privDraw(); });
+    reqBind(box); reqsTalk(j.reqs); }
+  const reqHtml = R => (R || []).length ? '<p class="h">フォローの申請（' + R.length + '）</p>' + R.map(r => '<div class="reqrow"><i class="pav">' + esc(r.name.slice(0, 1)) + '</i><b>' + esc(r.name) + '</b><button type="button" data-rq="' + esc(r.key) + '" data-ok="1">承認</button><button type="button" data-rq="' + esc(r.key) + '">見送る</button></div>').join('') : '';
+  function reqBind(box) { box.querySelectorAll('[data-rq]').forEach(b => b.onclick = async () => { await api('/grok/followok', { who: b.dataset.rq, ok: !!b.dataset.ok }).catch(() => {}); tip(b.dataset.ok ? '承認しました' : '見送りました'); privDraw(); feedAt = 0; loadFeed(true).catch(() => {}); }); }
+  function reqsTalk(R) { const t = $('tlReqs'); if (!t) return; t.innerHTML = (R || []).length ? '<div class="reqbox">' + reqHtml(R) + '</div>' : ''; reqBind(t); }
+  setTimeout(() => { if (WT) privDraw().catch(() => {}); }, 2500); setInterval(() => { if (WT && !document.hidden) privDraw().catch(() => {}); }, 60000);
   // すぐ使うボタン・バナーのボタン
   document.addEventListener('click', e => { const b = e.target.closest('[data-qa]'); if (!b) return; const a = b.dataset.qa;
     if (a === 'talk') $('talk').click(); else if (a === 'thread') tab('chat'); else if (a === 'mk') $('mkBot').click(); else if (a === 'photo') $('attImg').click(); else if (a === 'minutes') { const t = $('txt'); t.value = '議事録とって'; t.focus(); $('sendF').classList.add('typing'); }
@@ -2734,7 +2756,7 @@ body.feedfs #feed > .dash{display:none}
     $('dmVoice').classList.add('on'); speak(m.text, voiceOf(m.rusu ? dmWith + '愛棒' : dmWith), () => $('dmVoice').classList.remove('on'));
   };
   $('tlPeople').addEventListener('click', e => { if (e.target.id === 'unhide') { LS.s('hbHide', []); peopleRows(); return; } const d = e.target.closest('[data-dm]'); if (d && !d.dataset.sw) openDm(d.dataset.dm, d.dataset.nm); });
-  $('peopleList').addEventListener('click', async e => { const f = e.target.closest('[data-fol]'); if (f) { await api('/grok/follow', { who: f.dataset.fol, on: !f.classList.contains('on') }); loadFeed(true); } });
+  $('peopleList').addEventListener('click', async e => { const f = e.target.closest('[data-fol]'); if (f) { const r = await api('/grok/follow', { who: f.dataset.fol, on: !f.classList.contains('on') }).catch(() => ({})); if (r.pending) tip('鍵アカなので、フォローを申請しました'); loadFeed(true); } });
   $('tlPeople').addEventListener('click', e => { if (e.target.closest('[data-gofeed]')) go('feed'); });
   $('pPeople').onclick = () => { $('peopleList').hidden = !$('peopleList').hidden; };
   // 11/28 トークをつくるもの（新しいトーク・友だち追加・グループ・愛棒を渡す）は、トークの＋から。パソコンの右上の＋は、それ以外（投稿・たたき台・愛棒の追加）
