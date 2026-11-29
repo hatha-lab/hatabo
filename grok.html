@@ -2283,6 +2283,7 @@ body.feedfs #feed > .dash{display:none}
       + '<label class="w">最初のひとこと（相手が開くと、愛棒が言います）<input id="gvMsg" maxlength="120" placeholder="例：はじめまして！よろしくね"></label>'
       + '<label class="w">だれに渡すか（メモ・あなただけ見ます）<input id="gvTo" maxlength="30" placeholder="例：やすくん" value="' + esc(o.to || '') + '"></label></div>'
       + '<h6>④ この相手に伝えてよいこと<em>チェックした層だけ、愛棒があなたのことを知って話します</em></h6><div class="gvlay" id="gvLay"><small class="note">読みこみ中…</small></div>'
+      + '<h6>⑤ 話す力<em>相手が話した分は、あなたの持ちです</em></h6><div class="gvroles" id="gvEngSel"><button type="button" data-ge="gemini" class="on">スタンダード（声・安い）</button><button type="button" data-ge="xai">プレミアム（声がいい）</button></div><div class="gvroles" id="gvTierSel" style="margin-top:6px"><button type="button" data-gt="X" class="on">X 速い</button><button type="button" data-gt="G">G ふつう</button><button type="button" data-gt="Z">Z いちばん賢い</button></div>'
       + '<button type="button" class="postbtn" id="gvGo" style="margin-top:10px">URL と QR をつくる</button><div id="gvOut"></div><div id="gvHist"></div></div>';
     const fill = () => { const x = B[gi]; $('gvName').value = x.name; $('gvVoice').value = x.voice || CO_VOICE[x.c || 0] || 'ara'; $('gvDesc').placeholder = x.desc || '例：マー君の営業を手伝う、明るい愛棒'; };
     const modeFill = () => b.querySelectorAll('[data-md]').forEach(y => y.classList.toggle('on', y.dataset.md === mode));
@@ -2295,9 +2296,12 @@ body.feedfs #feed > .dash{display:none}
       draw(); }).catch(() => { $('gvLay').innerHTML = '<small class="note">記憶を読めませんでした（伝えずに渡します）</small>'; });
     b.querySelectorAll('.gvb').forEach(x => x.onclick = () => { gi = +x.dataset.gi; b.querySelectorAll('.gvb').forEach(y => y.classList.toggle('on', y === x)); fill(); });
     b.querySelectorAll('[data-md]').forEach(x => x.onclick = () => { mode = x.dataset.md; modeFill(); });
+    let geng = 'gemini', gtier = 'X';   // 11/29 相手ごとに、声とかしこさ（営業先はプレミアム・Z など）
+    b.querySelectorAll('[data-ge]').forEach(x => x.onclick = () => { geng = x.dataset.ge; b.querySelectorAll('[data-ge]').forEach(y => y.classList.toggle('on', y === x)); });
+    b.querySelectorAll('[data-gt]').forEach(x => x.onclick = () => { gtier = x.dataset.gt; b.querySelectorAll('[data-gt]').forEach(y => y.classList.toggle('on', y === x)); });
     b.querySelectorAll('[data-rl]').forEach(x => x.onclick = () => { role = x.dataset.rl; b.querySelectorAll('[data-rl]').forEach(y => y.classList.toggle('on', y === x)); const d = $('gvDesc'), pre = Object.values(GV_ROLE_DESC).includes(d.value.trim()); if (role && (!d.value.trim() || pre)) d.value = GV_ROLE_DESC[role]; else if (!role && pre) d.value = ''; });
     $('gvGo').onclick = async () => { const x = B[gi], nm = $('gvName').value.trim() || x.name, vc = $('gvVoice').value, to = $('gvTo').value.trim(); $('gvGo').disabled = true;
-      const j = await api('/grok/share', { bot: { name: nm, role: role || x.role || '', desc: $('gvDesc').value.trim() || x.desc || '', voice: vc, s: x.s || 0, c: x.c || 0 }, msg: $('gvMsg').value.trim(), to, layers: [...lays] }).catch(() => ({}));
+      const j = await api('/grok/share', { bot: { name: nm, role: role || x.role || '', desc: $('gvDesc').value.trim() || x.desc || '', voice: vc, s: x.s || 0, c: x.c || 0 }, msg: $('gvMsg').value.trim(), to, layers: [...lays], geng, gtier }).catch(() => ({}));
       $('gvGo').disabled = false; if (!j.a) { $('gvOut').innerHTML = '<p class="note">' + esc(j.error || 'つくれませんでした') + '</p>'; return; }
       const qs = new URLSearchParams({ a: j.a }); if (mode === 'friend' && !o.withKey) { const f = await api('/grok/qr', {}).catch(() => ({})); if (f.f) qs.set('f', f.f); }   // 友だちになって渡す：友だち追加のしるしも入れる
       const u = location.origin + location.pathname + '?' + qs; let img = ''; try { const q = window.qrcode(0, 'L'); q.addData(u); q.make(); img = q.createImgTag(5, 8); } catch (e) {}
