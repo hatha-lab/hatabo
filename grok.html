@@ -940,7 +940,7 @@ body.feedfs #feed > .dash{display:none}
       
       </div>
     <p class="sgh">愛棒</p>
-    <div class="sgrp"><button type="button" class="srow" data-st="tier"><em>🧠</em><span class="st"><b>AIのかしこさ</b><small>押すたびに X・G・Z</small></span><span class="sv" id="stTier">Z</span></button>
+    <div class="sgrp"><button type="button" class="srow" data-st="vmode"><em>🎙️</em><span class="st"><b>声のしくみ</b><small id="stVmodeSub">最上位：リアルタイムで聞いて話す（1分 約12円）</small></span><span class="sv" id="stVmode">最上位</span></button><button type="button" class="srow" data-st="tier"><em>🧠</em><span class="st"><b>AIのかしこさ</b><small>押すたびに X・G・Z</small></span><span class="sv" id="stTier">Z</span></button>
       <button type="button" class="srow" data-st="area"><em>🗾</em><span class="st"><b>地域・話し方（方言）</b></span><span class="sv" id="stArea">標準語</span><i>›</i></button>
       <button type="button" class="srow" data-st="guide"><em>🗣</em><span class="st"><b>声の案内</b><small>見ているところに合わせて、愛棒が声で案内</small></span><span class="tog" id="stGuide"></span></button>
       <button type="button" class="srow" data-st="android"><em>📱</em><span class="st"><b>Android の声の案内</b><small>ほかのアプリも、愛棒が案内（テスト版）</small></span><i>›</i></button>
@@ -1303,7 +1303,28 @@ body.feedfs #feed > .dash{display:none}
     state(why || 'おわりました');
   }
   let starting = false, rtDown = false;   // 11/28 つなぎ中に何度も押されても、1回だけつなぐ。つながらなかったら、文字は「頭」で答える
-  $('talk').onclick = () => { if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
+  $('talk').onclick = () => { if (VMODE() === 'save') return svOn ? saveStop() : saveStart(); if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
+  // 11/29 声のしくみ：最上位（xAI のリアルタイムの声。1分 約12円）と、節約（端末で聞きとる → 答えを作る → 読み上げる。1往復 約1〜3円）を、設定で切りかえて比べられる
+  const VMODE = () => { try { return localStorage.getItem('hbVmode') || 'live'; } catch (e) { return 'live'; } };
+  function vmodeFill() { const sv = VMODE() === 'save'; if ($('stVmode')) $('stVmode').textContent = sv ? '節約' : '最上位'; if ($('stVmodeSub')) $('stVmodeSub').textContent = sv ? '節約：端末で聞きとって、答えを読み上げる（1往復 約1〜3円）' : '最上位：リアルタイムで聞いて話す（1分 約12円）'; }
+  setTimeout(vmodeFill, 0);
+  let svOn = false, svRec = null, svBusy = false;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  function saveStart() { if (!SR) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
+    if (!$('name').value.trim()) { state('先に、呼び名を教えてください'); obStart(); return; }
+    svOn = true; sayUnlock(); $('talk').classList.add('on'); try { $('talkL').textContent = 'おわる'; } catch (e) {} state('節約モードで聞いています（話しおわると、答えを読み上げます）'); orbSync(); saveListen(); }
+  function saveStop() { svOn = false; svBusy = false; try { svRec && svRec.abort(); } catch (e) {} svRec = null; sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); }
+  function saveListen() { if (!svOn || svBusy) return; const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1; let got = '';
+    r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join('').trim(); };
+    r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { noteOnce('マイクが使えません。ブラウザの設定でマイクを許可してください'); saveStop(); } };
+    r.onend = async () => { svRec = null; if (!svOn) return; if (!got) return setTimeout(saveListen, 250);
+      svBusy = true; state('考えています…'); await saveTurn(got); svBusy = false; if (svOn) { state('節約モードで聞いています'); saveListen(); } };
+    try { r.start(); } catch (e) { setTimeout(saveListen, 500); } }
+  function saveTurn(t) { return new Promise(async ok => { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null };
+    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t + '\n（声で話しています。2〜3文で短く、話しことばで）', talk }).catch(() => ({}));
+    const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
+    say(spkName(), a); rows = { me: null, hb: null }; state('話しています…'); speak(a.slice(0, 240), (curBot && curBot.voice) || CO_VOICE[(curBot && curBot.c) || 0] || 'ara', () => ok()); setTimeout(ok, 45000); }); }
+
   async function brainReply(t) { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null };
     const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t, talk }).catch(() => ({}));
     const a = String(j.answer || '').trim(); if (!a) return noteOnce('いま答えられませんでした。少しして、もう一度送ってください');
@@ -2035,6 +2056,7 @@ body.feedfs #feed > .dash{display:none}
     if (a === 'me') { close(); openSheet('prof'); } else if (a === 'plan') { close(); openSheet('planSheet'); } else if (a === 'plug') { close(); openSheet('plugSheet'); } else if (a === 'qr') { close(); openSheet('qrSheet'); }
     else if (a === 'help') { close(); if (!guideOn) $('rHelp').onclick(); }
     else if (a === 'android') { close(); helpOpen(); if (a === 'android') setTimeout(() => { const g = $('andG'); if (g) g.scrollIntoView({ block: 'start' }); }, 300); }
+    else if (a === 'vmode') { const n = VMODE() === 'save' ? 'live' : 'save'; if (ws) stop(); if (svOn) saveStop(); try { localStorage.setItem('hbVmode', n); } catch (x) {} vmodeFill(); $('stMsg').textContent = n === 'save' ? '節約にしました。端末で聞きとって、答えを読み上げます（1往復 約1〜3円）。最上位より少し待ちます' : '最上位にしました。リアルタイムで聞いて話します（1分 約12円）'; }
     else if (a === 'tier') { const n = { X: 'G', G: 'Z', Z: 'X' }[TIER()] || 'Z'; try { localStorage.setItem('grokTier', n); } catch (x) {} try { tierFill(); } catch (x) {} setFill(); $('stMsg').textContent = n === 'Z' ? 'Z：むずかしい相談は Claude Opus が考えます。' : n === 'G' ? 'G：むずかしい相談は Claude Sonnet が考えます。' : 'X：ぜんぶ Grok で答えます（いちばん速い）。'; }
     else if (a === 'area') { close(); hjA = LS.g('hbArea', ''); hajimeOpen(null); }
     else if (a === 'guide') { guideSet(!guideOn); setFill(); }
