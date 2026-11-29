@@ -265,6 +265,8 @@ main{max-width:none;padding:0;height:100dvh;display:flex;flex-direction:column}
 .pane{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:4px 16px 24px;min-width:0}
 #pane-talk{display:flex;gap:10px;padding-left:8px}
 .rail{display:flex;flex-direction:column;gap:10px;flex:0 0 64px;align-items:center;padding-top:6px;overflow-y:auto;scrollbar-width:none}
+/* 11/29 トークが長くても、左の列（愛棒と下の3つ）はその場にとどまる（トーク一覧だけが流れる） */
+.rail{position:sticky;top:0;align-self:flex-start;height:100%;max-height:100%}
 .rail p{margin:0;color:var(--sub);font-size:11px;font-weight:700}
 .rail button{border:0;background:transparent;color:var(--sub);font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:0}
 .rail button i{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-style:normal;color:#fff;font-size:16px;box-shadow:0 0 0 1px #2a2e3c}
