@@ -739,7 +739,7 @@ body.feedfs #feed > .dash{display:none}
 .mkroles button.on{background:#f2f4fa;color:#111;border-color:#f2f4fa}
 .mkgo{display:block;width:100%;border:0;border-radius:999px;background:#f2f4fa;color:#111;font-size:18px;font-weight:700;padding:14px;cursor:pointer}
 .mkgo:disabled{background:#2a2e3c;color:#7d8396}
-#railBots button i svg{width:34px;height:34px}
+#railBots button i svg{width:34px;height:34px}#railBots{display:contents}#railBots button{position:relative}#railBots button.pin::after{content:'';position:absolute;top:-2px;right:6px;width:9px;height:9px;border-radius:50%;background:#4f8cff;box-shadow:0 0 0 2px var(--bg)}
 /* シート（プロフィール・投稿する） */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding:0 16px 40px}
 .sheet[hidden]{display:none}
@@ -839,13 +839,13 @@ body.feedfs #feed > .dash{display:none}
   <aside class="rail" id="rail" aria-label="愛棒">
     <p>愛棒</p>
     <button type="button" data-r="voice" class="rhb"><i style="background:transparent;box-shadow:0 0 0 2px #3b6cf6;overflow:hidden"><img src="hataboy-face.webp" alt="" style="width:44px;height:44px"></i>ハタボーイ</button>
+    <div id="railBots"></div>   <!-- 11/29 作った愛棒は、ハタボーイのすぐ下（ピン留め → 新しい順） -->
     <button type="button" class="slot" data-mk="予約" data-col="#e8a23a"><i style="background:#e8a23a">＋</i>予約</button>
     <button type="button" class="slot" data-mk="翻訳・多言語案内" data-col="#3fb37f"><i style="background:#3fb37f">＋</i>翻訳</button>
     <button type="button" class="slot" data-mk="予定" data-col="#7c5cf0"><i style="background:#7c5cf0">＋</i>予定</button>
     <button type="button" class="slot" data-mk="議事録" data-col="#e0517f"><i style="background:#e0517f">＋</i>議事録</button>
     <button type="button" id="rGrow"><i style="background:#c9962b">育</i>育てる</button>
     <button type="button" id="rFolder" class="rfold"><i><img src="folder-aibo.webp" alt=""></i>フォルダ<br>愛棒</button>
-    <div id="railBots"></div>
     <button type="button" id="mkBot"><i style="background:#2a2e3c">＋</i>愛棒を<br>つくる</button>
     <button type="button" id="rPlug" class="plugb"><i style="background:#1d2130"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg></i>プラグイン</button>
     <button type="button" id="rHelp" class="plugb"><i style="background:#1d2130"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.2-2.5 3.8M12 17.2v.1"/></svg></i>使い方</button>
@@ -1761,8 +1761,14 @@ body.feedfs #feed > .dash{display:none}
     $('mkGo').disabled = !$('mkName').value.trim(); }
   $('mkSheet').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) mk.s = +b.dataset.s; else if (b.dataset.c) { mk.c = +b.dataset.c; const vi = VOICES.findIndex(v => v[0] === CO_VOICE[mk.c]); if (vi >= 0) mk.v = vi; } else if (b.dataset.gp) { mkG = b.dataset.gp; const f = ROLES.findIndex(x => x[2] === mkG); if (ROLES[mk.r][2] !== mkG && f >= 0) mk.r = f; } else if (b.dataset.ro) mk.r = +b.dataset.ro; else if (b.dataset.gy) mk.g = +b.dataset.gy; else if (b.dataset.vo) mk.v = +b.dataset.vo; else if (b.dataset.sp) mk.sp = +b.dataset.sp; else if (b.dataset.ho) mk.ho = +b.dataset.ho; else return; mkFill(); });
   $('mkName').oninput = () => { $('mkGo').disabled = !$('mkName').value.trim(); };
-  function railBots() { const B = LS.g('hbBots', []); $('railBots').innerHTML = B.map(b => '<button type="button" data-say="' + esc(b.role + 'として手伝って。あなたの名前は' + b.name) + '"><i style="background:transparent;box-shadow:none">' + bot(b.s, b.c) + '</i>' + esc(b.name.slice(0, 5)) + '</button>').join('');
-    $('railBots').querySelectorAll('button').forEach((b, i) => b.onclick = () => openBot(B[i]));
+  // 11/29 左の愛棒：作った愛棒はハタボーイのすぐ下に、ピン留め → 新しい順。右クリック（スマホは長押し）でピン留め・はずす
+  function railBots() { const B = LS.g('hbBots', []), P = LS.g('hbBotPin', []), O = B.slice().reverse().sort((a, b) => (P.includes(b.name) ? 1 : 0) - (P.includes(a.name) ? 1 : 0));
+    $('railBots').innerHTML = O.map(b => '<button type="button" class="' + (P.includes(b.name) ? 'pin' : '') + '" title="右クリック（スマホは長押し）でピン留め" data-say="' + esc(b.role + 'として手伝って。あなたの名前は' + b.name) + '"><i style="background:transparent;box-shadow:none">' + bot(b.s, b.c) + '</i>' + esc(b.name.slice(0, 5)) + '</button>').join('');
+    const pinT = x => { const L = LS.g('hbBotPin', []), on = !L.includes(x.name); LS.s('hbBotPin', on ? [x.name].concat(L).slice(0, 8) : L.filter(n => n !== x.name)); railBots(); tip(x.name + (on ? 'をピン留めしました（いちばん上に）' : 'のピン留めをはずしました')); };
+    $('railBots').querySelectorAll('button').forEach((b, i) => { let lp = 0, fired = false;
+      b.onclick = () => { if (fired) { fired = false; return; } openBot(O[i]); };
+      b.oncontextmenu = e => { e.preventDefault(); pinT(O[i]); };
+      b.ontouchstart = () => { fired = false; lp = setTimeout(() => { fired = true; pinT(O[i]); }, 550); }; b.ontouchend = b.ontouchmove = () => clearTimeout(lp); });
     document.querySelectorAll('#rail .slot').forEach(x => { x.hidden = B.some(y => y.role === x.dataset.mk); }); }
   // 作った愛棒をひらく：スレッドで、その愛棒との会話がはじまる
   // 役割：作った愛棒をひらくと、声の愛棒がその役割で話す（つないでいるときはすぐ、つないでいなければ、つないだときに）
