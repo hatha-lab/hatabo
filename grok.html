@@ -134,7 +134,7 @@ html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
   body.onchat #hdr .csub{background:color-mix(in srgb,var(--card) 94%,transparent)}
   #pane-chat .thead{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 30%,transparent),transparent) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;pointer-events:none}
   #pane-chat .thead > *{pointer-events:auto} #pane-chat .thead b{text-shadow:0 1px 6px rgba(0,0,0,.8)}
-  #pane-chat .log{padding-top:calc(var(--hh,118px) + 40px) !important}
+  #pane-chat .log{padding-top:calc(var(--hh,118px) + 64px) !important;padding-bottom:calc(150px + env(safe-area-inset-bottom)) !important}   /* 11/29 上はタブ2段の下から、下は球と入力欄の上まで */
   #pane-talk{padding-top:calc(var(--hh,118px) + 6px)}   /* 11/28 スマホ：トークの左の列・一覧が上のボタンの下にもぐらないように */
   #pane-pnl{padding-top:calc(var(--hh,118px) + 8px) !important;display:flex;flex-direction:column} #pane-pnl > #sidePanel{flex:1;min-height:0}
 }   /* 11/28 スマホ：愛棒・パネルが上のボタンの下にもぐらないように */
@@ -488,7 +488,7 @@ body.feedfs #feed > .dash{display:none}
 #growSheet.firstg .first1{font-size:15px}
 /* アプリを接続（Grok の画面に合わせる） */
 .sheet.apps{padding-top:0}
-.sheet.apps .ah{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:14px 0 10px;background:var(--bg,#07080c)}
+.sheet.apps .ah{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 0 10px;background:var(--bg,#07080c)}
 .sheet.apps .ax{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;flex:0 0 44px;cursor:pointer}
 .sheet.apps .ah b{font-size:20px;font-weight:600;flex:1}
 .apill{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:13px;color:var(--ink);white-space:nowrap}
@@ -747,7 +747,7 @@ body.feedfs #feed > .dash{display:none}
 /* シート（プロフィール・投稿する） */
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;padding:0 16px 40px}
 .sheet[hidden]{display:none}
-.sh{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:14px;position:sticky;top:0;background:var(--bg);z-index:1}
+.sh{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 0 12px;border-bottom:1px solid var(--line);margin-bottom:14px;position:sticky;top:0;background:var(--bg);z-index:1}
 .sh img{width:30px;height:30px}
 .sh b{font-size:18px}
 .close{margin-left:auto;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
@@ -1916,8 +1916,11 @@ body.feedfs #feed > .dash{display:none}
     $('log').appendChild(d); $('log').scrollTop = 1e9; try { helloSync(); homeSync(); } catch (e) {} }
   function obMe(t) { document.querySelectorAll('.row.ob .chips2 button').forEach(x => x.classList.add('done')); rows = { me: null, hb: null }; const d = document.createElement('div'); d.className = 'row me'; d.innerHTML = '<b>あなた</b><span></span>'; d.lastChild.textContent = t; $('log').appendChild(d); rows = { me: null, hb: null }; }
   function obStart() { if (!wide()) go('chat'); else tab('chat'); const nm = ($('name').value || '').trim();
+    const open = [...document.querySelectorAll('.row.ob')].find(r => r.querySelector('.chips2 button:not(.done)')); if (open) { open.scrollIntoView({ block: 'center', behavior: 'smooth' }); obWait = obWait || (t => { obMe(t); obName(t); }); return; }   // 11/29 あいさつは1回だけ（答えていないあいさつがあれば、そこへ）
     const b = []; if (nm) b.push([nm + ' でいいよ', () => obName(nm)]); b.push(['文字で答える', () => { obAsk(); }]); b.push(['あとで', () => obArea()]);
     setTimeout(() => obSay('はじめまして！あなたの愛棒、' + aiboName + 'です。これからよろしくね。まず、なんて呼べばいい？', b), 200); obWait = t => { obMe(t); obName(t); }; }
+  // 11/29 前に重なったあいさつを1つにまとめる（同じ文のあいさつは、いちばん新しいものだけ残す）
+  setTimeout(() => { try { const seen = new Set(); [...document.querySelectorAll('#log .row.ob')].reverse().forEach(r => { const k = (r.querySelector('span') || r).textContent; if (seen.has(k)) r.remove(); else seen.add(k); }); } catch (e) {} }, 1500);
   function obAsk() { obWait = t => { obMe(t); obName(t); }; $('txt').placeholder = '呼び名を入れてください'; $('txt').focus(); }
   function obName(n) { n = String(n).replace(/さん$/, '').trim().slice(0, 20); if (n && n !== $('name').value.trim()) { $('name').value = n; $('name').dispatchEvent(new Event('input')); } if (n) document.body.classList.add('logged'); $('txt').placeholder = aiboName + 'に文字でも話せます';
     setTimeout(() => obArea(n), 450); }
