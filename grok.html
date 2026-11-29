@@ -2168,11 +2168,13 @@ body.feedfs #feed > .dash{display:none}
     if (GAPP && j.need && !j.login) { giftRow(); return; }   // 11/29 アプリに入れたあと：ふつうの画面。トークに送った人（の愛棒）が出る。ログインはまだしなくていい
     if (GONLY && j.login) document.body.classList.add('giftg');   // 愛棒だけ：ログインしている人にも、このページだけ
     if (j.need && !j.login && j.gift) { document.body.classList.add('giftg'); setTimeout(() => note('ログインなしで、お試しで話せます（声は1日' + ((j.giftLeft || {}).sessions || 3) + '回まで）。会話を残す・友だちになるには、右上からログインしてください'), 2500); return; }   // 11/29 送られた愛棒は、ログインなしでまず話せる
+    const FQ = GQ.get('f') && !GQ.get('a');   // 11/30 QRで友だち追加：ガチャより先に Google ログイン。ログインから戻ったら、まず友だちになってトークへ（ガチャはそのあと）
+    if (FQ && !j.login) { const g = $('gate'); g.querySelector('h2').textContent = 'QRで友だちになる'; g.querySelector('p').textContent = 'Googleでログインすると、QRを見せてくれた人とおたがい友だちになり、トークでつながります。'; g.hidden = false; return; }
     if (j.need && !j.login) { $('gate').hidden = false; return; }
     const gacha1 = () => { try { if (!LS.g('hbGacha', {}).last && !LS.g('hbFirst', 0)) { LS.s('hbFirst', 1); $('first1').hidden = false; $('growSheet').classList.add('firstg'); $('growSheet').dataset.m = 'gacha'; openSheet('growSheet'); } } catch (e) {} };
     if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; const nm = (j.names && j.names[0]) || j.suggest || ''; if (nm && !$('name').value.trim()) { $('name').value = nm; $('name').dispatchEvent(new Event('input')); } if ($('name').value.trim()) document.body.classList.add('logged'); }
-    if (!GONLY) gacha1(); if (!GONLY && LS.g('hbGacha', {}).last && !LS.g('hbArea', '') && !LS.g('hbOb', 0)) setTimeout(obStart, 800);   // フォームはやめて、ガチャのあと愛棒が会話で聞く
-    qrAdd();   // ログインしていれば、ようこそ（呼び名・合言葉）は出さない
+    if (!GONLY && !FQ) gacha1(); if (!GONLY && !FQ && LS.g('hbGacha', {}).last && !LS.g('hbArea', '') && !LS.g('hbOb', 0)) setTimeout(obStart, 800);   // フォームはやめて、ガチャのあと愛棒が会話で聞く
+    if (FQ && j.login && !$('name').value.trim()) hajimeOpen(() => qrAdd()); else qrAdd();   // ログインしていれば、ようこそ（呼び名・合言葉）は出さない。QRで来た新しい人は、呼び名だけ聞いてから友だちに
     if (j.login) { const ga = localStorage.getItem('hbGiftA'); if (ga && !LS.g('hbGiftFr:' + ga, 0)) api('/grok/giftfriend', { ga }).then(r => { if (r.ok) { LS.s('hbGiftFr:' + ga, 1); if (!r.self) { feedAt = 0; loadFeed(true).catch(() => {}); fToast(r.key, r.name); } } }).catch(() => {}); giftsDraw(true); }   // 11/29 送られた愛棒を持っている人がログインしたら、送った人と友だちに
   })();
   $('gGoogle').onclick = () => { location.href = base + '/google/login?to=grok&back=' + encodeURIComponent(location.search.slice(1)); };
