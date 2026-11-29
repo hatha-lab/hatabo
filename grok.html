@@ -326,7 +326,7 @@ main{max-width:none;padding:0;height:100dvh;display:flex;flex-direction:column}
 [hidden]{display:none !important}
 .kpis b#kStage{font-size:13px;line-height:1.6}
 .plugb{margin-top:auto}
-body.dmgroup #dmVoice, body.dmgroup #dmCall, body.dmgroup #dmGrp{display:none !important}
+body.dmgroup #dmVoice, body.dmgroup #dmCall, body.dmgroup #dmVideo, body.dmgroup #dmGrp{display:none !important}
 #tlTeams .tl{margin-bottom:6px}.tl .pl.tg{font-style:normal;background:linear-gradient(135deg,#3b6cf6,#24d6c8);display:grid;place-items:center}
 .offi-ic{background:#fff !important;display:grid;place-items:center;overflow:hidden}.offi-ic img{width:100%;height:100%;object-fit:cover}.offimg{width:100%;height:100%;border-radius:50%;background:#fff;object-fit:cover}
 body.cbot #log .row.hb::before{background:#1a1d27 var(--hbav) center/82% no-repeat;box-shadow:0 0 0 1.5px var(--hbc,#3b6cf6)}   /* 11/29 作った愛棒と話すときは、その愛棒の顔（ハタボーイの顔にしない） */
@@ -977,7 +977,7 @@ body.feedfs #feed > .dash{display:none}
   <div class="rz" id="rzL" aria-hidden="true"></div><div class="rz" id="rzR" aria-hidden="true"></div>
   <button type="button" class="orb" id="orb" hidden aria-label="愛棒と話しています"><i></i><i></i><i></i></button>
   <div class="sheet dmx" id="dmSheet" hidden>
-    <div class="dmh"><button type="button" class="dmback" data-close="dmSheet" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="pav" id="dmAv">?</i><span class="dmt"><b id="dmName">トーク</b><small id="dmSub">友だち</small></span><button type="button" class="dmi" id="dmDraftBtn" aria-label="返信の下書き"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="dmi" id="dmGrp" aria-label="グループを作る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M19 8v6M16 11h6"/></svg></button><button type="button" class="dmi" id="dmVoice" aria-label="声を聴く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><i class="pav" id="dmAv2" hidden></i><small id="dmVoiceL" hidden></small></button><button type="button" class="dmi call" id="dmCall" aria-label="電話する"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button></div>
+    <div class="dmh"><button type="button" class="dmback" data-close="dmSheet" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="pav" id="dmAv">?</i><span class="dmt"><b id="dmName">トーク</b><small id="dmSub">友だち</small></span><button type="button" class="dmi" id="dmDraftBtn" aria-label="返信の下書き"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="dmi" id="dmGrp" aria-label="グループを作る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M19 8v6M16 11h6"/></svg></button><button type="button" class="dmi" id="dmVoice" aria-label="声を聴く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><i class="pav" id="dmAv2" hidden></i><small id="dmVoiceL" hidden></small></button><button type="button" class="dmi" id="dmVideo" aria-label="ビデオ通話"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button><button type="button" class="dmi call" id="dmCall" aria-label="電話する"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button></div>
     <div class="dmguide" id="dmGuide" hidden></div>
     <div class="seg2" id="dmTabs"><button type="button" class="on" data-dt="talk">トーク</button><button type="button" data-dt="draft">下書き</button></div>
     <div id="dmTalk"><div class="log dmlog" id="dmLog"></div><form class="cbar dmbar" id="dmF"><input id="dmTxt" autocomplete="off" placeholder="メッセージ"><button type="submit" class="dmsend" aria-label="送る"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button></form></div>
@@ -2750,7 +2750,7 @@ body.feedfs #feed > .dash{display:none}
   // 電話の画面（call.html・LINEに近い画面）を、このページの上に重ねて開く
   let callRoom = '', callWith = '';
   function callOpen(url, room, withKey) { callClose(true); callRoom = room || ''; callWith = withKey || '';
-    const o = document.createElement('div'); o.id = 'callOv'; o.innerHTML = '<iframe allow="microphone; autoplay; speaker-selection" src="' + esc(url) + '"></iframe><button type="button" class="callx" aria-label="トークにもどる">‹ トークにもどる</button>';
+    const o = document.createElement('div'); o.id = 'callOv'; o.innerHTML = '<iframe allow="microphone; camera; autoplay; speaker-selection" src="' + esc(url) + '"></iframe><button type="button" class="callx" aria-label="トークにもどる">‹ トークにもどる</button>';
     o.querySelector('.callx').onclick = () => callClose(); document.body.appendChild(o); }
   function callClose(quiet) { ringStop(); const o = $('callOv'); if (o) o.remove(); if (!quiet && callRoom && callWith) api('/grok/ringend', { with: callWith, room: callRoom }).catch(() => {}); callRoom = callWith = ''; }
   // かかってきた電話：ページを開いているあいだ、4秒ごとに確かめる
@@ -2780,15 +2780,18 @@ body.feedfs #feed > .dash{display:none}
     const m = [...dmMsgs].reverse().find(x => x.rusu && x.at >= dmSpoken - 5000);
     if (rcEnded) return; if (m) { rcSet(dmName + 'さんの愛棒（お留守番）', m.text); speak(m.text, voiceOf(dmWith + '愛棒'), () => { $('dmCall').classList.remove('on'); rcSet('お留守番の愛棒が、伝言を受けました'); setTimeout(rcClose, 1800); }); } else { note2(dmName + 'さんの愛棒が出られませんでした。トークに通知が残ります'); $('dmCall').classList.remove('on'); rcSet('つながりませんでした'); setTimeout(rcClose, 1500); } }
   addEventListener('message', e => { if (e.data && e.data.type === 'hb-noanswer' && dmWith) { setTimeout(() => { callClose(true); note2(dmName + 'さんは出られないようです。愛棒がお留守番で出ます'); $('dmCall').classList.add('on'); rusuCall(); }, 1500); } });
-  $('dmCall').onclick = async () => {
+  // 11/29 ビデオ通話：電話と同じ流れで、つながったらカメラもオン（相手が出ないときは、お留守番の愛棒が声で出る）
+  $('dmVideo').onclick = () => callGo(true);
+  $('dmCall').onclick = () => callGo(false);
+  async function callGo(video) {
     $('dmCall').classList.add('on');
     const c = await api('/grok/call', { with: dmWith }).catch(() => ({}));
-    if (c.url) { $('dmCall').classList.remove('on'); callOpen(c.url, c.room, dmWith); return; }
+    if (c.url) { $('dmCall').classList.remove('on'); callOpen(c.url + (video ? (c.url.includes('?') ? '&' : '?') + 'v=1' : ''), c.room, dmWith); return; }
     if (c.error) { note2(c.error); $('dmCall').classList.remove('on'); return; }
     // 相手がアプリを開いていない：呼び出し音をしばらく鳴らしてから、相手の愛棒がお留守番で出る
     rcEnded = false; rcOpen(dmName); ringback(9000); await new Promise(r => setTimeout(r, 9000)); if (rcEnded) return; ringStop();
     rcSet(dmName + 'さんは出られないようです', '愛棒がお留守番で出ます…'); note2(dmName + 'さんは出られないようです。愛棒がお留守番で出ます'); rusuCall();
-  };
+  }
   function note2(t) { const d = document.createElement('p'); d.className = 'note'; d.textContent = t; $('dmLog').appendChild(d); $('dmLog').scrollTop = 1e9; }
   $('dmVoice').onclick = () => {   // 相手のいちばん新しいメッセージを声で（検証では、端末の読み上げの声）
     const m = [...dmMsgs].reverse().find(x => !x.mine); if (!m) return;

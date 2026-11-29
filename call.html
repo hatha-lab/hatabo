@@ -40,6 +40,8 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
 .ctl.on i{background:var(--btnon)} .ctl.on svg{stroke:#1B2433}
 .ctl.call i{background:var(--hb)} .ctl.end i{background:var(--end)}
 .ctl:disabled{opacity:.45;cursor:default}
+/* 11/29 ビデオ通話：相手の映像は画面いっぱい（うしろ）、自分は右上に小さく */
+#rv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;background:#000}#lv{position:fixed;right:12px;top:calc(56px + env(safe-area-inset-top));width:96px;height:136px;border-radius:14px;object-fit:cover;z-index:5;transform:scaleX(-1);box-shadow:0 4px 16px rgba(0,0,0,.4)}body.rvon .face{visibility:hidden}body.rvon .name,body.rvon .time,body.rvon .state{text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .ctl:focus-visible i{outline:3px solid #F7E3A8;outline-offset:3px}
 .diag{margin-top:14px;font-size:11.5px;color:var(--sub);text-align:center;min-height:1.4em}
 .inline{display:grid;gap:8px;margin:14px 0 0;padding:14px;border-radius:16px;background:#F7E3A8;color:#16233F;font-size:14px}
@@ -83,6 +85,9 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
     <button class="ctl" id="muteBtn" type="button" hidden aria-pressed="false">
       <i><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path id="muteX" d="M4 4l16 16" hidden/></svg></i><span id="muteTx">ミュート</span>
     </button>
+    <button class="ctl" id="camBtn" type="button" hidden aria-pressed="false">
+      <i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/><path id="camX" d="M3 3l18 18"/></svg></i><span id="camTx">カメラ</span>
+    </button>
     <button class="ctl end" id="declineBtn" type="button" hidden>
       <i><svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></i><span>切る</span>
     </button>
@@ -95,6 +100,7 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
   </div>
   <div class="diag" id="diag"></div>
   <audio id="remote" autoplay playsinline></audio>
+  <video id="rv" autoplay playsinline muted hidden></video><video id="lv" autoplay playsinline muted hidden></video>
 </main>
 <script>
 (() => {
@@ -136,7 +142,7 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
   }
   function setFace0(n) { const f = document.getElementById('face'); if (!f) return; const ic = P.get('i') || ''; if (/^https:\/\/[\w.-]+\.line-scdn\.net\//.test(ic)) { const im = document.createElement('img'); im.alt = ''; im.src = ic; im.onerror = () => { f.textContent = (n || '?').slice(0, 1); }; f.textContent = ''; f.append(im); } else f.textContent = (n || '?').slice(0, 1); }   // 相手のLINEのアイコン（LINEの画像の所だけ）
 
-  let ws = null, pc = null, mic = null, muted = false, t0 = 0, tick = null, ice = null, pend = [], peerName = '', ended = false, wake = null, sinkIdx = 0;
+  let vtr = null, cam = null, ws = null, pc = null, mic = null, muted = false, t0 = 0, tick = null, ice = null, pend = [], peerName = '', ended = false, wake = null, sinkIdx = 0;
   // 11/23：iPhone（iPadも）では、Webから音の出口（スピーカー／受話口）を選べない（setSinkId がない）。ボタンは出さず、音量ボタンの案内にする
   const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && (navigator.maxTouchPoints || 0) > 1);
   const CAN_SINK = !IS_IOS && typeof HTMLMediaElement !== 'undefined' && 'setSinkId' in HTMLMediaElement.prototype;
@@ -165,7 +171,7 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
   function setFace(n) { $('face').textContent = (n || '?').slice(0, 1); }
   function clock() { const s = Math.floor((Date.now() - t0) / 1000); $('time').textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
   function ui(on) {
-    $('callBtn').hidden = on; $('endBtn').hidden = !on; $('muteBtn').hidden = !on; $('spkBtn').hidden = !on || !CAN_SINK;
+    $('callBtn').hidden = on; $('endBtn').hidden = !on; $('muteBtn').hidden = !on; $('camBtn').hidden = !on; $('spkBtn').hidden = !on || !CAN_SINK;
     $('declineBtn').hidden = on || ROLE !== 'in' || !T || ended;
     $('note').hidden = !on; $('volHint').hidden = !on || !IS_IOS;
     $('setup').hidden = on || !!T; $('newBtn').disabled = on;
@@ -203,11 +209,11 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
   function makePc() {
     pc = new RTCPeerConnection({ iceServers: ice.iceServers });
     mic.getTracks().forEach(t => pc.addTrack(t, mic));
-    pc.ontrack = e => { $('remote').srcObject = e.streams[0]; $('remote').play().catch(() => {}); };
+    pc.ontrack = e => { if (e.track.kind === 'video') { const v = $('rv'); v.srcObject = new MediaStream([e.track]); v.play().catch(() => {}); return; } $('remote').srcObject = e.streams[0] || new MediaStream([e.track]); $('remote').play().catch(() => {}); };
     pc.onicecandidate = e => { if (e.candidate) send({ type: 'ice', c: e.candidate }); };
     pc.onconnectionstatechange = () => {
       const s = pc && pc.connectionState;
-      if (s === 'connected') { $('face').classList.remove('ring'); state('通話中'); t0 = Date.now(); clearInterval(tick); tick = setInterval(clock, 1000); clock(); route(); }
+      if (s === 'connected') { if (P.get('v') === '1' && !cam && !camTried) { camTried = true; camOn(); } else if (cam) send({ type: 'cam', on: true }); $('face').classList.remove('ring'); state('通話中'); t0 = Date.now(); clearInterval(tick); tick = setInterval(clock, 1000); clock(); route(); }
       else if (s === 'disconnected') state('電波が弱いようです…');
       else if (s === 'failed') { state('つながりませんでした（中継のキーが入っているか確かめてください）'); }
     };
@@ -230,18 +236,20 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
       clearTimeout(noAns);
       send({ type: 'hello', name: $('me').value.trim() });
       if (pc) { pc.close(); pc = null; }
-      makePc(); state('呼び出しています…');
+      makePc(); vtr = pc.addTransceiver('video', { direction: 'sendrecv' }); if (cam) vtr.sender.replaceTrack(cam.getVideoTracks()[0]).catch(() => {}); state('呼び出しています…');   // 11/29 映像の通り道は、はじめから用意しておく（カメラを入れたり切ったりしても、つなぎなおさない）
       await pc.setLocalDescription(await pc.createOffer());
       send({ type: 'offer', sdp: pc.localDescription });
     }
     else if (m.type === 'offer') {
       if (pc) { pc.close(); pc = null; }
       makePc(); await pc.setRemoteDescription(m.sdp); await flush();
+      vtr = pc.getTransceivers().find(t => t.receiver && t.receiver.track && t.receiver.track.kind === 'video') || null; if (vtr) { vtr.direction = 'sendrecv'; if (cam) vtr.sender.replaceTrack(cam.getVideoTracks()[0]).catch(() => {}); }
       await pc.setLocalDescription(await pc.createAnswer());
       send({ type: 'answer', sdp: pc.localDescription });
     }
     else if (m.type === 'answer' && pc) { await pc.setRemoteDescription(m.sdp); await flush(); }
     else if (m.type === 'ice') { if (pc && pc.remoteDescription) await pc.addIceCandidate(m.c).catch(() => {}); else pend.push(m.c); }
+    else if (m.type === 'cam') { document.body.classList.toggle('rvon', !!m.on); if (!m.on) $('rv').hidden = true; else $('rv').hidden = false; }
     else if (m.type === 'mute') state(m.on ? (peerName || '相手') + 'さんがミュートにしました' : '通話中');
     else if (m.type === 'bye') finish((peerName || '相手') + 'さんが切りました。通話が終わりました');   // 11/23：切ったら相手にも終わりが伝わる
     else if (m.type === 'declined') { if (T && ROLE !== 'in') noAnswer((m.name || peerName || '相手') + 'さんは出られませんでした。愛棒につなぎます'); else finish((m.name || peerName || '相手') + 'さんは出られませんでした'); }
@@ -255,6 +263,7 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
     clearInterval(tick); $('time').textContent = '';
     if (pc) { pc.close(); pc = null; }
     if (mic) { mic.getTracks().forEach(t => t.stop()); mic = null; }
+    camOff(true); vtr = null; document.body.classList.remove('rvon'); $('rv').hidden = true; $('rv').srcObject = null;
     const w = ws; ws = null; if (w) try { w.close(); } catch (e) {}
     pend = []; muted = false; $('muteBtn').classList.remove('on'); $('muteBtn').setAttribute('aria-pressed', 'false'); $('muteX').hidden = true; $('muteTx').textContent = 'ミュート';
     $('face').classList.remove('ring'); ui(false); wakeOff();
@@ -285,6 +294,14 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
     $('muteBtn').classList.toggle('on', muted); $('muteBtn').setAttribute('aria-pressed', String(muted)); $('muteX').hidden = !muted;
     $('muteTx').textContent = muted ? 'ミュート中' : 'ミュート'; send({ type: 'mute', on: muted });
   };
+  // 11/29 カメラ（ビデオ通話）：押すと自分の映像を送る。もう一度押すと止める。「ビデオ通話」でかけたときは、つながったら自動でオン
+  let camTried = false;
+  async function camOn() { try { cam = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } }); } catch (e) { diag('カメラが使えませんでした（カメラの許可を確かめてください）'); return; }
+    const lv = $('lv'); lv.srcObject = cam; lv.hidden = false; lv.play().catch(() => {});
+    if (vtr) await vtr.sender.replaceTrack(cam.getVideoTracks()[0]).catch(() => {}); send({ type: 'cam', on: true }); camUi(); }
+  function camOff(quiet) { if (cam) { cam.getTracks().forEach(t => t.stop()); cam = null; } try { if (vtr && pc) vtr.sender.replaceTrack(null).catch(() => {}); } catch (e) {} $('lv').hidden = true; $('lv').srcObject = null; if (!quiet) send({ type: 'cam', on: false }); camUi(); }
+  function camUi() { $('camBtn').classList.toggle('on', !!cam); $('camBtn').setAttribute('aria-pressed', String(!!cam)); $('camX').style.display = cam ? 'none' : ''; $('camTx').textContent = cam ? 'カメラ オン' : 'カメラ'; }
+  $('camBtn').onclick = () => cam ? camOff() : camOn();
   window.addEventListener('pagehide', () => { if (ws && !ended) send({ type: 'bye' }); });
 })();
 </script>
