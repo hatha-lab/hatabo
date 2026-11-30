@@ -1469,7 +1469,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'da693a6cfcc4';
+  { const HB_BUILD = 'dffd17195e77';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2105,9 +2105,10 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       if (!$('first1').hidden && !LS.g('hbGacha', {}).last) { LS.s('hbGacha', { day: today(), last: 'あなたの愛棒' }); gFill();
         /* 11/30 はじめのガチャで出るのは、その人だけの愛棒（ハタボーイはヒロさんの愛棒なので出さない）。事務局（見た目を決めていない）だけハタボーイ */
         let m = LS.g('hbMainLook', null); if (!m && !LS.g('hbLookDef', 0)) { m = randLook(); LS.s('hbMainLook', m); LS.s('hbLookV2', 1); try { mainFaceSync(); lookSync(); } catch (e) {} }
-        const own = !!m, face = own ? '<span class="pop popbot">' + look(m) + '</span>' : '<img class="pop" src="hataboy-face.webp" alt="" width="140" height="140">', nm = own ? 'あなたの愛棒' : 'ハタボーイ';
+        const own = !!m, face = own ? '<span class="pop popbot">' + look(m) + '</span>' : '<img class="pop" src="hataboy-face.webp" alt="" width="140" height="140">', NM = ['ポコ', 'ルル', 'モチ', 'ピコ', 'ナナ', 'ココ', 'ソラ', 'リン', 'チャチャ', 'ミント', 'ポポ', 'キキ', 'ラム', 'トト', 'ニコ', 'ハル', 'ユズ', 'マロ', 'ルナ', 'ピピ', 'コロ', 'モモ', 'テト', 'ノア'], nm = own ? NM[Math.floor(Math.random() * NM.length)] : 'ハタボーイ';   /* 11/30 ガチャで、見た目といっしょに名前も出る（あとで変えられる） */
+        if (own) { aiboName = nm; try { nameSync(); } catch (e) {} api('/grok/name', { aibo: nm }).catch(() => {}); }
         $('gRes').textContent = nm + 'が出ました！';
-        $('first1').innerHTML = face + '<b>' + nm + 'が出てきた！</b><small>' + (own ? 'あなただけの愛棒です。名前は、話しながら決められます。' : 'あなたの愛棒です。') + '話すほど、あなたのことを覚えて育ちます</small><button type="button" class="gbtn" id="firstGo">' + (own ? '愛棒' : 'ハタボーイ') + 'に話しかける</button>';
+        $('first1').innerHTML = face + '<b>' + (own ? '「' + nm + '」' : nm) + 'が出てきた！</b><small>' + (own ? 'あなただけの愛棒です。名前は、話しながら「〇〇って呼ぶね」と言えば変えられます。' : 'あなたの愛棒です。') + '話すほど、あなたのことを覚えて育ちます</small><button type="button" class="gbtn" id="firstGo">' + (own ? nm : 'ハタボーイ') + 'に話しかける</button>';
         burst($('first1')); $('firstGo').onclick = () => { $('growSheet').classList.remove('firstg'); $('growSheet').hidden = true; tab('chat'); if (LS.g('hbInsFlow', 0) && !STANDALONE) { LS.s('hbInsFlow', 0); LS.s('hbInsDone', 1); if (instEv) { instEv.prompt(); setTimeout(obStart, 600); } else { const m = insShow(); if (m) m.dataset.after = 'ob'; } return; } setTimeout(obStart, 350); };   /* 11/30 アプリにする流れの③ */ return; } let r = Math.random() * 100, g = GP[2]; for (const x of GP) { if ((r -= x[1]) < 0) { g = x; break; } } const it = g[2][Math.floor(Math.random() * 3)];
       LS.s('hbGacha', { day: today(), last: g[0] + '「' + it + '」' }); if (!$('first1').hidden) $('first1').innerHTML = '<b>おめでとう！' + esc(g[0] + '「' + it + '」') + 'が届きました</b><small>閉じて、愛棒に話しかけてみてください。あしたも1回引けます</small>'; $('gRes').textContent = g[0] + '「' + it + '」が出ました！'; gFill(); $('gRes').textContent = g[0] + '「' + it + '」が出ました！'; burst($('gRes')); }, 1200); };
   gFill();
@@ -2415,6 +2416,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     const FQ = GQ.get('f') && !GQ.get('a');   // 11/30 QRで友だち追加：ガチャより先に Google ログイン。ログインから戻ったら、まず友だちになってトークへ（ガチャはそのあと）
     if (FQ && !j.login) { const g = $('gate'); g.querySelector('h2').textContent = 'QRで友だちになる'; g.querySelector('p').textContent = 'Googleでログインすると、QRを見せてくれた人とおたがい友だちになり、トークでつながります。'; g.hidden = false; return; }
     if (j.need && !j.login) { $('gate').hidden = false; return; }
+    if (j.aibo && j.aibo !== aiboName && !(curBot)) { aiboName = j.aibo; try { nameSync(); } catch (e) {} try { mainFaceSync(); } catch (e) {} }   /* 11/30 愛棒の名前（ハタボーイはヒロさんの愛棒。ほかの人はガチャで出た名前） */
     if (j.hasAibo && !LS.g('hbGacha', {}).last) { LS.s('hbGacha', { day: '', last: '愛棒' }); LS.s('hbFirst', 1); }   /* 11/30 もう愛棒がある人（別の端末・iPhone のアプリ）は、はじめのガチャを出さない */
     if (j.giftFriend) { LS.s('hbGiftFr:' + (localStorage.getItem('hbGiftA') || ''), 1); feedAt = 0; loadFeed(true).catch(() => {}); try { fToast(j.giftFriend.key, j.giftFriend.name); } catch (e) {} }
     const gacha1 = () => { try { if (!LS.g('hbGacha', {}).last && !LS.g('hbFirst', 0)) { LS.s('hbFirst', 1); $('first1').hidden = false; $('growSheet').classList.add('firstg'); $('growSheet').dataset.m = 'gacha'; openSheet('growSheet'); } } catch (e) {} };
@@ -3210,7 +3212,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     $('dmPanel').classList.toggle('abmode', t === 'aibot'); $('dmPanel').classList.remove('abtalk');   /* 11/30 AIBOT と話すとき：上の紹介は小さく、話は中だけ動き、入力はいつも下に（くずれないように） */
     if (t === 'aibot') { $('dmPanel').hidden = false; $('dmTalk').hidden = true; $('dmDraft').hidden = true; const nm = dmName, w = dmWith;   /* 11/30 相ボット＝相手の愛棒の紹介（名前・見た目・どんな子か。相手の好みや記憶は見えない） */
       $('dmPanel').innerHTML = '<div class="aibotc"><i class="abface">' + (AB_FACE.get(w) || '<span class="abbot"></span>') + '<em>' + esc(String(nm).slice(0, 1)) + '</em></i><b>…</b><small>' + esc(nm) + 'さんのAIBOT</small></div>';
-      api('/grok/aibot', { with: w }).then(j => { if (dmWith !== w || !document.querySelector('#dmSeg [data-ds="aibot"].on')) return; const an = j.aibo || 'ハタボーイ';
+      api('/grok/aibot', { with: w }).then(j => { if (dmWith !== w || !document.querySelector('#dmSeg [data-ds="aibot"].on')) return; const an = j.aibo || 'AIBOT';
         let lk = j.look; if (!lk) { let h = 0; for (const ch of String(w)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; lk = { s: h % SH.length, c: 3 + (h >>> 8) % (CO.length - 3), g: 3 + (h >>> 14) % (CO.length - 3), e: (h >>> 20) % EYES.length, a: (h >>> 24) % ACC.length }; }   /* 11/30 まだ見た目を決めていない人の愛棒も、ハタボーイ（ヒロさんの愛棒）にしない：その人ごとに決まった子 */
         const fc = lk && !lk.def ? '<span class="abbot">' + botL(lk) + '</span>' : '<img src="hataboy-face.webp" alt="">'; AB_FACE.set(w, fc);
         $('dmPanel').innerHTML = '<div class="aibotc"><i class="abface">' + fc + '<em>' + esc(String(nm).slice(0, 1)) + '</em></i><b>' + esc(an) + '</b><small>' + esc(nm) + 'さんのAIBOT</small><p>' + esc(nm) + 'さんの愛棒です。' + esc(nm) + 'さんが電話に出られないときは、' + esc(an) + 'がお留守番で出て、用件をあずかります。</p><button type="button" class="abcall" id="aibotCall">📞 電話する</button></div><div class="abchat" id="abLog"></div><form class="abf" id="abF"><input id="abTx" maxlength="300" autocomplete="off" placeholder="' + esc(an) + 'に話しかける・伝言をあずける"><button type="submit">送る</button></form><p class="note abn">' + esc(nm) + 'さんの好みや、愛棒が覚えたことは聞けません。伝言はトークに残ります。話した分は、あなたのプランから使います。</p>';
