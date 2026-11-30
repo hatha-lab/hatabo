@@ -213,7 +213,7 @@ main{min-height:100%;max-width:480px;margin:0 auto;padding:max(16px,env(safe-are
     pc.onicecandidate = e => { if (e.candidate) send({ type: 'ice', c: e.candidate }); };
     pc.onconnectionstatechange = () => {
       const s = pc && pc.connectionState;
-      if (s === 'connected') { if (P.get('v') === '1' && !cam && !camTried) { camTried = true; camOn(); } else if (cam) send({ type: 'cam', on: true }); $('face').classList.remove('ring'); state('通話中'); t0 = Date.now(); clearInterval(tick); tick = setInterval(clock, 1000); clock(); route(); }
+      if (s === 'connected') { if (P.get('v') === '1' && !cam && !camTried) { camTried = true; camOn(); } else if (cam) send({ type: 'cam', on: true }); $('face').classList.remove('ring'); state('通話中'); try { parent.postMessage({ type: 'hb-connected' }, '*'); } catch (e) {} t0 = Date.now(); clearInterval(tick); tick = setInterval(clock, 1000); clock(); route(); }
       else if (s === 'disconnected') state('電波が弱いようです…');
       else if (s === 'failed') { state('つながりませんでした（中継のキーが入っているか確かめてください）'); }
     };

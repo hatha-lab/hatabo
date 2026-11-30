@@ -1463,7 +1463,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'f570676a096a';
+  { const HB_BUILD = 'e9c174279b6a';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3202,8 +3202,8 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
     for (let i = 0; i < len; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32000, true); const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.preload = 'auto'; return a; }
   const SFX_A = (() => { try { return { send: wavOf([{ t: 0, d: .14, f0: 1500, f1: 260, v: .55, k: 22 }, { t: 0, d: .08, f0: 3000, f1: 520, v: .1, k: 30 }], .18), recv: wavOf([{ t: 0, d: .28, f0: 1318, v: .32, k: 10 }, { t: 0, d: .14, f0: 2636, v: .08, k: 16 }, { t: .085, d: .4, f0: 1760, v: .36, k: 7 }, { t: .085, d: .18, f0: 3520, v: .08, k: 14 }], .5) }; } catch (e) { return {}; } })();
-  const sfxUnlock = () => Object.values(SFX_A).forEach(a => { try { a.muted = true; const p = a.play(); if (p) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) {} });
-  addEventListener('touchend', sfxUnlock, { once: true, passive: true }); addEventListener('click', sfxUnlock, { once: true });
+  const sfxUnlock = () => Object.values(SFX_A).forEach(a => { try { audioUnlock(a); } catch (e) {} });
+  ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, sfxUnlock, { passive: true }));
   function sfx(kind) { if (LS.g('hbSfxOff', 0)) return; const a = SFX_A[kind]; if (!a) return; try { a.muted = false; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); } catch (e) {} }
   $('dmF').onsubmit = e => { e.preventDefault(); const t = $('dmTxt').value.trim(); if (!t) return; $('dmTxt').value = ''; sfx('send'); dmLoad(t); };
   // 11/29 壁打ち：PC で人とのトークを開いているとき、右の愛棒に「どう返そう」を相談する。相手には届かない
@@ -3264,15 +3264,26 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function ringback(ms, inc) { ringStop(); try { const C = ringC = new (window.AudioContext || window.webkitAudioContext)(), t0 = C.currentTime + .05, gap = inc ? 1.6 : 2.4, N = inc ? [988, 1319, 1568] : [784, 1175];
       for (let k = 0; k * gap < ms / 1000; k++) N.forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(), t = t0 + k * gap + i * .16; o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + .9); o.start(t); o.stop(t + 1); });
       setTimeout(() => { if (ringC === C) ringStop(); }, ms + 600); } catch (e) {} }
-  function ringStop() { try { if (ringC) ringC.close().catch(() => {}); } catch (e) {} ringC = null; try { if (RING_A) { RING_A.pause(); RING_A.currentTime = 0; } } catch (e) {} }
+  function ringStop() { try { rbStop(); } catch (e) {} try { if (ringC) ringC.close().catch(() => {}); } catch (e) {} ringC = null; try { if (RING_A) { RING_A.pause(); RING_A.currentTime = 0; } } catch (e) {} }
   /* 11/30 かかってきた電話の音：iPhone は、さわる前に作った音（AudioContext）は鳴らない。着信音を音のファイル（WAV）にして <audio> で鳴らす。はじめにさわったときに1回だけ「鳴らせる」状態にしておく */
   const RING_A = (() => { try { const sr = 22050, notes = [[988, 0], [1319, .16], [1568, .32]], len = Math.floor(sr * 1.6), d = new Int16Array(len);
       for (const [f, st] of notes) { const s0 = Math.floor(st * sr); for (let i = 0; i < sr * .9 && s0 + i < len; i++) { const t = i / sr, env = Math.min(1, t / .01) * Math.exp(-t * 4.5); d[s0 + i] = Math.max(-32767, Math.min(32767, d[s0 + i] + Math.sin(2 * Math.PI * f * t) * env * 9000 + Math.sin(4 * Math.PI * f * t) * env * 1800)); } }
       const b = new ArrayBuffer(44 + len * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
       w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true); for (let i = 0; i < len; i++) v.setInt16(44 + i * 2, d[i], true);
       const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.loop = true; a.preload = 'auto'; return a; } catch (e) { return null; } })();
-  const ringUnlock = () => { try { if (!RING_A) return; RING_A.muted = true; const p = RING_A.play(); if (p) p.then(() => { RING_A.pause(); RING_A.currentTime = 0; RING_A.muted = false; }).catch(() => { RING_A.muted = false; }); } catch (e) {} };
-  addEventListener('touchend', ringUnlock, { once: true, passive: true }); addEventListener('click', ringUnlock, { once: true });
+  /* iPhone は「音を消して（muted）」再生しても、あとで音ありで鳴らす許しにならない。さわったときに、無音の音を音ありで1回鳴らして許しをもらい、そのあと本当の音にもどす */
+  const SILENT2 = (() => { try { const n = 2205, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 22050, true); v.setUint32(28, 44100, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); } catch (e) { return ''; } })();
+  function audioUnlock(a) { if (!a || !SILENT2 || a._ok) return; try { const real = a.src, loop = a.loop; a.loop = false; a.muted = false; a.src = SILENT2; const p = a.play(); const back = () => { try { a.pause(); a.src = real; a.loop = loop; a.load(); a._ok = 1; } catch (e) {} }; if (p) p.then(back).catch(() => { try { a.src = real; a.loop = loop; } catch (e) {} }); else back(); } catch (e) {} }
+  const ringUnlock = () => audioUnlock(RING_A);
+  ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, ringUnlock, { passive: true }));   /* さわるたびに（まだなら）許しをもらう */
+  /* 11/30 かけた側の呼び出し音（プルル…）も、iPhone で鳴る WAV に。相手が出たら（hb-connected）止める */
+  const RB_A = (() => { try { const sr = 22050, len = sr * 3, d = new Int16Array(len); for (let i = 0; i < len; i++) { const t = i / sr, on = (t % 3) < 1.0 && ((t % 3) < .4 || (t % 3) > .6); const env = on ? 1 : 0; d[i] = Math.round((Math.sin(2 * Math.PI * 400 * t) + Math.sin(2 * Math.PI * 450 * t)) * .22 * env * 32000 * .5); }
+      const b = new ArrayBuffer(44 + len * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true); for (let i = 0; i < len; i++) v.setInt16(44 + i * 2, d[i], true);
+      const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.loop = true; a.preload = 'auto'; return a; } catch (e) { return null; } })();
+  ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => audioUnlock(RB_A), { passive: true }));
+  function rbStart() { try { if (RB_A) { RB_A.currentTime = 0; const p = RB_A.play(); if (p) p.catch(() => {}); setTimeout(rbStop, 45000); } } catch (e) {} }
+  function rbStop() { try { if (RB_A) { RB_A.pause(); RB_A.currentTime = 0; } } catch (e) {} }
+  addEventListener('message', e => { if (e.data && (e.data.type === 'hb-connected' || e.data.type === 'hb-noanswer')) { rbStop(); ringStop(); } });
   function ringIn() { try { if (RING_A) { RING_A.muted = false; RING_A.currentTime = 0; const p = RING_A.play(); if (p) p.catch(() => ringback(6000, true)); return; } } catch (e) {} ringback(6000, true); }
   // 11/29 LINE のような電話の画面：相手の顔・名前・「呼び出し中…」・切るボタン。出なければ、この画面のまま相手の愛棒がお留守番で出る
   function rcOpen(name) { rcClose(); const o = document.createElement('div'); o.id = 'rcOv';
@@ -3308,9 +3319,13 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     document.querySelector('#dmSheet .dmh').insertAdjacentElement('afterend', k); k.querySelectorAll('[data-cp]').forEach(b => b.onclick = () => { k.remove(); callGo(b.dataset.cp === '1'); }); };
   document.addEventListener('click', e => { const k = $('callPick'); if (k && !e.target.closest('#callPick,#dmCall')) k.remove(); });
   async function callGo(video) {
+    /* 11/30 かける前に、マイク（ビデオはカメラも）の許可をもらう。許可の前に呼び出すと、相手が出ても こちらがつながらないままだった */
+    try { const st = await navigator.mediaDevices.getUserMedia(video ? { audio: true, video: true } : { audio: true }); st.getTracks().forEach(t => t.stop()); }
+    catch (e) { note2('電話するには、マイク' + (video ? 'とカメラ' : '') + 'の許可がいります。iPhone は 設定 → Safari（またはホーム画面のハタボ）→ マイク を「許可」にしてから、もう一度かけてください'); return; }
+    try { audioUnlock(RB_A); } catch (e) {}
     $('dmCall').classList.add('on');
     const c = await api('/grok/call', { with: dmWith }).catch(() => ({}));
-    if (c.url) { $('dmCall').classList.remove('on'); callOpen(c.url + (video ? (c.url.includes('?') ? '&' : '?') + 'v=1' : ''), c.room, dmWith); return; }
+    if (c.url) { $('dmCall').classList.remove('on'); try { rbStart(); } catch (e) {} callOpen(c.url + (video ? (c.url.includes('?') ? '&' : '?') + 'v=1' : ''), c.room, dmWith); return; }
     if (c.error) { note2(c.error); $('dmCall').classList.remove('on'); return; }
     // 相手がアプリを開いていない：呼び出し音をしばらく鳴らしてから、相手の愛棒がお留守番で出る
     rcEnded = false; rcOpen(dmName); if (rcSpk) ringback(9000); await new Promise(r => setTimeout(r, 9000)); if (rcEnded) return; ringStop();
