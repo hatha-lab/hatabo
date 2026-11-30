@@ -1445,7 +1445,7 @@ body.feedfs #feed > .dash{display:none}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '0e550d233157';
+  { const HB_BUILD = 'd46ce4d6e329';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3065,7 +3065,7 @@ body.feedfs #feed > .dash{display:none}
     w.addEventListener('touchend', () => { if (!on) return; on = false; w.style.transition = 'transform .2s ease'; const th = Math.min(80, innerWidth * .2), back = () => { w.style.transform = ''; setTimeout(() => { w.style.transition = ''; }, 220); };
       if (lock !== 'x' || Math.abs(dx) < th) return back();
       const cur = (document.querySelector('#dmSeg button.on') || {}).dataset ? document.querySelector('#dmSeg button.on').dataset.ds : 'talk', ord = ['talk', 'threads', 'panel'], ci = Math.max(0, ord.indexOf(cur));
-      if (dx < 0) { back(); if (ci < ord.length - 1) dmSegGo(ord[ci + 1]); else { w.hidden = true; try { htopSync(); } catch (e) {} go('feed'); } return; }   /* 11/30 人の部屋：会話→スレッド→パネル→Feed */
+      if (dx < 0) { back(); if (ci < ord.length - 1) dmSegGo(ord[ci + 1]); else { w.style.transition = 'transform .22s ease'; w.style.transform = 'translateX(-100%)'; go('feed', false); setTimeout(() => { w.hidden = true; w.style.transform = ''; w.style.transition = ''; try { htopSync(); } catch (e) {} }, 230); } return; }   /* 11/30 下の面はいっきに Feed へ（途中で止まらないように）、人の部屋は左へすべって消える */   /* 11/30 人の部屋：会話→スレッド→パネル→Feed */
       if (ci > 0) { back(); return dmSegGo(ord[ci - 1]); }
       if (dmTh) { back(); return $('dmThBack').click(); }
       w.style.transform = 'translateX(100%)'; setTimeout(() => { w.hidden = true; w.style.transform = ''; w.style.transition = ''; }, 200); }); }
