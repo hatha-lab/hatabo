@@ -1450,7 +1450,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   // 11/28 並び：トーク ⇄ スレッド ⇄ 愛棒（またはパネル＝作業スペース）⇄ フィード。愛棒の画面（キャラ・話しはじめる）を、スレッドとは別の面にうつす
   // スマホ：上（ロゴ・Talk/Chat/Feed・切りかえ）を1つにまとめて浮かせる。高さは --hh に
   { const h = document.createElement('div'); h.id = 'hdr'; const top = document.querySelector('header.top'); top.parentNode.insertBefore(h, top); h.append(top, $('dots'), $('roomRow'));
-    const hh = () => document.documentElement.style.setProperty('--hh', h.getBoundingClientRect().height + 'px'); try { new ResizeObserver(hh).observe(h); } catch (e) {} hh(); }
+    /* 11/30 高さは、見えている上の段（ロゴ・Talk/Chat/Feed・タブ）のいちばん下まで。中に見えない大きなものが入ると --hh がふくらみ、愛棒の面の上が大きく空いていた（ハタボーイが下がって見えた） */
+    const hh = () => { const r0 = h.getBoundingClientRect(); let b = 0; [top, $('dots'), $('roomRow')].forEach(x => { if (!x || x.offsetParent === null) return; const r = x.getBoundingClientRect(); if (r.height > 0 && r.height < 200) b = Math.max(b, r.bottom); }); const v = b ? Math.min(240, Math.max(60, b - r0.top + 2)) : Math.min(240, r0.height); document.documentElement.style.setProperty('--hh', Math.round(v) + 'px'); };
+    try { new ResizeObserver(hh).observe(h); } catch (e) {} hh(); addEventListener('resize', hh); setInterval(hh, 2000); }
   function csubPlace() { const c = $('cTabs'), pc = matchMedia('(min-width:900px)').matches; if (pc) { if (c.parentNode !== $('pane-chat')) $('pane-chat').insertBefore(c, $('pane-chat').firstChild); c.classList.remove('inhead'); } else { if (c.parentNode !== $('roomRow')) $('roomRow').insertBefore(c, $('roomCall'));   /* 11/30 上のタブと下のタブをくっつける：もどる・タブ・電話・≡ を1列に */ c.classList.add('inhead'); } }
   matchMedia('(min-width:900px)').addEventListener('change', csubPlace); csubPlace();
   function dashPlace() { const d = $('dash2'); if (!d) return; const pc = matchMedia('(min-width:900px)').matches; const to = pc ? $('vv') : $('sideAibo'); if (d.parentNode !== to) pc ? to.insertBefore(d, to.firstChild) : to.appendChild(d); }
@@ -1463,7 +1465,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'e9c174279b6a';
+  { const HB_BUILD = '15d80897b073';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
