@@ -1465,7 +1465,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'd4832ebf2d76';
+  { const HB_BUILD = 'b9cb609ef735';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2325,9 +2325,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     $('log').appendChild(d); $('log').scrollTop = 1e9; try { helloSync(); homeSync(); } catch (e) {} }
   function obMe(t) { document.querySelectorAll('.row.ob .chips2 button').forEach(x => x.classList.add('done')); rows = { me: null, hb: null }; const d = document.createElement('div'); d.className = 'row me'; d.innerHTML = '<b>あなた</b><span></span>'; d.lastChild.textContent = t; $('log').appendChild(d); rows = { me: null, hb: null }; }
   function obStart() { if (!wide()) go('chat'); else tab('chat'); const nm = ($('name').value || '').trim();
-    const open = [...document.querySelectorAll('.row.ob')].find(r => r.querySelector('.chips2 button:not(.done)')); if (open) { open.scrollIntoView({ block: 'center', behavior: 'smooth' }); obWait = obWait || (t => { obMe(t); obName(t); }); return; }   // 11/29 あいさつは1回だけ（答えていないあいさつがあれば、そこへ）
+    const open = [...document.querySelectorAll('.row.ob')].find(r => r.querySelector('.chips2 button:not(.done)')); if (open) { open.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (!nm) obWait = obWait || (t => { obMe(t); obName(t); }); return; }   // 11/29 あいさつは1回だけ（答えていないあいさつがあれば、そこへ）
     const b = []; if (nm) b.push([nm + ' でいいよ', () => obName(nm)]); b.push(['文字で答える', () => { obAsk(); }]); b.push(['あとで', () => obArea()]);
-    setTimeout(() => obSay('はじめまして！あなたの愛棒、' + aiboName + 'です。これからよろしくね。まず、なんて呼べばいい？', b), 200); obWait = t => { obMe(t); obName(t); }; }
+    setTimeout(() => obSay('はじめまして！あなたの愛棒、' + aiboName + 'です。これからよろしくね。まず、なんて呼べばいい？', b), 200); if (!nm) obWait = t => { obMe(t); obName(t); }; }   /* 11/30 呼び名があるときは、チャットに打った文を呼び名にしない（Jj・Fgh になっていた） */
   // 11/29 前に重なったあいさつを1つにまとめる（同じ文のあいさつは、いちばん新しいものだけ残す）
   setTimeout(() => { try { const seen = new Set(); [...document.querySelectorAll('#log .row.ob')].reverse().forEach(r => { const k = (r.querySelector('span') || r).textContent; if (seen.has(k)) r.remove(); else seen.add(k); }); } catch (e) {} }, 1500);
   function obAsk() { obWait = t => { obMe(t); obName(t); }; $('txt').placeholder = '呼び名を入れてください'; $('txt').focus(); }
@@ -3198,12 +3198,21 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   document.querySelectorAll('#dmTabs button').forEach(b => b.onclick = () => dmTab(b.dataset.dt));
   /* 11/30 トークの音：送ったら「ポッ」、届いたら「ピコン」（LINE のように）。iPhone は一度さわったあとから鳴らせる */
   /* 11/30 iPhone で鳴らないことがあったので、音は WAV にして <audio> で鳴らす（はじめにさわったときに鳴らせる状態にする） */
-  function wavOf(parts, dur) { const sr = 22050, len = Math.floor(sr * dur), d = new Float32Array(len);
-    for (const p of parts) { const s0 = Math.floor(p.t * sr); for (let i = 0; i < sr * p.d && s0 + i < len; i++) { const t = i / sr, f = p.f1 ? p.f0 * Math.pow(p.f1 / p.f0, Math.min(1, t / (p.d * .7))) : p.f0, env = Math.min(1, t / .006) * Math.exp(-t * (p.k || 8)); p.ph = (p.ph || 0) + 2 * Math.PI * f / sr; d[s0 + i] += Math.sin(p.ph) * env * p.v; } }
-    const b = new ArrayBuffer(44 + len * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0)));
+  /* 11/30 音をつくる（44.1kHz）：ベルのような倍音・やわらかい立ち上がり・小さな残響。インベーダーのような「ピコピコ」ではなく、いまのスマホらしい音に */
+  function synth(spec, dur) { const sr = 44100, len = Math.floor(sr * dur), o = new Float32Array(len);
+    for (const n of spec) { const s0 = Math.floor((n.t || 0) * sr), nd = Math.floor((n.d || .3) * sr), att = (n.a || .004) * sr;
+      if (n.noise) { let lp = 0; const k = n.lp || .15; for (let i = 0; i < nd && s0 + i < len; i++) { const env = Math.min(1, i / att) * Math.exp(-i / sr * (n.k || 30)); lp += k * ((Math.random() * 2 - 1) - lp); o[s0 + i] += lp * env * n.v; } continue; }
+      const P = n.p || [[1, 1, 1]]; P.forEach(([m, amp, dk]) => { let ph = 0; for (let i = 0; i < nd && s0 + i < len; i++) { const t = i / sr, f = (n.f1 ? n.f * Math.pow(n.f1 / n.f, Math.min(1, t / (n.bt || .08))) : n.f) * m; ph += 2 * Math.PI * f / sr; const env = Math.min(1, i / att) * Math.exp(-t * (n.k || 6) * (dk || 1)); o[s0 + i] += Math.sin(ph) * env * n.v * amp; } }); }
+    const R = [[.031, .32], [.047, .26], [.073, .2], [.109, .14]], wet = new Float32Array(len); R.forEach(([dt, g]) => { const D = Math.floor(dt * sr); for (let i = D; i < len; i++) wet[i] += (o[i - D] + wet[i - D] * .45) * g * .5; });
+    const b = new ArrayBuffer(44 + len * 2), v = new DataView(b), w = (q, str) => [...str].forEach((c, k) => v.setUint8(q + k, c.charCodeAt(0)));
     w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
-    for (let i = 0; i < len; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32000, true); const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.preload = 'auto'; return a; }
-  const SFX_A = (() => { try { return { send: wavOf([{ t: 0, d: .14, f0: 1500, f1: 260, v: .55, k: 22 }, { t: 0, d: .08, f0: 3000, f1: 520, v: .1, k: 30 }], .18), recv: wavOf([{ t: 0, d: .28, f0: 1318, v: .32, k: 10 }, { t: 0, d: .14, f0: 2636, v: .08, k: 16 }, { t: .085, d: .4, f0: 1760, v: .36, k: 7 }, { t: .085, d: .18, f0: 3520, v: .08, k: 14 }], .5) }; } catch (e) { return {}; } })();
+    const fade = Math.floor(sr * .02); for (let i = 0; i < len; i++) { let x = o[i] + wet[i] * .35; if (i > len - fade) x *= (len - i) / fade; v.setInt16(44 + i * 2, Math.tanh(x * 1.1) * 30000, true); }
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+  const BELL = [[1, 1, 1], [2.01, .35, 1.6], [3.98, .12, 2.4], [5.4, .05, 3]];   // ガラスのベルのような倍音
+  const mkA = (url, loop) => { const a = new Audio(url); a.preload = 'auto'; a.loop = !!loop; return a; };
+  const SFX_A = (() => { try { return {
+      send: mkA(synth([{ noise: true, t: 0, d: .09, v: .22, lp: .35, k: 45, a: .006 }, { t: .005, d: .16, f: 1180, f1: 520, bt: .07, v: .34, k: 24, p: [[1, 1, 1], [2, .18, 1.8]] }], .3)),   // 送ったら「スッ・ポン」：空気の音＋やわらかく下がる音
+      recv: mkA(synth([{ t: 0, d: .7, f: 1318.5, v: .26, k: 7, p: BELL }, { t: .11, d: .9, f: 1975.5, v: .24, k: 6, p: BELL }], 1.1)) }; } catch (e) { return {}; } })();
   const sfxUnlock = () => Object.values(SFX_A).forEach(a => { try { audioUnlock(a); } catch (e) {} });
   function sfx(kind) { if (LS.g('hbSfxOff', 0)) return; const a = SFX_A[kind]; if (!a) return; if (auReady()) { auPlay(a, false); return; } try { a.muted = false; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); } catch (e) {} }
   $('dmF').onsubmit = e => { e.preventDefault(); const t = $('dmTxt').value.trim(); if (!t) return; $('dmTxt').value = ''; sfx('send'); dmLoad(t); };
@@ -3267,19 +3276,14 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       setTimeout(() => { if (ringC === C) ringStop(); }, ms + 600); } catch (e) {} }
   function ringStop() { try { rbStop(); auStop('in'); } catch (e) {} try { if (ringC) ringC.close().catch(() => {}); } catch (e) {} ringC = null; try { if (RING_A) { RING_A.pause(); RING_A.currentTime = 0; } } catch (e) {} }
   /* 11/30 かかってきた電話の音：iPhone は、さわる前に作った音（AudioContext）は鳴らない。着信音を音のファイル（WAV）にして <audio> で鳴らす。はじめにさわったときに1回だけ「鳴らせる」状態にしておく */
-  const RING_A = (() => { try { const sr = 22050, notes = [[988, 0], [1319, .16], [1568, .32]], len = Math.floor(sr * 1.6), d = new Int16Array(len);
-      for (const [f, st] of notes) { const s0 = Math.floor(st * sr); for (let i = 0; i < sr * .9 && s0 + i < len; i++) { const t = i / sr, env = Math.min(1, t / .01) * Math.exp(-t * 4.5); d[s0 + i] = Math.max(-32767, Math.min(32767, d[s0 + i] + Math.sin(2 * Math.PI * f * t) * env * 9000 + Math.sin(4 * Math.PI * f * t) * env * 1800)); } }
-      const b = new ArrayBuffer(44 + len * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-      w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true); for (let i = 0; i < len; i++) v.setInt16(44 + i * 2, d[i], true);
-      const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.loop = true; a.preload = 'auto'; return a; } catch (e) { return null; } })();
+  const RING_A = (() => { try { const N = [[1046.5, 0], [1318.5, .14], [1568, .28], [2093, .42], [1568, .7], [2093, .84]], sp = N.map(([f, t]) => ({ t, d: .9, f, v: .22, k: 5, p: [[1, 1, 1], [4, .25, 3], [10, .05, 6]] }));   /* かかってきた電話：マリンバのような明るい音のならび（くり返し） */
+      return mkA(synth(sp, 2.4), true); } catch (e) { return null; } })();
   /* iPhone は「音を消して（muted）」再生しても、あとで音ありで鳴らす許しにならない。さわったときに、無音の音を音ありで1回鳴らして許しをもらい、そのあと本当の音にもどす */
   const SILENT2 = (() => { try { const n = 2205, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 22050, true); v.setUint32(28, 44100, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true); return URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); } catch (e) { return ''; } })();
   function audioUnlock(a) { if (!a || !SILENT2 || a._ok) return; try { const real = a.src, loop = a.loop; a.loop = false; a.muted = false; a.src = SILENT2; const p = a.play(); const back = () => { try { a.pause(); a.src = real; a.loop = loop; a.load(); a._ok = 1; } catch (e) {} }; if (p) p.then(back).catch(() => { try { a.src = real; a.loop = loop; } catch (e) {} }); else back(); } catch (e) {} }
   const ringUnlock = () => audioUnlock(RING_A);
   /* 11/30 かけた側の呼び出し音（プルル…）も、iPhone で鳴る WAV に。相手が出たら（hb-connected）止める */
-  const RB_A = (() => { try { const sr = 22050, len = sr * 3, d = new Int16Array(len); for (let i = 0; i < len; i++) { const t = i / sr, on = (t % 3) < 1.0 && ((t % 3) < .4 || (t % 3) > .6); const env = on ? 1 : 0; d[i] = Math.round((Math.sin(2 * Math.PI * 400 * t) + Math.sin(2 * Math.PI * 450 * t)) * .22 * env * 32000 * .5); }
-      const b = new ArrayBuffer(44 + len * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true); for (let i = 0; i < len; i++) v.setInt16(44 + i * 2, d[i], true);
-      const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.loop = true; a.preload = 'auto'; return a; } catch (e) { return null; } })();
+  const RB_A = (() => { try { return mkA(synth([{ t: 0, d: 1.1, f: 659.3, v: .16, a: .06, k: 2.2, p: [[1, 1, 1], [2, .2, 1.5]] }, { t: 0, d: 1.1, f: 987.8, v: .1, a: .06, k: 2.2 }], 3.2), true); } catch (e) { return null; } })();   /* かけた側：やわらかい和音が3秒ごとに（プルル…のかわり） */
   /* 11/30 iPhone で音を確実に鳴らす：さわったときに1つの音の部品（AudioContext）を起こし、無音の <audio> をずっと流して音の通り道を開けておく。音はその部品で鳴らす（あとからタイマーで鳴らしても鳴る） */
   let AU = null, AU_KEEP = null; const AU_BUF = new Map(), AU_SRC = {};
   [SFX_A.send, SFX_A.recv, RING_A, RB_A].forEach(a => { if (a) a._src = a.src; });
@@ -3374,6 +3378,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   }
   let pendT = '';
   $('sendF').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); try { feedHold(true); } catch (x) {} if (t) try { sfx('send'); } catch (x) {}   /* 11/30 ハタボーイに送ったときも「スポン」 */
+    if (t && obWait && $('name').value.trim() && !/呼び名/.test($('txt').placeholder || '')) obWait = null;   /* 11/30 呼び名があるのに、打った文が呼び名になっていたのを止める */
     if (t && obWait) { $('txt').value = ''; $('sendF').classList.remove('typing'); const f = obWait; obWait = null; return f(t); }   // はじめの聞きとり中は、愛棒への答えとして受けとる
     if (!t) { $('talk').click(); return; }   // 何も書いていないとき、右の愛棒を押す＝声で話す
 
