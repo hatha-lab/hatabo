@@ -69,7 +69,31 @@
   function talkMeter(p) { try { const ac = talkMeter.ac || (talkMeter.ac = new (window.AudioContext || window.webkitAudioContext)()), src = ac.createMediaStreamSource(p.audio.srcObject), an = ac.createAnalyser(); an.fftSize = 256; src.connect(an); const b = new Uint8Array(an.frequencyBinCount);
       const loop = () => { if (p.dead) return; an.getByteFrequencyData(b); const v = b.reduce((a, x) => a + x, 0) / b.length; p.el.classList.toggle('talk', v > 18); requestAnimationFrame(loop); }; loop(); } catch (e) {} }
   async function flush(p) { for (const c of p.pend.splice(0)) await p.pc.addIceCandidate(c).catch(() => {}); }
-  async function onMsg(m) {
+  /* 11/30 中継（Cloudflare Realtime SFU）があるとき：自分の声を1回だけ中継に出して、ほかの人の声を中継からもらう（50人まで） */
+  let sfu = false, pc1 = null, mySid = '', myTn = '', negQ = Promise.resolve();
+  const midPeer = new Map();
+  const sfuPost = (op, o) => fetch(http + '/call/sfu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ op, t: T, room }, o)) }).then(r => r.json()).catch(() => ({}));
+  function speer(id) { let p = peers.get(id); if (p) return p; p = { name: '', el: tile(id, ''), audio: new Audio(), on: false }; peers.set(id, p); p.audio.autoplay = true; p.audio.playsInline = true; document.body.appendChild(p.audio); return p; }
+  async function sfuStart() {
+    pc1 = new RTCPeerConnection({ iceServers: ice.iceServers, bundlePolicy: 'max-bundle' });
+    const tr = pc1.addTransceiver(mic.getAudioTracks()[0], { direction: 'sendonly' });
+    pc1.ontrack = e => { const id = midPeer.get(e.transceiver.mid); const p = id && peers.get(id); if (!p) return; p.audio.srcObject = new MediaStream([e.track]); p.audio.play().catch(() => {}); p.on = true; p.el.classList.remove('wait'); p.el.querySelector('.sm').textContent = ''; talkMeter(p); count(); };
+    pc1.onconnectionstatechange = () => { if (pc1.connectionState === 'failed') state('中継につながりませんでした'); };
+    await pc1.setLocalDescription(await pc1.createOffer()); myTn = 'a' + Math.random().toString(36).slice(2, 12);
+    const j = await sfuPost('push', { sdp: pc1.localDescription, tracks: [{ mid: tr.mid, trackName: myTn }] }); if (!j.sid || !j.sdp) { state('中継につながりませんでした'); return false; }
+    mySid = j.sid; await pc1.setRemoteDescription(j.sdp); return true; }
+  function sfuPull(id, sid, tn) { const p = speer(id); if (p.sid === sid && p.tn === tn) return; p.sid = sid; p.tn = tn;
+    negQ = negQ.then(async () => { if (!mySid) return; const j = await sfuPost('pull', { sid: mySid, tracks: [{ sid, trackName: tn }] }); (j.tracks || []).forEach(t => { if (t.mid && !t.err) midPeer.set(t.mid, id); });
+      if (j.renego && j.sdp) { await pc1.setRemoteDescription(j.sdp); await pc1.setLocalDescription(await pc1.createAnswer()); await sfuPost('renego', { sid: mySid, sdp: pc1.localDescription }); } }).catch(() => {}); }
+  const helloS = () => send({ type: 'hello', name: ME, sid: mySid, tn: myTn });
+  async function onMsgS(m) {
+    if (m.type === 'joined') { myId = m.id; if (await sfuStart()) helloS(); count(); }
+    else if (m.type === 'gjoin' && m.id && m.id !== myId) { speer(m.id); if (mySid) helloS(); }
+    else if (m.type === 'hello' && m.from && m.from !== myId) { const p = speer(m.from); setName(p, m.name); if (m.sid && m.tn) sfuPull(m.from, String(m.sid), String(m.tn)); }
+    else if (m.type === 'mute' && m.from) { const p = peers.get(m.from); if (p) p.el.classList.toggle('mute', !!m.on); }
+    else if ((m.type === 'gleft' && m.id) || (m.type === 'bye' && m.from)) { const id = m.id || m.from, p = peers.get(id); if (!p) return; p.dead = true; try { p.audio.remove(); } catch (e) {} p.el.remove(); peers.delete(id); count(); }
+  }
+  async function onMsg(m) { if (sfu) return onMsgS(m);
     if (m.type === 'joined') { myId = m.id; send({ type: 'hello', name: ME }); count(); }
     else if (m.type === 'gjoin' && m.id && m.id !== myId) {   // 新しく入った人へ、先にいた人からかける
       const p = peer(m.id); send({ type: 'hello', name: ME }); await p.pc.setLocalDescription(await p.pc.createOffer()); send({ type: 'offer', to: m.id, sdp: p.pc.localDescription }); }
@@ -85,13 +109,13 @@
     try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
     catch (e) { $('go').hidden = false; state('マイクが使えませんでした。iPhone は 設定 → Safari → マイク を「許可」に'); return; }
     const r = await fetch(http + '/call/ice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: T, room }) }).catch(() => null);
-    if (!r || !r.ok) { state('サーバーにつながりません'); $('go').hidden = false; return; } ice = await r.json();
+    if (!r || !r.ok) { state('サーバーにつながりません'); $('go').hidden = false; return; } ice = await r.json(); sfu = !!ice.sfu;
     tile('me', ME, true); $('ctl').hidden = false;
     ws = new WebSocket(wsBase + '/call?room=' + encodeURIComponent(room) + '&g=1&t=' + encodeURIComponent(T));
     ws.onmessage = e => onMsg(JSON.parse(e.data)).catch(() => {});
-    ws.onclose = e => { if (ended) return; state({ 4003: '通話の切符の期限が切れました。もう一度かけてください', 4009: 'この通話は、もういっぱいです（6人まで）', 4008: '1時間たったので切れました' }[e.code] || '切れました'); };
+    ws.onclose = e => { if (ended) return; state({ 4003: '通話の切符の期限が切れました。もう一度かけてください', 4009: 'この通話は、もういっぱいです', 4008: '1時間たったので切れました' }[e.code] || '切れました'); };
   }
-  function finish() { if (ended) return; ended = true; send({ type: 'bye' }); try { ws && ws.close(); } catch (e) {} for (const id of [...peers.keys()]) drop(id); try { mic && mic.getTracks().forEach(t => t.stop()); } catch (e) {} clearInterval(tick); state('通話が終わりました'); $('ctl').hidden = true; try { parent.postMessage({ type: 'hb-callend' }, '*'); } catch (e) {} }
+  function finish() { if (ended) return; ended = true; try { pc1 && pc1.close(); } catch (e) {} send({ type: 'bye' }); try { ws && ws.close(); } catch (e) {} for (const id of [...peers.keys()]) drop(id); try { mic && mic.getTracks().forEach(t => t.stop()); } catch (e) {} clearInterval(tick); state('通話が終わりました'); $('ctl').hidden = true; try { parent.postMessage({ type: 'hb-callend' }, '*'); } catch (e) {} }
   $('go').onclick = start;
   $('end').onclick = finish;
   $('mute').onclick = () => { muted = !muted; try { mic.getAudioTracks().forEach(t => { t.enabled = !muted; }); } catch (e) {} $('mute').classList.toggle('on', muted); $('mute').textContent = muted ? '🔇' : '🎤'; send({ type: 'mute', on: muted }); };
