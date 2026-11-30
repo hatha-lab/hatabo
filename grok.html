@@ -1038,6 +1038,7 @@ body.feedfs #feed > .dash{display:none}
 .myth{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:10px 2px;cursor:pointer}.myth span{min-width:0;flex:1}.myth small{display:block;color:var(--sub);font-size:12px}.myth b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.myth em{display:block;font-style:normal;color:#8fb0ff;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #roomRow #cTabs.inhead{width:min(260px,calc(100vw - 110px)) !important}
 .dtile small.dt-oc{font-size:9.5px !important;letter-spacing:-.04em;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important}
+.grpk .grpt{width:100%;margin:8px 0 4px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px}.grpk .grpm{display:block;color:#ff8a8a;min-height:1em}
 </style>
 </head>
 <body>
@@ -3138,10 +3139,13 @@ body.feedfs #feed > .dash{display:none}
   setInterval(async () => { if (document.visibilityState !== 'visible' || $('callOv') || !$('name').value.trim() || !feedData) return;
     const j = await api('/grok/ring', {}).catch(() => ({})); if (!j.ring) return;
     try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} ringback(6000, true); callOpen(j.ring.url); }, 4000);   /* 11/29 かかってきたときも、やわらかいチャイム */
-  // 個別トークから、グループを作る（この人＋えらんだ友だち）。グループのトークそのものは準備中なので、えらぶところまで
-  $('dmGrp').onclick = () => { const P = ((feedData && feedData.people) || []).filter(x => x.key !== dmWith && (x.talk || (x.follow && x.followsMe)));
-    const d = document.createElement('div'); d.className = 'pcard grpk'; d.innerHTML = '<b>' + esc(dmName) + 'さんと、グループを作る</b><small>いっしょに入れる友だちをえらんでください</small><div class="grpl">' + (P.length ? P.map(x => '<label><input type="checkbox" value="' + esc(x.key) + '">' + esc(x.name) + '</label>').join('') : '<small>ほかの友だちがまだいません</small>') + '</div><button type="button" class="postbtn">グループを作る</button>';
-    d.querySelector('.postbtn').onclick = () => { const n = d.querySelectorAll('input:checked').length; d.remove(); note2(dmName + 'さん' + (n ? 'と' + n + '人' : '') + 'のグループは、グループのトークができしだい作られます（いまは準備中です）'); };
+  // 個別トークから、グループを作る（この人＋えらんだ友だち）。11/30 ほんとうに作って、グループのトークへ
+  $('dmGrp').onclick = async () => { if (!feedData) { try { await loadFeed(true); } catch (e) {} } const P = ((feedData && feedData.people) || []).filter(x => x.key !== dmWith && (x.talk || (x.follow && x.followsMe)));
+    const d = document.createElement('div'); d.className = 'pcard grpk'; d.innerHTML = '<b>' + esc(dmName) + 'さんと、グループを作る</b><small>いっしょに入れる友だちをえらんでください</small><div class="grpl">' + (P.length ? P.map(x => '<label><input type="checkbox" value="' + esc(x.key) + '">' + esc(x.name) + '</label>').join('') : '<small>ほかの友だちがまだいません</small>') + '</div><input class="grpt" maxlength="30" placeholder="グループの名前（なくてもOK）"><small class="grpm"></small><button type="button" class="postbtn">グループを作る</button>';
+    d.querySelector('.postbtn').onclick = async () => { const W = [dmWith].concat([...d.querySelectorAll('input:checked')].map(x => x.value)), bt = d.querySelector('.postbtn'); bt.disabled = true; bt.textContent = 'つくっています…';   /* 11/30 ほんとうにグループを作って、そのグループのトークを開く */
+      const j = await api('/grok/dmteam', { with: W, title: (d.querySelector('.grpt') || {}).value || '' }).catch(() => ({})); bt.disabled = false; bt.textContent = 'グループを作る';
+      if (!j.ok) { const m = d.querySelector('.grpm'); if (m) m.textContent = j.error || 'グループを作れませんでした'; return; }
+      d.remove(); await teamsLoad(); note2('グループ「' + j.title + '」を作りました（' + j.n + '人）' + (j.miss && j.miss.length ? '。まだログインしていない人は、ログインしたら入れてください' : '')); openDm('g:' + j.id, j.title); };
     $('dmLog').appendChild(d); $('dmLog').scrollTop = 1e9; };
   // 11/28 電話は、まず相手を呼ぶ（電話の画面・呼び出し音）。出なければ（30秒・出られない・いない）、相手の愛棒がお留守番で出る
   // 11/29 呼び出し音は、やわらかいチャイム（2つの音が「ポロン」と鳴る）。ブザーの音はやめる
