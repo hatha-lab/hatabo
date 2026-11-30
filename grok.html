@@ -1469,7 +1469,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '07ae58bb9083';
+  { const HB_BUILD = 'f3f86b8e4f6f';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1903,7 +1903,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   async function unrLoad() { if (document.visibilityState !== 'visible' || !$('name').value.trim()) return; const P = ((feedData && feedData.people) || []).filter(x => x.talk || (x.follow && x.followsMe)).map(x => x.key);
     const j = await api('/grok/unread', { with: P }).catch(() => null); if (!j || !j.keys) return; const old = UNR.keys; UNR = j;
     const myK = $('name').value.trim().toLowerCase(); delete j.keys[myK]; for (const [k, u] of Object.entries(j.keys)) if (String(u.name || '').trim().toLowerCase() === myK) delete j.keys[k]; j.total = Object.values(j.keys).reduce((a, u) => a + u.n, 0); for (const [k, u] of Object.entries(j.keys)) if (String(u.name || '').trim().toLowerCase() !== myK && ((!old[k] || u.at > old[k].at) && !(k === dmWith && !$('dmSheet').hidden) && unrLoad.n)) { const nm = k.startsWith('g:') ? ((teams.find(t => 'g:' + t.id === k) || {}).title || 'グループ') : (u.name || k); msgToast(k, nm, u.last); break; }
-    unrLoad.n = 1; unrPaint(); }
+    unrLoad.n = 1; unrPaint(); if (j.tsig && unrLoad.ts && j.tsig !== unrLoad.ts) teamsLoad().then(() => { try { if (String(dmWith || '').startsWith('g:')) { const t = teams.find(y => 'g:' + y.id === dmWith); if (t) { dmName = t.title; $('dmName').textContent = t.title; $('dmSub').textContent = 'グループ・' + t.members.length + '人'; } } } catch (e) {} }); if (j.tsig) unrLoad.ts = j.tsig; }   /* 11/30 グループに入った・人が増えたら、15秒以内に一覧と上の人数をなおす（前は1分） */
   function msgToast(key, name, text) { try { sfx('recv'); } catch (e) {} const t = document.createElement('button'); t.type = 'button'; t.className = 'ftoast'; t.innerHTML = '<i class="pav">' + esc(String(name).slice(0, 1)) + '</i><span><b>' + esc(name) + '</b><small>' + esc(text) + '</small></span>';
     t.onclick = () => { t.remove(); document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); openDm(key, name); }; document.body.appendChild(t); setTimeout(() => t.classList.add('in'), 20); setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, 6000); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
   setTimeout(unrLoad, 4000); setInterval(unrLoad, 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(unrLoad, 800); });
@@ -2735,7 +2735,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   $('tmGo').onclick = async () => { $('tmGo').disabled = true; const id = $('teamSheet').dataset.id || '', pick = [...$('tmPick').querySelectorAll('input:checked')].map(x => x.value); $('tmMsg').textContent = id ? '追加しています…' : 'つくっています…';
     if (!pick.length) { $('tmGo').disabled = false; $('tmMsg').textContent = '入れる人をえらんでください'; return; } const j = await api('/grok/dmteam', { id, title: $('tmTitle').value.trim(), with: pick }).catch(() => ({}));   /* 11/30 名前だけ（Gmail の欄はなくした） */
     $('tmGo').disabled = false; $('tmMsg').textContent = j.ok ? (id ? '追加しました（' + j.n + '人）' : 'できました（' + j.n + '人）。トークの「' + (j.title || $('tmTitle').value.trim() || 'チーム') + '」で話せます。') + '' : (j.error || 'できませんでした');
-    if (j.ok) { $('tmEmails').value = ''; teamsLoad(); } };
+    if (j.ok) { $('tmEmails').value = ''; await teamsLoad(); try { if (dmWith === 'g:' + j.id) { const t = teams.find(y => y.id === j.id); if (t) $('dmSub').textContent = 'グループ・' + t.members.length + '人'; } } catch (e) {} } };
   // 11/28 愛棒を渡す：どの愛棒か選ぶ → パネルで設定 → URL と QR ができる（相手は開くと、その愛棒と話せる）
   // 11/29 愛棒を渡す：①どの愛棒 ②渡し方（愛棒だけ／友だちになって渡す） ③この相手向けに変える（もとの愛棒は変わらない・記憶は渡らない）
   const GV_ROLES = [['', 'そのまま'], ['誕生日', '🎂 誕生日'], ['お祝い', '🎉 お祝い'], ['ありがとう', '💐 ありがとう'], ['応援', '📣 応援'], ['季節', '🎍 季節のあいさつ'], ['営業', '営業'], ['受付', '受付'], ['案内', '案内']];
