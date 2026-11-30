@@ -1057,7 +1057,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
 .abchat .row{display:flex}.abchat .row.me{justify-content:flex-end}.abchat .row span{max-width:78%;padding:8px 12px;border-radius:16px;background:var(--card2,#1a2236);font-size:14.5px;line-height:1.5;white-space:pre-wrap}.abchat .row.me span{background:#2b4bd6;color:#fff}
 .abf{display:flex;gap:6px;padding:8px 12px}.abf input{flex:1;min-width:0;border:1px solid var(--line);border-radius:99px;background:transparent;color:var(--ink);padding:10px 14px;font:inherit;font-size:15px}.abf button{border:0;border-radius:99px;background:#3b6cf6;color:#fff;padding:0 16px;font:inherit}
 .abn{padding:0 14px 14px;font-size:12px}
-.pnrow{display:flex;align-items:center;justify-content:center;gap:8px}.pnedit{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.pcall{margin:2px 0 6px;font-size:13px;opacity:.85}.pcall small{opacity:.7}.pnrow{display:flex;align-items:center;justify-content:center;gap:8px}.pnedit{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:99px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 
 .abface{position:relative;display:inline-block;flex:none;font-style:normal}.abface img{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#0d1426;display:block}.abface em{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:#3b6cf6;color:#fff;font-style:normal;font-weight:800;font-size:14px;display:grid;place-items:center;border:2px solid var(--bg,#05070d)}
 .abface.sm img{width:30px;height:30px}.abface.sm em{width:15px;height:15px;font-size:9px;right:-3px;bottom:-3px;border-width:1.5px}.abchat .row.hb{align-items:flex-end;gap:6px}
@@ -1392,10 +1392,11 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="sh"><img src="hathabo-logo.webp" alt=""><b>プロフィール</b><button type="button" class="close" data-close="prof">閉じる</button></div>
     <div class="pf"><div class="pav big" id="pAv">あ</div><div class="cnt"><div><b id="cPosts">0</b><small>投稿</small></div><div class="tomap"><b id="cFollowers">0</b><small>フォロワー</small></div><div class="tomap"><b id="cFollowing">0</b><small>フォロー</small></div></div></div>
     <button type="button" class="mapbtn tomap">ご縁マップを見る</button>
-    <p class="pn pnrow"><span id="pName">あなた</span><button type="button" class="pnedit" id="pNameEd" aria-label="呼び名を変える">✎ 変える</button></p>
+    <p class="pn pnrow"><span id="pName">あなた</span><button type="button" class="pnedit" id="pNameEd" aria-label="名前を変える">✎ 変える</button></p>
+    <p class="pcall pnrow"><small>ハタボーイが呼ぶ名前</small><span id="pCall"></span><button type="button" class="pnedit" id="pCallEd" aria-label="ハタボーイが呼ぶ名前を変える">✎ 変える</button></p>
     <div class="pchips"><span class="pts" id="pPts">ありがとうポイント 0 pt</span></div>
     <div class="privbox" id="privBox"></div>
-    <div class="pbtns"><button type="button" id="pEdit">呼び名を変える</button><button type="button" id="pQr">友だちを追加（QR）</button><button type="button" id="pPeople">検証している人をフォロー</button></div>
+    <div class="pbtns"><button type="button" id="pEdit">名前を変える</button><button type="button" id="pQr">友だちを追加（QR）</button><button type="button" id="pPeople">検証している人をフォロー</button></div>
     <div id="peopleList" hidden></div>
     <div class="hidl" id="hidList"></div>
     <div class="mygrid" id="myGrid"></div>
@@ -1465,7 +1466,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'b9cb609ef735';
+  { const HB_BUILD = '94133c0bbc78';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1603,7 +1604,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   async function start() {
     const gg = !!GA && !WT;   // 11/29 送られた愛棒（ログインなし）：ログインも呼び名もいらない（サーバーが別の呼び名をつける）
     key = tok || WT ? '' : $('key').value.trim(); if (!key && !tok && !WT && !gg) { state('先にGoogleでログインしてください'); return; }
-    if (!gg && !$('name').value.trim()) { state('先に、呼び名を教えてください'); try { obStart(); } catch (e) {} return; }   // 名前の欄はかくれているので、スレッドで愛棒が聞く
+    if (!gg && !$('name').value.trim()) { state('先に、名前を決めてください'); try { LS.g('hbCallName', '') ? $('pEdit').click() : obStart(); } catch (e) {} return; }   // 名前の欄はかくれているので、スレッドで愛棒が聞く
     if (key) put('liveKey', key); put('liveName', $('name').value.trim());
     sayStop();   // 案内や読みあげの声が鳴っていたら止める（マイクが拾って愛棒の話をさえぎらないように）
     $('talk').disabled = true; state('つないでいます…'); uiOff = false; uiAdded = false; lastErr = ''; turns = []; ready = false; quiet = false; quietAfter = 0; minFrom = -1;
@@ -1713,7 +1714,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   let svOn = false, svRec = null, svBusy = false;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function saveStart() { if (!SR) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
-    if (!(GA && !WT) && !$('name').value.trim()) { state('先に、呼び名を教えてください'); obStart(); return; }
+    if (!(GA && !WT) && !$('name').value.trim()) { state('先に、名前を決めてください'); try { LS.g('hbCallName', '') ? $('pEdit').click() : obStart(); } catch (e) {} return; }
     svOn = true; sayUnlock(); $('talk').classList.add('on'); try { $('talkL').textContent = 'おわる'; } catch (e) {} state('節約モードで聞いています（話しおわると、答えを読み上げます）'); orbSync(); saveListen(); }
   function saveStop() { svOn = false; svBusy = false; try { svRec && svRec.abort(); } catch (e) {} svRec = null; sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); }
   function saveListen() { if (!svOn || svBusy) return; const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1; let got = '';
@@ -1870,7 +1871,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   if (GQ.get('a') && !GQ.get('f')) { try { localStorage.setItem('hbGiftA', GQ.get('a')); } catch (e) {} }
   const GA = GQ.get('a') || (STANDALONE ? (localStorage.getItem('hbGiftA') || '') : ''), GONLY = !!GQ.get('a') && !GQ.get('f'), GAPP = STANDALONE && !GQ.get('a') && !!GA;   // GAPP：アプリに入れたあと（ふつうの画面に、送った人がトークに出る）
   let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });   // 11/29 送られた愛棒のURL：ログインなしでも、まずその愛棒と話せる
-  const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim() }, GA && !WT ? { ga: GA } : {}, body)) }).then(r => r.json().catch(() => ({})).then(j => (j.status = r.status, j)));
+  const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim(), call: (() => { try { return JSON.parse(localStorage.getItem('hbCallName')) || ''; } catch (e) { return ''; } })() }, GA && !WT ? { ga: GA } : {}, body)) }).then(r => r.json().catch(() => ({})).then(j => (j.status = r.status, j)));
   let feedShown = '';
   const feedSig = () => { let w = ''; try { w = dmWith || ''; } catch (e) {} return feedAt + '|' + document.body.classList.contains('dmon') + '|' + w + '|' + vis; };
   async function loadFeed(force) {
@@ -2033,7 +2034,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   // プロフィール（インスタのような画面）：数・ポイント・育ち・試してみる・ほかの機能
   function hidFill() { const H = LS.g('hbHide', []), P = (feedData && feedData.people) || []; $('hidList').innerHTML = H.length ? '<p class="h">非表示の友だち<small>トークの一覧に出さない人。押すともどります</small></p>' + H.map(k => { const x = P.find(y => y.key === k); return '<button type="button" class="hidb" data-unhid="' + esc(k) + '"><i class="pav">' + esc((x ? x.name : k).slice(0, 1)) + '</i>' + esc(x ? x.name : k) + '<em>表示する</em></button>'; }).join('') : ''; }
   $('hidList').addEventListener('click', e => { const b = e.target.closest('[data-unhid]'); if (!b) return; LS.s('hbHide', LS.g('hbHide', []).filter(k => k !== b.dataset.unhid)); hidFill(); peopleRows(); });
-  function profFill() { try { hidFill(); } catch (e) {} try { privDraw(); } catch (e) {} 
+  function profFill() { try { hidFill(); } catch (e) {} try { $('pCall').textContent = LS.g('hbCallName', '') || $('name').value.trim() || '—'; } catch (e) {} try { privDraw(); } catch (e) {} 
     const n = $('name').value.trim(), m = (feedData && feedData.me) || {};
     $('pAv').textContent = n ? n.slice(0, 1) : 'あ'; $('avRail').textContent = n ? n.slice(0, 1) : 'あ'; $('pName').textContent = n ? n + 'さん' : 'あなた（呼び名をまだ入れていません）';
     $('cPosts').textContent = m.posts || 0; $('cFollowers').textContent = m.followers || 0; $('cFollowing').textContent = m.following || 0;
@@ -2331,8 +2332,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   // 11/29 前に重なったあいさつを1つにまとめる（同じ文のあいさつは、いちばん新しいものだけ残す）
   setTimeout(() => { try { const seen = new Set(); [...document.querySelectorAll('#log .row.ob')].reverse().forEach(r => { const k = (r.querySelector('span') || r).textContent; if (seen.has(k)) r.remove(); else seen.add(k); }); } catch (e) {} }, 1500);
   function obAsk() { obWait = t => { obMe(t); obName(t); }; $('txt').placeholder = '呼び名を入れてください'; $('txt').focus(); }
-  function obName(n) { n = String(n).replace(/さん$/, '').trim().slice(0, 20); if (n && n !== $('name').value.trim()) { $('name').value = n; $('name').dispatchEvent(new Event('input')); } if (n) document.body.classList.add('logged'); $('txt').placeholder = aiboName + 'に文字でも話せます';
+  function obName(n) { n = String(n).replace(/さん$/, '').trim().slice(0, 20); if (n) callSet(n); if (n && !$('name').value.trim()) { const nm = n; setTimeout(() => obSay('プロフィールの名前（ほかの人に見える名前）も「' + nm + '」にする？', [['「' + nm + '」にする', () => { $('name').value = nm; $('name').dispatchEvent(new Event('input')); }], ['別の名前にする', () => $('pEdit').click()]]), 300); }   /* 11/30 答えは「ハタボーイが呼ぶ名前」だけ。プロフィールの名前は、本人がボタンで決めたときだけ（勝手につけない） */ if (n) document.body.classList.add('logged'); $('txt').placeholder = aiboName + 'に文字でも話せます';
     setTimeout(() => obArea(n), 450); }
+  function callSet(n) { n = String(n || '').replace(/さん$/, '').trim().slice(0, 20); LS.s('hbCallName', n); try { $('pCall').textContent = n || ($('name').value.trim() || '—'); } catch (e) {} }
   function obArea(n) { obWait = null; const b = AREAS.map(a => [a[0], () => obPick(a)]); b.push(['ひみつ', () => { LS.s('hbArea', '-'); obEnd(); }]);
     setTimeout(() => obSay((n ? n + 'さん、よろしくね！' : 'うん、あとでも大丈夫。') + 'どのあたりに住んでる？地域の名前だけでいいよ（住所は聞かないよ）。話し方を合わせるね。', b), 250); }
   function obPick(a) { LS.s('hbArea', a[0]); if (!a[1]) { LS.s('hbHogen', 0); return obEnd(); }
@@ -3319,7 +3321,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   // 11/29 トークの右上は LINE のように「電話」と「≡」だけ。≡に、下書き・グループ・声で聴く・案内役をまとめる
   // スマホ：人とのトークは、いちばん上の段の下から（ホーム・おまかせ・プロフィールがどの画面でも押せるように）
   try { new MutationObserver(() => { try { htopSync(); } catch (e) {} }).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}   /* 11/30 人の部屋を閉じたら、上の名前もすぐもどす */
-  function tlCurSync() { const open = !$('dmSheet').hidden || lastSub === 'dm'; document.querySelectorAll('#tlPeople .tl[data-dm],#tlTeams [data-team]').forEach(b => { const k = b.dataset.dm || ('g:' + b.dataset.team); b.classList.toggle('cur', open && k === dmWith); }); }   /* 11/30 色がつくのは「いま開いている人」だけ（ピン留めは📌だけ） */
+  function tlCurSync() { const open = (!$('dmSheet').hidden || lastSub === 'dm') && (wide() || curPane !== 'talk');   /* 11/30 スマホでホーム（トーク一覧）にもどったら、だれも選ばれていない形に */ document.querySelectorAll('#tlPeople .tl[data-dm],#tlTeams [data-team]').forEach(b => { const k = b.dataset.dm || ('g:' + b.dataset.team); b.classList.toggle('cur', open && k === dmWith); }); }   /* 11/30 色がつくのは「いま開いている人」だけ（ピン留めは📌だけ） */
   function htopSync() { try { tlCurSync(); } catch (e) {} const t = (!wide() && $('dots') && $('dots').offsetParent) ? $('dots') : (document.querySelector('#hdr .top') || document.querySelector('.top')); if (!t) return; document.documentElement.style.setProperty('--htop', Math.round(t.getBoundingClientRect().bottom) + 'px'); document.body.classList.toggle('dmopen', !$('dmSheet').hidden); try { $('hTitleDmN').textContent = $('dmName').textContent; $('hTitleDmS').textContent = $('dmSub').textContent; $('hTitleDmAv').textContent = $('dmAv').textContent; } catch (e) {} }
   new MutationObserver(htopSync).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', htopSync); setTimeout(htopSync, 500);
   $('dmMenu').onclick = e => { e.stopPropagation(); let k = $('dmMenuBox'); if (k) { k.remove(); return; } const pk = $('callPick'); if (pk) pk.remove();
@@ -3358,8 +3360,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   // 11/28 トークをつくるもの（新しいトーク・友だち追加・グループ・愛棒を渡す）は、トークの＋から。パソコンの右上の＋は、それ以外（投稿・たたき台・愛棒の追加）
   $('tlAdd').onclick = e => { e.stopPropagation(); $('avMenu').hidden = true; const m = $('cMenu2'), open = !m.hidden && m.classList.contains('mtalk'); m.classList.add('mtalk'); m.classList.remove('mrest'); m.hidden = open; if (open) return;
     const r = $('tlAdd').getBoundingClientRect(); m.style.top = Math.round(r.bottom + 6) + 'px'; m.style.left = Math.round(Math.min(r.left, innerWidth - 272)) + 'px'; m.style.right = 'auto'; };
-  $('pNameEd').onclick = () => $('pEdit').click();   /* 11/30 アイコンを押したらすぐ、名前のとなりで呼び名を変えられる */
-  $('pEdit').onclick = () => { const n = prompt('呼び名を変える（ほかの人が使っている呼び名は使えません）', $('name').value.trim()); if (n && n.trim()) { $('name').value = n.trim().slice(0, 20); $('name').dispatchEvent(new Event('input')); profFill(); } };
+  $('pNameEd').onclick = () => $('pEdit').click();
+  $('pCallEd').onclick = () => { const n = prompt('ハタボーイが呼ぶ名前（プロフィールの名前は変わりません）', LS.g('hbCallName', '') || $('name').value.trim()); if (n !== null) callSet(n); };   /* 11/30 アイコンを押したらすぐ、名前のとなりで呼び名を変えられる */
+  $('pEdit').onclick = () => { const n = prompt('プロフィールの名前を変える（ほかの人が使っている名前は使えません。ハタボーイが呼ぶ名前は別です）', $('name').value.trim()); if (n && n.trim()) { $('name').value = n.trim().slice(0, 20); $('name').dispatchEvent(new Event('input')); profFill(); } };
   $('toTalk').onclick = () => { if (wide()) $('lcol').scrollIntoView({ behavior: 'smooth' }); else sub('thread'); $('log').scrollTop = 1e9; };
   $('capBtn').onclick = () => { $('cap').classList.toggle('off'); $('capBtn').classList.toggle('off'); };
   let muted = false;
