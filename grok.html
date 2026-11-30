@@ -999,8 +999,8 @@ body.feedfs #feed > .dash{display:none}
 .pfhead{display:flex;align-items:center;gap:12px;margin:4px 0 12px}.pfhead .pav{width:56px;height:56px;font-size:24px}.pfhead b{display:block;font-size:18px}.pfhead small{color:var(--sub)}
 .pfacts{display:flex;gap:8px;margin-bottom:8px}.pfacts .postbtn{flex:1;margin:0}.pfacts .ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 
-/* 11/30 スマホ：左の帯（AIBOT の列）はなし。愛棒はトーク一覧のいちばん上に。使い方・おまかせ・プロフィールは右上（パソコンは左下のまま） */
-@media (max-width:899px){ #pane-talk > #rail{display:none !important} #pane-talk{padding-left:16px !important}
+/* 11/30 スマホ：左の帯（AIBOT の列）はトークの一覧のときだけ（部屋の中には出さない）。プロフィールは右上なので、帯の下には出さない */
+@media (max-width:899px){ #tlAibos{display:none !important}
   .tlab .tlai{width:44px;height:44px;flex:0 0 44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-style:normal;background:#1a2340;color:#fff;font-size:18px}.tlab .tlai img,.tlab .tlai svg{width:100%;height:100%;object-fit:cover} }
 
 /* 11/30 ホームのタイルを8つ（4列×2段）：ガチャ・育てる・作る・送る・ご縁マップ・コミュニティ・愛祭・マーケット */
@@ -2282,7 +2282,8 @@ body.feedfs #feed > .dash{display:none}
   $('hjGo').onclick = () => { const n = $('hjName').value.trim().slice(0, 20); if (!n || !hjA) return; if (n !== $('name').value.trim()) { $('name').value = n; $('name').dispatchEvent(new Event('input')); }
     LS.s('hbArea', hjA); const f = AREAS.find(x => x[0] === hjA); LS.s('hbHogen', f ? f[1] : 0); $('hajime').hidden = true; document.body.classList.add('logged'); try { helloSync(); } catch (e) {} if (ws && ready) sendRole(); if (hjNext) hjNext(); };
   (async () => {
-    const j = await api('/grok/me', {}).catch(() => ({})); mePro = j.login ? !!j.pro : null; window.__komugi = !!j.komugi; if (j.komugi && !LS.g('hbKomugiSet', 0)) { LS.s('hbKomugiSet', 1); LS.s('hbMainLook', { img: 'komugi_face.jpg' }); try { mainFaceSync(); } catch (e) {} api('/grok/name', { aibo: 'コムギ' }).then(r => { if (r.ok) { aiboName = r.aibo || 'コムギ'; try { nameSync(); } catch (e) {} } }).catch(() => {}); }   /* 11/30 コムギの持ち主（マー君のメール）で入ったら、はじめの1回だけ自分の愛棒をコムギに。あとはキャラの画面で変えられる */ window.__camp = j.campaign; try { campBanner(j.campaign); } catch (e) {}
+    const j = await api('/grok/me', {}).catch(() => ({})); mePro = j.login ? !!j.pro : null; window.__komugi = !!j.komugi; if (j.login && !j.komugi && LS.g('hbKomugiSet', 0)) { LS.s('hbKomugiSet', 0); const m = LS.g('hbMainLook', null); if (m && m.img === 'komugi_face.jpg') { try { localStorage.removeItem('hbMainLook'); } catch (e) {} try { mainFaceSync(); } catch (e) {} } api('/grok/name', { aibo: 'ハタボーイ' }).then(r => { if (r.ok) { aiboName = 'ハタボーイ'; try { nameSync(); } catch (e) {} } }).catch(() => {}); }   /* まちがってコムギになった人は、ハタボーイにもどす */
+    if (j.komugi && !LS.g('hbKomugiSet', 0)) { LS.s('hbKomugiSet', 1); LS.s('hbMainLook', { img: 'komugi_face.jpg' }); try { mainFaceSync(); } catch (e) {} api('/grok/name', { aibo: 'コムギ' }).then(r => { if (r.ok) { aiboName = r.aibo || 'コムギ'; try { nameSync(); } catch (e) {} } }).catch(() => {}); }   /* 11/30 コムギの持ち主（マー君のメール）で入ったら、はじめの1回だけ自分の愛棒をコムギに。あとはキャラの画面で変えられる */ window.__camp = j.campaign; try { campBanner(j.campaign); } catch (e) {}
     if (GAPP && j.need && !j.login) { giftRow(); return; }   // 11/29 アプリに入れたあと：ふつうの画面。トークに送った人（の愛棒）が出る。ログインはまだしなくていい
     if (GONLY && j.login) document.body.classList.add('giftg');   // 愛棒だけ：ログインしている人にも、このページだけ
     if (j.need && !j.login && j.gift) { document.body.classList.add('giftg'); setTimeout(() => note('ログインなしで、お試しで話せます（声は1日' + ((j.giftLeft || {}).sessions || 3) + '回まで）。会話を残す・友だちになるには、右上からログインしてください'), 2500); return; }   // 11/29 送られた愛棒は、ログインなしでまず話せる
