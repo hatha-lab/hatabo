@@ -31,7 +31,7 @@ html.light .cmenu2{background:var(--card2) !important;color:var(--ink)}
 html.light .cmenu2 button:hover{background:var(--card2) !important;color:var(--ink)}
 html.light .hav{background:var(--card2) !important;color:var(--ink)}
 html.light .ftoast{background:var(--card2) !important;color:var(--ink)}
-html.light .tl.pin{background:var(--card2) !important;color:var(--ink)}
+html.light .tl.cur{background:var(--card2) !important;color:var(--ink)}
 html.light .mkft button{background:var(--card2) !important;color:var(--ink)}
 html.light .mkcu{background:var(--card2) !important;color:var(--ink)}
 html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
@@ -161,7 +161,7 @@ html.light .mkcu{background:linear-gradient(135deg,#dfe7ff,#ece4ff);color:#15182
 html.light .mkft button{background:#eef2ff;color:var(--ink)}
 html.light .avmenu p, html.light .cmenu2 p, html.light .cmenu2 i{color:var(--sub)}
 html.light .hello b{color:var(--ink)}
-html.light .tl.pin{background:#e6ecff}
+html.light .tl.cur{background:#e6ecff}
 html.light .logo span{color:var(--ink) !important;-webkit-text-fill-color:var(--ink);background:none !important;text-shadow:none !important}
 html.light .bnr, html.light .bnr h3, html.light .bnr b{color:#f2f4fa}html.light .bnr p, html.light .bnr small{color:#c3cad8}
 html.light .avmenu .danger, html.light .avmenu .danger i{color:#c62f3e}
@@ -687,7 +687,7 @@ body.feedfs #feed > .dash{display:none}
 .tlw.sl .tlact.l{display:flex;background:#3b6cf6;justify-content:flex-start}.tlw.sr .tlact.r{display:flex;background:#6b7280;justify-content:flex-end}
 /* 11/29 トークの一覧を LINE くらいの細さに（1画面に入る数をふやす）。お店・公式も友だちと同じ一覧に */
 #pane-talk .tl{padding:6px 2px;gap:11px;margin-bottom:0} #pane-talk .tl .pl{width:44px;height:44px;flex:0 0 44px;font-size:18px} #pane-talk .tl b{font-size:15px;font-weight:600} #pane-talk .tl small{font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #pane-talk .tl span{gap:1px} #pane-talk .tlw{border-radius:10px} #pane-talk .sub2{margin:8px 0 0}
-.tl.pin{background:#10162a}.tl .pinm{margin-left:auto;font-style:normal;font-size:13px;opacity:.85}
+.tl.cur{background:#10162a;box-shadow:inset 3px 0 0 #3b6cf6}.tl .pinm{margin-left:auto;font-style:normal;font-size:13px;opacity:.85}
 .swn{font-size:11px;text-align:center;margin-top:6px}
 .mkft{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:6px 0 4px}
 .mkft button{border:1px solid #3b6cf6;background:linear-gradient(160deg,#16204a,#0d1222);color:var(--ink);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:0}
@@ -1442,7 +1442,7 @@ body.feedfs #feed > .dash{display:none}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'a9da3955e5c0';
+  { const HB_BUILD = 'e86a4b05e6c2';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2021,7 +2021,7 @@ body.feedfs #feed > .dash{display:none}
     $('peopleList').innerHTML = P.length ? P.map(x => '<div class="prow"><i class="pav">' + esc(x.name.slice(0, 1)) + '</i><span>' + esc(x.name) + (x.followsMe ? '<small>あなたをフォロー</small>' : '') + '</span><button type="button" class="fol' + (x.follow ? ' on' : '') + '" data-fol="' + esc(x.key) + '">' + (x.follow ? 'フォロー中' : 'フォロー') + '</button></div>').join('') : '<p class="note">まだ投稿した人がいません。投稿した人がここに出ます。</p>';
     const F = P.filter(x => x.talk || (x.follow && x.followsMe));
     const PIN = LS.g('hbPin', []), HID = LS.g('hbHide', []), G = F.filter(x => !HID.includes(x.key)).sort((a, b) => (PIN.includes(b.key) ? 1 : 0) - (PIN.includes(a.key) ? 1 : 0));
-    $('tlPeople').innerHTML = G.length ? G.map(x => { const pn = PIN.includes(x.key); return '<div class="tlw" data-k="' + esc(x.key) + '"><div class="tlact l"><b>' + (pn ? 'ピン留め\nはずす' : 'ピン留め') + '</b></div><div class="tlact r"><b>非表示</b></div><button class="tl' + (pn ? ' pin' : '') + '" type="button" data-dm="' + esc(x.key) + '" data-nm="' + esc(x.name) + '"><i class="pl">' + esc(x.name.slice(0, 1)) + '</i><span><b>' + esc(x.name) + ' <small>' + (x.follow && x.followsMe ? 'ご縁' : '友だち') + '</small></b><small>トークを開く</small></span>' + (pn ? '<em class="pinm">📌</em>' : '') + '</button></div>'; }).join('') + (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '') + '<p class="note swn">右にスワイプでピン留め、左にスワイプで非表示</p>' : (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '<p class="note">検証ページに来た人が、ここに友だちとして並びます。</p>');   // ぜんぶ非表示にしても、もどせるように
+    $('tlPeople').innerHTML = G.length ? G.map(x => { const pn = PIN.includes(x.key); return '<div class="tlw" data-k="' + esc(x.key) + '"><div class="tlact l"><b>' + (pn ? 'ピン留め\nはずす' : 'ピン留め') + '</b></div><div class="tlact r"><b>非表示</b></div><button class="tl' + (pn ? ' pin' : '') + '" type="button" data-dm="' + esc(x.key) + '" data-nm="' + esc(x.name) + '"><i class="pl">' + esc(x.name.slice(0, 1)) + '</i><span><b>' + esc(x.name) + ' <small>' + (x.follow && x.followsMe ? 'ご縁' : '友だち') + '</small></b><small>トークを開く</small></span>' + (pn ? '<em class="pinm">📌</em>' : '') + '</button></div>'; }).join('') + (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '') + '<p class="note swn">右にスワイプでピン留め、左にスワイプで非表示</p>' : (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '<p class="note">検証ページに来た人が、ここに友だちとして並びます。</p>'); try { tlCurSync(); } catch (e) {}   // ぜんぶ非表示にしても、もどせるように
     tlSwipe();
   }
 
@@ -2140,7 +2140,7 @@ body.feedfs #feed > .dash{display:none}
     if (memo) { if (k === 'hbLog') setTimeout(() => artCard(memo), 0); else { try { const tmp = document.createElement('div'); tmp.innerHTML = localStorage.getItem('hbLog') || ''; const c = document.createElement('button'); c.type = 'button'; c.className = 'artcard'; c.dataset.art = memo.id; c.innerHTML = '<i>📝</i><span><b>' + esc(memo.title) + '</b><small>メモ・押すと開く</small></span>'; tmp.appendChild(c); localStorage.setItem('hbLog', tmp.innerHTML); } catch (e) {} } }
     logKey0 = k; let h = ''; try { h = localStorage.getItem(k) || ''; } catch (e) {} $('log').innerHTML = h; $('log').scrollTop = 1e9; rows = { me: null, hb: null }; return !h; }
   function toHataboy() { logSwap(null); setPartner(mainFace(), ''); if (curBot) { curBot = null; sendRole(); } tab('chat'); }
-  let lastSub = 'aibo'; const subSet = v => { lastSub = v; document.body.classList.toggle('subdm', v === 'dm' && !wide()); };   // 11/30 いま選んでいる相手（上のまん中の名前）：人なら Chat はその人の部屋、Feed はその人の投稿
+  let lastSub = 'aibo'; const subSet = v => { lastSub = v; document.body.classList.toggle('subdm', v === 'dm' && !wide()); try { tlCurSync(); } catch (e) {} };   // 11/30 いま選んでいる相手（上のまん中の名前）：人なら Chat はその人の部屋、Feed はその人の投稿
   function openBot(x) { subSet('aibo'); const fresh = logSwap(x); curBot = x; sendRole(); setPartner(x.off ? '<img src="hathabo-emblem-w.webp" alt="" class="offimg">' : look(x), x.name); if (fresh) plugGuide(x.role, x.name); else $('log').querySelectorAll('.pcard').forEach((c, i) => { if (i) c.remove(); }); /* 11/29 つなぐ案内は、はじめて開いたときに1回だけ（前に増えた分も1つにまとめる） */ tab('chat'); rows = { me: null, hb: null }; if (fresh) { const d = document.createElement('div'); d.className = 'row hb'; d.innerHTML = '<b></b><span></span>'; d.lastChild.textContent = (x.off ? 'HATHABO 公式です。お店・宿・会社向けの HATHABO ACE をご案内しています。受付や予約、営業のお問い合わせを、役割つきの愛棒が24時間対応します。お店やお仕事のことで、お困りのことはありますか？（ふだんのおしゃべりや相談は、あなたの愛棒のハタボーイにどうぞ）' : 'はじめまして、' + x.name + 'です。' + x.role + 'のことなら、まかせてください。何からはじめましょう？'); $('log').appendChild(d); if (x.role === 'スタンプ工房' || (x.cu && x.cu.stamp)) stampCard(); } $('log').scrollTop = 1e9; const t = $('txt'); if (t) { t.value = ''; t.placeholder = x.name + 'に文字でも話せます'; } }
   $('mkBot').onclick = () => { mk.v = 1; mk.sp = 1; mk.ho = myHogen(); mk.cu = {}; mk.pay = 'pt'; $('mkCu').hidden = true; $('mkCuBtn').classList.remove('open'); mkG = ""; mkFill(); openSheet('mkSheet'); };
   // 11/29 議事録は、専用の愛棒を作らず、いちばん上の自分の愛棒がとる（ふだんはハタボーイ）。ほかの愛棒と話していても、そこにもどってから
@@ -3190,7 +3190,8 @@ body.feedfs #feed > .dash{display:none}
   // 11/29 トークの右上は LINE のように「電話」と「≡」だけ。≡に、下書き・グループ・声で聴く・案内役をまとめる
   // スマホ：人とのトークは、いちばん上の段の下から（ホーム・おまかせ・プロフィールがどの画面でも押せるように）
   try { new MutationObserver(() => { try { htopSync(); } catch (e) {} }).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}   /* 11/30 人の部屋を閉じたら、上の名前もすぐもどす */
-  function htopSync() { const t = (!wide() && $('dots') && $('dots').offsetParent) ? $('dots') : (document.querySelector('#hdr .top') || document.querySelector('.top')); if (!t) return; document.documentElement.style.setProperty('--htop', Math.round(t.getBoundingClientRect().bottom) + 'px'); document.body.classList.toggle('dmopen', !$('dmSheet').hidden); try { $('hTitleDmN').textContent = $('dmName').textContent; $('hTitleDmS').textContent = $('dmSub').textContent; $('hTitleDmAv').textContent = $('dmAv').textContent; } catch (e) {} }
+  function tlCurSync() { const open = !$('dmSheet').hidden || lastSub === 'dm'; document.querySelectorAll('#tlPeople .tl[data-dm],#tlTeams [data-team]').forEach(b => { const k = b.dataset.dm || ('g:' + b.dataset.team); b.classList.toggle('cur', open && k === dmWith); }); }   /* 11/30 色がつくのは「いま開いている人」だけ（ピン留めは📌だけ） */
+  function htopSync() { try { tlCurSync(); } catch (e) {} const t = (!wide() && $('dots') && $('dots').offsetParent) ? $('dots') : (document.querySelector('#hdr .top') || document.querySelector('.top')); if (!t) return; document.documentElement.style.setProperty('--htop', Math.round(t.getBoundingClientRect().bottom) + 'px'); document.body.classList.toggle('dmopen', !$('dmSheet').hidden); try { $('hTitleDmN').textContent = $('dmName').textContent; $('hTitleDmS').textContent = $('dmSub').textContent; $('hTitleDmAv').textContent = $('dmAv').textContent; } catch (e) {} }
   new MutationObserver(htopSync).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', htopSync); setTimeout(htopSync, 500);
   $('dmMenu').onclick = e => { e.stopPropagation(); let k = $('dmMenuBox'); if (k) { k.remove(); return; } const pk = $('callPick'); if (pk) pk.remove();
     const hasGuide = !!(tbGet()[dmWith]); k = document.createElement('div'); k.id = 'dmMenuBox'; k.className = 'cmenu2';
