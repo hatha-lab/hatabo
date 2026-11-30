@@ -1043,6 +1043,7 @@ body.feedfs #feed > .dash{display:none}
 
 @media (min-width:900px){#pane-thr{display:none !important}}
 @media (max-width:899px){#pane-thr{padding:calc(var(--hh,118px) + 8px) 16px 24px !important;overflow-y:auto}#pane-thr .thrh{margin:0 0 6px}#pane-thr .thrh b{display:block;font-size:17px}#pane-thr .thrh small{color:var(--sub);font-size:12.5px}}
+.tl .unr{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b5c;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}.tl .pinm+.unr{margin-left:6px}
 </style>
 </head>
 <body>
@@ -1442,7 +1443,7 @@ body.feedfs #feed > .dash{display:none}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '6295c44bcfa6';
+  { const HB_BUILD = '0603bf1d19b3';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1857,6 +1858,18 @@ body.feedfs #feed > .dash{display:none}
     if (j.posts) { feedData = j; feedAt = Date.now(); feedShown = feedSig(); } renderFeed(j.posts ? '' : 'Feed を読めませんでした（' + (j.error || j.status || '') + '）');
     peopleRows(); profFill(); try { frNotify(); } catch (e) {}
   }
+  // 11/30 未読：トークの一覧に数（赤い丸）、Talk に赤い点、ホーム画面のアイコンに数。新しく届いたら上にお知らせ（その人の部屋を開いていないとき）
+  let UNR = { keys: {}, total: 0 };
+  function unrPaint() { document.querySelectorAll('#tlPeople .tl[data-dm],#tlTeams [data-team]').forEach(b => { const k = b.dataset.dm || ('g:' + b.dataset.team), u = UNR.keys[k]; let e = b.querySelector('.unr'); if (u && !(k === dmWith && !$('dmSheet').hidden)) { if (!e) { e = document.createElement('em'); e.className = 'unr'; b.appendChild(e); } e.textContent = u.n > 99 ? '99+' : u.n; const sm = b.querySelector('span > small'); if (sm) { if (!sm.dataset.o) sm.dataset.o = sm.textContent; sm.textContent = u.last; } } else { if (e) e.remove(); const sm = b.querySelector('span > small'); if (sm && sm.dataset.o) { sm.textContent = sm.dataset.o; delete sm.dataset.o; } } });
+    const d = document.querySelector('.dots [data-p="talk"]'); if (d) d.classList.toggle('newdot', UNR.total > 0 || d.classList.contains('newdot') && curPane !== 'talk');
+    try { if (navigator.setAppBadge) (UNR.total > 0 ? navigator.setAppBadge(UNR.total) : navigator.clearAppBadge()); } catch (e) {} }
+  async function unrLoad() { if (document.visibilityState !== 'visible' || !$('name').value.trim()) return; const P = ((feedData && feedData.people) || []).filter(x => x.talk || (x.follow && x.followsMe)).map(x => x.key);
+    const j = await api('/grok/unread', { with: P }).catch(() => null); if (!j || !j.keys) return; const old = UNR.keys; UNR = j;
+    for (const [k, u] of Object.entries(j.keys)) if ((!old[k] || u.at > old[k].at) && !(k === dmWith && !$('dmSheet').hidden) && unrLoad.n) { const nm = k.startsWith('g:') ? ((teams.find(t => 'g:' + t.id === k) || {}).title || 'グループ') : (u.name || k); msgToast(k, nm, u.last); break; }
+    unrLoad.n = 1; unrPaint(); }
+  function msgToast(key, name, text) { const t = document.createElement('button'); t.type = 'button'; t.className = 'ftoast'; t.innerHTML = '<i class="pav">' + esc(String(name).slice(0, 1)) + '</i><span><b>' + esc(name) + '</b><small>' + esc(text) + '</small></span>';
+    t.onclick = () => { t.remove(); document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); openDm(key, name); }; document.body.appendChild(t); setTimeout(() => t.classList.add('in'), 20); setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, 6000); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
+  setTimeout(unrLoad, 4000); setInterval(unrLoad, 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(unrLoad, 800); });
   // 友だちが増えたら：画面の上にお知らせ（押すとその人とのトーク）＋ Talk に赤い点
   function fToast(key, name) { const t = document.createElement('button'); t.type = 'button'; t.className = 'ftoast'; t.innerHTML = '<i class="pav">' + esc(String(name).slice(0, 1)) + '</i><span><b>' + esc(name) + 'さんと友だちになりました</b><small>押すとトークを開きます</small></span>';
     t.onclick = () => { t.remove(); document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); openDm(key, name); }; document.body.appendChild(t); setTimeout(() => t.classList.add('in'), 20); setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, 7000);
@@ -2015,6 +2028,7 @@ body.feedfs #feed > .dash{display:none}
   let teams = [];
   async function teamsLoad() { const j = await api('/grok/teams', {}).catch(() => ({})); teams = j.teams || [];
     $('tlTeams').innerHTML = teams.map(t => '<button class="tl tteam" type="button" data-team="' + esc(t.id) + '"><i class="pl tg">👥</i><span><b>' + esc(t.title) + ' <small>グループ・' + t.members.length + '人</small></b><small>' + esc(t.members.filter(m => m.joined).map(m => m.name).join('・')) + '</small></span></button>').join('');
+    try { unrPaint(); } catch (e) {}
     if (teams.length) loadFeed(true).catch(() => {}); }
   $('tlTeams').addEventListener('click', e => { const b = e.target.closest('[data-team]'); if (b) { const t = teams.find(x => x.id === b.dataset.team); if (t) openDm('g:' + t.id, t.title); } });
   setTimeout(() => teamsLoad(), 2500); setInterval(() => { if (!document.hidden) teamsLoad(); }, 60000);
@@ -2023,7 +2037,7 @@ body.feedfs #feed > .dash{display:none}
     $('peopleList').innerHTML = P.length ? P.map(x => '<div class="prow"><i class="pav">' + esc(x.name.slice(0, 1)) + '</i><span>' + esc(x.name) + (x.followsMe ? '<small>あなたをフォロー</small>' : '') + '</span><button type="button" class="fol' + (x.follow ? ' on' : '') + '" data-fol="' + esc(x.key) + '">' + (x.follow ? 'フォロー中' : 'フォロー') + '</button></div>').join('') : '<p class="note">まだ投稿した人がいません。投稿した人がここに出ます。</p>';
     const F = P.filter(x => x.talk || (x.follow && x.followsMe));
     const PIN = LS.g('hbPin', []), HID = LS.g('hbHide', []), G = F.filter(x => !HID.includes(x.key)).sort((a, b) => (PIN.includes(b.key) ? 1 : 0) - (PIN.includes(a.key) ? 1 : 0));
-    $('tlPeople').innerHTML = G.length ? G.map(x => { const pn = PIN.includes(x.key); return '<div class="tlw" data-k="' + esc(x.key) + '"><div class="tlact l"><b>' + (pn ? 'ピン留め\nはずす' : 'ピン留め') + '</b></div><div class="tlact r"><b>非表示</b></div><button class="tl' + (pn ? ' pin' : '') + '" type="button" data-dm="' + esc(x.key) + '" data-nm="' + esc(x.name) + '"><i class="pl">' + esc(x.name.slice(0, 1)) + '</i><span><b>' + esc(x.name) + ' <small>' + (x.follow && x.followsMe ? 'ご縁' : '友だち') + '</small></b><small>トークを開く</small></span>' + (pn ? '<em class="pinm">📌</em>' : '') + '</button></div>'; }).join('') + (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '') + '<p class="note swn">右にスワイプでピン留め、左にスワイプで非表示</p>' : (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '<p class="note">検証ページに来た人が、ここに友だちとして並びます。</p>'); try { tlCurSync(); } catch (e) {}   // ぜんぶ非表示にしても、もどせるように
+    $('tlPeople').innerHTML = G.length ? G.map(x => { const pn = PIN.includes(x.key); return '<div class="tlw" data-k="' + esc(x.key) + '"><div class="tlact l"><b>' + (pn ? 'ピン留め\nはずす' : 'ピン留め') + '</b></div><div class="tlact r"><b>非表示</b></div><button class="tl' + (pn ? ' pin' : '') + '" type="button" data-dm="' + esc(x.key) + '" data-nm="' + esc(x.name) + '"><i class="pl">' + esc(x.name.slice(0, 1)) + '</i><span><b>' + esc(x.name) + ' <small>' + (x.follow && x.followsMe ? 'ご縁' : '友だち') + '</small></b><small>トークを開く</small></span>' + (pn ? '<em class="pinm">📌</em>' : '') + '</button></div>'; }).join('') + (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '') + '<p class="note swn">右にスワイプでピン留め、左にスワイプで非表示</p>' : (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '<p class="note">検証ページに来た人が、ここに友だちとして並びます。</p>'); try { tlCurSync(); } catch (e) {} try { unrPaint(); } catch (e) {}   // ぜんぶ非表示にしても、もどせるように
     tlSwipe();
   }
 
@@ -3106,7 +3120,7 @@ body.feedfs #feed > .dash{display:none}
   }
   function dmPlace() { const d = $('dmSheet'), c = $('pane-chat'); if (!d || !c) return; if (wide()) { if (d.parentNode !== c) c.appendChild(d); } else if (d.parentNode !== document.body) document.body.appendChild(d); }   // 11/29 PC はまん中、スマホはいままでどおり全画面
   addEventListener('resize', () => { try { dmPlace(); } catch (e) {} });
-  function openDm(key, name) { dmPlace();
+  function openDm(key, name) { try { if (UNR.keys[key]) { UNR.total -= UNR.keys[key].n; delete UNR.keys[key]; setTimeout(unrPaint, 50); } } catch (e) {} dmPlace();
     dmWith = key; dmName = name; $('dmName').textContent = name; { const P = (feedData && feedData.people) || [], x = P.find(y => y.key === key), t = key.startsWith('g:') && teams.find(y => 'g:' + y.id === key); $('dmSub').textContent = t ? 'グループ・' + t.members.length + '人' : x && x.follow && x.followsMe ? 'ご縁' : '友だち'; }
     document.body.classList.toggle('dmgroup', key.startsWith('g:')); $('dmAv').textContent = $('dmAv2').textContent = name.slice(0, 1); $('dmVoiceL').textContent = name + 'さんの声を聴く';
     $('dmLog').innerHTML = ''; dmTh = 0; $('dmThBar').hidden = true; dmNear = true; dmSeen = 0; dmJN = 0; $('dmDraftTxt').value = ''; dmTab('talk'); try { dmSegGo('talk'); } catch (e) {} subSet('dm'); $('dmSheet').hidden = false; try { htopSync(); } catch (e) {} dmLoad(); try { dmGuide(); } catch (e) {} if (wide()) { if (!$('artBody').dataset.id) artFolder(); else sideShow('panel'); } clearInterval(dmTimer); dmTimer = setInterval(() => { if ($('dmSheet').hidden) clearInterval(dmTimer); else dmLoad(); }, 5000);
