@@ -10,7 +10,7 @@ self.addEventListener('push', e => {
     icon: 'https://www.hatha-lab.com/icon-192.png',
     tag: d.tag || 'inbox',
     renotify: true,
-    data: { url: d.url || '', page: d.page || 'inbox', from: d.from || '', callUrl: d.callUrl || '' },
+    data: { url: d.url || '', page: d.page || 'inbox', from: d.from || '', callUrl: d.callUrl || '', grok: !!d.grok },
     // 11/23 電話：音を消さない（silent:false）・押すまで出しっぱなし・同じ tag でも鳴らしなおす。
     // iPhone（ホーム画面に置いたハタボ）は、ふつうの通知音が1回鳴るだけ（着信音のように鳴り続ける・ふるえる指定は iOS が無視する）。
     // LINEのミニアプリだけを使っている人には、この通知は届かない（ウェブの通知は、ホーム画面に置いたハタボだけ）
@@ -25,6 +25,13 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const scope = self.registration.scope, d = e.notification.data || {};
+  if (d.grok) {   // 11/30 HATHABO（grok.html）：開いている grok.html があれば、その中で相手の部屋（電話なら着信）を開く。なければ開く
+    const u = String((d.tag === 'call' || /ring=1/.test(d.callUrl)) && d.callUrl ? d.callUrl : d.url || scope + 'grok.html');
+    return e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+      for (const c of cs) if (/grok\.html/.test(c.url)) { c.postMessage({ type: 'grokopen', url: u }); return c.focus(); }
+      return self.clients.openWindow(u.startsWith(scope) ? u : scope + 'grok.html');
+    }));
+  }
   const url = String(d.url || '').startsWith(scope) ? d.url : scope + '?page=' + (d.page || 'inbox');
   if (d.callUrl && String(d.callUrl).startsWith(scope)) {   // 電話：開いているハタボがあれば、その中で出る。なければ電話の画面を開く
     return e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
