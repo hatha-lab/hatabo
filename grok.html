@@ -1466,7 +1466,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '94133c0bbc78';
+  { const HB_BUILD = '7626c187bdb8';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1871,7 +1871,8 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   if (GQ.get('a') && !GQ.get('f')) { try { localStorage.setItem('hbGiftA', GQ.get('a')); } catch (e) {} }
   const GA = GQ.get('a') || (STANDALONE ? (localStorage.getItem('hbGiftA') || '') : ''), GONLY = !!GQ.get('a') && !GQ.get('f'), GAPP = STANDALONE && !GQ.get('a') && !!GA;   // GAPP：アプリに入れたあと（ふつうの画面に、送った人がトークに出る）
   let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });   // 11/29 送られた愛棒のURL：ログインなしでも、まずその愛棒と話せる
-  const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim(), call: (() => { try { return JSON.parse(localStorage.getItem('hbCallName')) || ''; } catch (e) { return ''; } })() }, GA && !WT ? { ga: GA } : {}, body)) }).then(r => r.json().catch(() => ({})).then(j => (j.status = r.status, j)));
+  const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim(), call: (() => { try { return JSON.parse(localStorage.getItem('hbCallName')) || ''; } catch (e) { return ''; } })() }, GA && !WT ? { ga: GA } : {}, body)) }).then(r => r.json().catch(() => ({})).then(j => { if (r.status === 410 && j.retired) hbRetired(); return (j.status = r.status, j); }));
+  function hbRetired() { if (hbRetired.done) return; hbRetired.done = true; try { localStorage.removeItem('liveName'); localStorage.removeItem('hbCallName'); } catch (e) {} $('name').value = ''; setTimeout(() => location.reload(), 300); }   /* 11/30 消した名前（Fgh など）がこの端末に残っていたら、捨てて開きなおす（勝手にもどらないように） */
   let feedShown = '';
   const feedSig = () => { let w = ''; try { w = dmWith || ''; } catch (e) {} return feedAt + '|' + document.body.classList.contains('dmon') + '|' + w + '|' + vis; };
   async function loadFeed(force) {
