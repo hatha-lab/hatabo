@@ -1463,7 +1463,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '75a70e25f74d';
+  { const HB_BUILD = 'f570676a096a';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3195,16 +3195,16 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function dmTab(t) { document.querySelectorAll('#dmTabs button').forEach(b => b.classList.toggle('on', b.dataset.dt === t)); $('dmTalk').hidden = t !== 'talk'; $('dmDraft').hidden = t !== 'draft'; }
   document.querySelectorAll('#dmTabs button').forEach(b => b.onclick = () => dmTab(b.dataset.dt));
   /* 11/30 トークの音：送ったら「ポッ」、届いたら「ピコン」（LINE のように）。iPhone は一度さわったあとから鳴らせる */
-  let SFX = null; const sfxCtx = () => { try { if (!SFX) SFX = new (window.AudioContext || window.webkitAudioContext)(); if (SFX.state === 'suspended') SFX.resume(); } catch (e) {} return SFX; };
-  addEventListener('touchend', () => sfxCtx(), { once: true, passive: true }); addEventListener('click', () => sfxCtx(), { once: true });
-  function sfx(kind) { if (LS.g('hbSfxOff', 0)) return; const C = sfxCtx(); if (!C) return;
-    const tone = (f0, f1, t, dur, vol, type) => { const o = C.createOscillator(), g = C.createGain(), lp = C.createBiquadFilter(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur * .7); lp.type = 'lowpass'; lp.frequency.value = 4200; o.connect(lp); lp.connect(g); g.connect(C.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.start(t); o.stop(t + dur + .02); };
-    try { const t = C.currentTime + .01;
-      if (kind === 'send') { tone(1500, 260, t, .14, .13); tone(3000, 520, t, .08, .025, 'triangle'); return; }   /* 送ったら「スポン」：高い音からすっと下がる＋うすい倍音 */
-      tone(1318, 0, t, .28, .07); tone(2636, 0, t, .14, .018); tone(1760, 0, t + .085, .38, .08); tone(3520, 0, t + .085, .18, .02); return;   /* 届いたら「ピコン」：ベルのような2音 */
-    } catch (e) {} return;   /* 送ったら「スポン」：高い音から下がる短い音 */
-    try { const t0 = C.currentTime + .01, N = kind === 'send' ? [[660, 0], [990, .06]] : [[1175, 0], [1568, .09]];
-    N.forEach(([f, d]) => { const o = C.createOscillator(), g = C.createGain(), t = t0 + d; o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(kind === 'send' ? .06 : .09, t + .012); g.gain.exponentialRampToValueAtTime(.0006, t + (kind === 'send' ? .12 : .22)); o.start(t); o.stop(t + .25); }); } catch (e) {} }
+  /* 11/30 iPhone で鳴らないことがあったので、音は WAV にして <audio> で鳴らす（はじめにさわったときに鳴らせる状態にする） */
+  function wavOf(parts, dur) { const sr = 22050, len = Math.floor(sr * dur), d = new Float32Array(len);
+    for (const p of parts) { const s0 = Math.floor(p.t * sr); for (let i = 0; i < sr * p.d && s0 + i < len; i++) { const t = i / sr, f = p.f1 ? p.f0 * Math.pow(p.f1 / p.f0, Math.min(1, t / (p.d * .7))) : p.f0, env = Math.min(1, t / .006) * Math.exp(-t * (p.k || 8)); p.ph = (p.ph || 0) + 2 * Math.PI * f / sr; d[s0 + i] += Math.sin(p.ph) * env * p.v; } }
+    const b = new ArrayBuffer(44 + len * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0)));
+    w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true);
+    for (let i = 0; i < len; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32000, true); const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.preload = 'auto'; return a; }
+  const SFX_A = (() => { try { return { send: wavOf([{ t: 0, d: .14, f0: 1500, f1: 260, v: .55, k: 22 }, { t: 0, d: .08, f0: 3000, f1: 520, v: .1, k: 30 }], .18), recv: wavOf([{ t: 0, d: .28, f0: 1318, v: .32, k: 10 }, { t: 0, d: .14, f0: 2636, v: .08, k: 16 }, { t: .085, d: .4, f0: 1760, v: .36, k: 7 }, { t: .085, d: .18, f0: 3520, v: .08, k: 14 }], .5) }; } catch (e) { return {}; } })();
+  const sfxUnlock = () => Object.values(SFX_A).forEach(a => { try { a.muted = true; const p = a.play(); if (p) p.then(() => { a.pause(); a.currentTime = 0; a.muted = false; }).catch(() => { a.muted = false; }); } catch (e) {} });
+  addEventListener('touchend', sfxUnlock, { once: true, passive: true }); addEventListener('click', sfxUnlock, { once: true });
+  function sfx(kind) { if (LS.g('hbSfxOff', 0)) return; const a = SFX_A[kind]; if (!a) return; try { a.muted = false; a.currentTime = 0; const p = a.play(); if (p) p.catch(() => {}); } catch (e) {} }
   $('dmF').onsubmit = e => { e.preventDefault(); const t = $('dmTxt').value.trim(); if (!t) return; $('dmTxt').value = ''; sfx('send'); dmLoad(t); };
   // 11/29 壁打ち：PC で人とのトークを開いているとき、右の愛棒に「どう返そう」を相談する。相手には届かない
   const DC_Q = { reply: '返信の案を2つ。トークで送る短い文面だけ（それぞれ1〜3文）', sum: 'このトークを3行でまとめて。相手が何を求めているかも', care: 'このトークで、返すときに気をつけることを短く3つ', next: 'このトークのあと、わたしが次にすることを短く3つ' };
@@ -3249,7 +3249,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   // かかってきた電話：ページを開いているあいだ、4秒ごとに確かめる
   setInterval(async () => { if (document.visibilityState !== 'visible' || $('callOv') || !$('name').value.trim()) return;   /* 11/30 フィードを読みこむ前でも、かかってきた電話を出す */
     const j = await api('/grok/ring', {}).catch(() => ({})); if (!j.ring) return;
-    try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} ringback(6000, true); callOpen(j.ring.url); }, 4000);   /* 11/29 かかってきたときも、やわらかいチャイム */
+    try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} ringIn(); setTimeout(ringStop, 30000); callOpen(j.ring.url); }, 4000);   /* 11/29 かかってきたときも、やわらかいチャイム */
   // 個別トークから、グループを作る（この人＋えらんだ友だち）。11/30 ほんとうに作って、グループのトークへ
   $('dmGrp').onclick = async () => { if (!feedData) { try { await loadFeed(true); } catch (e) {} } const P = ((feedData && feedData.people) || []).filter(x => x.key !== dmWith && (x.talk || (x.follow && x.followsMe)));
     const d = document.createElement('div'); d.className = 'pcard grpk'; d.innerHTML = '<b>' + esc(dmName) + 'さんと、グループを作る</b><small>いっしょに入れる友だちをえらんでください</small><div class="grpl">' + (P.length ? P.map(x => '<label><input type="checkbox" value="' + esc(x.key) + '">' + esc(x.name) + '</label>').join('') : '<small>ほかの友だちがまだいません</small>') + '</div><input class="grpt" maxlength="30" placeholder="グループの名前（なくてもOK）"><small class="grpm"></small><button type="button" class="postbtn">グループを作る</button>';
@@ -3264,7 +3264,16 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function ringback(ms, inc) { ringStop(); try { const C = ringC = new (window.AudioContext || window.webkitAudioContext)(), t0 = C.currentTime + .05, gap = inc ? 1.6 : 2.4, N = inc ? [988, 1319, 1568] : [784, 1175];
       for (let k = 0; k * gap < ms / 1000; k++) N.forEach((f, i) => { const o = C.createOscillator(), g = C.createGain(), t = t0 + k * gap + i * .16; o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .02); g.gain.exponentialRampToValueAtTime(.0008, t + .9); o.start(t); o.stop(t + 1); });
       setTimeout(() => { if (ringC === C) ringStop(); }, ms + 600); } catch (e) {} }
-  function ringStop() { try { if (ringC) ringC.close().catch(() => {}); } catch (e) {} ringC = null; }
+  function ringStop() { try { if (ringC) ringC.close().catch(() => {}); } catch (e) {} ringC = null; try { if (RING_A) { RING_A.pause(); RING_A.currentTime = 0; } } catch (e) {} }
+  /* 11/30 かかってきた電話の音：iPhone は、さわる前に作った音（AudioContext）は鳴らない。着信音を音のファイル（WAV）にして <audio> で鳴らす。はじめにさわったときに1回だけ「鳴らせる」状態にしておく */
+  const RING_A = (() => { try { const sr = 22050, notes = [[988, 0], [1319, .16], [1568, .32]], len = Math.floor(sr * 1.6), d = new Int16Array(len);
+      for (const [f, st] of notes) { const s0 = Math.floor(st * sr); for (let i = 0; i < sr * .9 && s0 + i < len; i++) { const t = i / sr, env = Math.min(1, t / .01) * Math.exp(-t * 4.5); d[s0 + i] = Math.max(-32767, Math.min(32767, d[s0 + i] + Math.sin(2 * Math.PI * f * t) * env * 9000 + Math.sin(4 * Math.PI * f * t) * env * 1800)); } }
+      const b = new ArrayBuffer(44 + len * 2), v = new DataView(b), w = (o, str) => [...str].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, len * 2, true); for (let i = 0; i < len; i++) v.setInt16(44 + i * 2, d[i], true);
+      const a = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.loop = true; a.preload = 'auto'; return a; } catch (e) { return null; } })();
+  const ringUnlock = () => { try { if (!RING_A) return; RING_A.muted = true; const p = RING_A.play(); if (p) p.then(() => { RING_A.pause(); RING_A.currentTime = 0; RING_A.muted = false; }).catch(() => { RING_A.muted = false; }); } catch (e) {} };
+  addEventListener('touchend', ringUnlock, { once: true, passive: true }); addEventListener('click', ringUnlock, { once: true });
+  function ringIn() { try { if (RING_A) { RING_A.muted = false; RING_A.currentTime = 0; const p = RING_A.play(); if (p) p.catch(() => ringback(6000, true)); return; } } catch (e) {} ringback(6000, true); }
   // 11/29 LINE のような電話の画面：相手の顔・名前・「呼び出し中…」・切るボタン。出なければ、この画面のまま相手の愛棒がお留守番で出る
   function rcOpen(name) { rcClose(); const o = document.createElement('div'); o.id = 'rcOv';
     o.innerHTML = '<div class="rcf"><i class="rcav">' + esc(String(name || '?').slice(0, 1)) + '</i><b>' + esc(name || '') + '</b><small id="rcSt">呼び出し中…</small><p id="rcCap"></p></div><div class="rcctl"><button type="button" id="rcMic"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="x" d="M4 4l16 16"/></svg></i><small>マイクをオフ</small></button><button type="button" id="rcSpk"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></i><small>スピーカーをオフ</small></button></div><div class="rcb"><button type="button" id="rcEnd" aria-label="切る"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.39.39.39 1.02 0 1.41l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85a.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></button><small>切る</small></div>';
