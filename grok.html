@@ -1610,7 +1610,7 @@ body.feedfs #feed > .dash{display:none}
       endTimer = setTimeout(() => stop('1回の上限（' + (j.maxMin || 15) + '分）になりました'), (j.maxMin || 15) * 60000);
       liveAt = lastAct = Date.now(); holdWhy = ''; $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
       rtDown = false; setTimeout(() => { if (!ready && ws) { ready = true; state('話しかけてください'); } }, 1500);   // session.updated が来ないときも、少し待ってから送りはじめる
-    } catch (e) { rtDown = true; stop(String(e.message || e)); }
+    } catch (e) { rtDown = true; const en = String((e && e.name) || ''), em = String((e && e.message) || e); stop(/NotAllowed|denied|not allowed/i.test(en + em) ? 'マイクを使えませんでした。もう一度「話しはじめる」を押してください（iPhoneは 設定 → Safari → マイク を「許可」に）' : /NotFound|no device/i.test(en + em) ? 'マイクが見つかりませんでした' : /^[\x00-\x7f]+$/.test(em) ? '声をはじめられませんでした。もう一度「話しはじめる」を押してください' : em); }   /* 11/30 英語のエラーをそのまま出さない */
   }
   let baseTools = [], uiOff = false, uiAdded = false, lastErr = '', liveAt = 0, lastAct = 0, holdWhy = '';
   // 11/29 声は「つないでいる時間」でお金がかかる。だれも話さないまま5分（議事録のときは15分）たったら、いったん切る
@@ -2568,7 +2568,7 @@ body.feedfs #feed > .dash{display:none}
   function omkDm() { let k = $('omkDmBox'); if (k) { k.remove(); return; } k = document.createElement('div'); k.id = 'omkDmBox'; k.className = 'cmenu2'; k.style.zIndex = 420; k.style.width = '250px';
     k.innerHTML = '<p class="cmh">' + esc(aiboName || 'ハタボーイ') + 'を呼ぶ</p><button type="button" data-om="draft"><i>📝</i>' + esc(dmName) + 'さんへの返信の下書き</button><button type="button" data-om="ths"><i>🌿</i>スレッドの一覧</button><button type="button" data-om="talk"><i>💬</i>' + esc(aiboName || 'ハタボーイ') + 'と話す</button>';
     const r = $('omkTop').getBoundingClientRect(); k.style.position = 'fixed'; k.style.top = Math.round(r.bottom + 6) + 'px'; k.style.right = Math.round(Math.max(8, innerWidth - r.right)) + 'px'; document.body.appendChild(k);
-    k.onclick = ev => { const b = ev.target.closest('[data-om]'); if (!b) return; k.remove(); const a = b.dataset.om; if (a === 'draft') $('dmDraftBtn').click(); else if (a === 'ths') thList(); else { subSet('aibo'); $('dmSheet').hidden = true; go('chat'); } }; }
+    k.onclick = ev => { const b = ev.target.closest('[data-om]'); if (!b) return; k.remove(); const a = b.dataset.om; if (a === 'draft') $('dmDraftBtn').click(); else if (a === 'ths') thList(); else { subSet('aibo'); $('dmSheet').hidden = true; try { htopSync(); nameSync(); } catch (e) {} go('chat'); } }; }   /* 11/30 上の名前もハタボーイに（人の名前のままにしない） */
   document.addEventListener('click', e => { const k = $('omkDmBox'); if (k && !e.target.closest('#omkDmBox,#omkTop')) k.remove(); });   // 11/29 どの画面でも、右上の＋のとなりに「おまかせ」   // どの画面からでも、案内をとめられる
   const helpOpen = async () => { openSheet('helpSheet'); const j = await api('/grok/keys', {}).catch(() => ({})); const b = $('keysBox');   // 事務局のアカウントのときだけ、つなぎ先の鍵が入っているかを出す
     if (!j.keys) { b.hidden = true; return; } b.hidden = false; b.innerHTML = '<p class="h">事務局：つなぎ先の鍵</p>' + Object.entries(j.keys).map(([k, v]) => '<div class="krow"><span>' + esc(k) + '</span><b class="' + (v ? 'ok' : 'ng') + '">' + (v ? '入っている' : 'まだ') + '</b></div>').join(''); };   // 使い方：プラグインのとなり（スマホ・パソコンとも左下）
@@ -3168,6 +3168,7 @@ body.feedfs #feed > .dash{display:none}
   $('dmVideo').onclick = () => callGo(true);
   // 11/29 トークの右上は LINE のように「電話」と「≡」だけ。≡に、下書き・グループ・声で聴く・案内役をまとめる
   // スマホ：人とのトークは、いちばん上の段の下から（ホーム・おまかせ・プロフィールがどの画面でも押せるように）
+  try { new MutationObserver(() => { try { htopSync(); } catch (e) {} }).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}   /* 11/30 人の部屋を閉じたら、上の名前もすぐもどす */
   function htopSync() { const t = (!wide() && $('dots') && $('dots').offsetParent) ? $('dots') : (document.querySelector('#hdr .top') || document.querySelector('.top')); if (!t) return; document.documentElement.style.setProperty('--htop', Math.round(t.getBoundingClientRect().bottom) + 'px'); document.body.classList.toggle('dmopen', !$('dmSheet').hidden); try { $('hTitleDmN').textContent = $('dmName').textContent; $('hTitleDmS').textContent = $('dmSub').textContent; $('hTitleDmAv').textContent = $('dmAv').textContent; } catch (e) {} }
   new MutationObserver(htopSync).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', htopSync); setTimeout(htopSync, 500);
   $('dmMenu').onclick = e => { e.stopPropagation(); let k = $('dmMenuBox'); if (k) { k.remove(); return; } const pk = $('callPick'); if (pk) pk.remove();
