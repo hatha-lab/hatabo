@@ -1465,7 +1465,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'f4ece060187a';
+  { const HB_BUILD = 'd4832ebf2d76';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3253,10 +3253,10 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} ringIn(); setTimeout(ringStop, 30000); callOpen(j.ring.url); }, 4000);   /* 11/29 かかってきたときも、やわらかいチャイム */
   // 個別トークから、グループを作る（この人＋えらんだ友だち）。11/30 ほんとうに作って、グループのトークへ
   $('dmGrp').onclick = async () => { if (!feedData) { try { await loadFeed(true); } catch (e) {} } const P = ((feedData && feedData.people) || []).filter(x => x.key !== dmWith && (x.talk || (x.follow && x.followsMe)));
-    const d = document.createElement('div'); d.className = 'pcard grpk'; d.innerHTML = '<b>' + esc(dmName) + 'さんと、グループを作る</b><small>いっしょに入れる友だちをえらんでください</small><div class="grpl">' + (P.length ? P.map(x => '<label><input type="checkbox" value="' + esc(x.key) + '">' + esc(x.name) + '</label>').join('') : '<small>ほかの友だちがまだいません</small>') + '</div><input class="grpt" maxlength="30" placeholder="グループの名前（なくてもOK）"><small class="grpm"></small><button type="button" class="postbtn">グループを作る</button>';
+    const d = document.createElement('div'); d.className = 'pcard grpk'; d.innerHTML = '<b>' + esc(dmName) + 'さんと、グループを作る</b><small>いっしょに入れる友だちをえらんでください</small><div class="grpl">' + (P.length ? P.map(x => '<label><input type="checkbox" value="' + esc(x.key) + '">' + esc(x.name) + '</label>').join('') : '<small>ほかの友だちがまだいません</small>') + '</div><input class="grpt" maxlength="30" placeholder="グループの名前（なくてもOK）"><input class="grpt grpe" type="email" hidden autocomplete="off" placeholder="まだログインしていない人のGmail"><small class="grpm"></small><button type="button" class="postbtn">グループを作る</button>';
     d.querySelector('.postbtn').onclick = async () => { const W = [dmWith].concat([...d.querySelectorAll('input:checked')].map(x => x.value)), bt = d.querySelector('.postbtn'); bt.disabled = true; bt.textContent = 'つくっています…';   /* 11/30 ほんとうにグループを作って、そのグループのトークを開く */
-      const j = await api('/grok/dmteam', { with: W, title: (d.querySelector('.grpt') || {}).value || '' }).catch(() => ({})); bt.disabled = false; bt.textContent = 'グループを作る';
-      if (!j.ok) { const m = d.querySelector('.grpm'); if (m) m.textContent = j.error || 'グループを作れませんでした'; return; }
+      const j = await api('/grok/dmteam', { with: W, title: (d.querySelector('.grpt') || {}).value || '', emails: (d.querySelector('.grpe') || {}).value || '' }).catch(() => ({})); bt.disabled = false; bt.textContent = 'グループを作る';
+      if (!j.ok) { const m = d.querySelector('.grpm'); if (m) m.textContent = j.error || 'グループを作れませんでした'; if (j.miss && j.miss.length) { const e = d.querySelector('.grpe'); if (e) { e.hidden = false; e.placeholder = j.miss.join('・') + 'さんのGmail（まだログインしていない人）'; e.focus(); } } return; }   /* 11/30 まだログインしていない人は、Gmail で先に入れておける */
       d.remove(); await teamsLoad(); note2('グループ「' + j.title + '」を作りました（' + j.n + '人）' + (j.miss && j.miss.length ? '。まだログインしていない人は、ログインしたら入れてください' : '')); openDm('g:' + j.id, j.title); };
     $('dmLog').appendChild(d); $('dmLog').scrollTop = 1e9; };
   // 11/28 電話は、まず相手を呼ぶ（電話の画面・呼び出し音）。出なければ（30秒・出られない・いない）、相手の愛棒がお留守番で出る
@@ -3373,10 +3373,10 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       send({ type: 'response.create' }); })(); return true;
   }
   let pendT = '';
-  $('sendF').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); try { feedHold(true); } catch (x) {}
+  $('sendF').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); try { feedHold(true); } catch (x) {} if (t) try { sfx('send'); } catch (x) {}   /* 11/30 ハタボーイに送ったときも「スポン」 */
     if (t && obWait) { $('txt').value = ''; $('sendF').classList.remove('typing'); const f = obWait; obWait = null; return f(t); }   // はじめの聞きとり中は、愛棒への答えとして受けとる
     if (!t) { $('talk').click(); return; }   // 何も書いていないとき、右の愛棒を押す＝声で話す
-    try { if (!spkMuted) sfx('send'); } catch (x) {}   /* 11/30 愛棒のチャットも、スピーカーが出ているときは送ったら「スポン」 */
+
     if (ws && ready) { if (sendText(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); } return; }
     if (rtDown || ENG() === 'text' || (VMODE() === 'save' && !ws)) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   // 11/29 文字だけ・カスタムは、つながずに文字で答える   // 声の係につながらないときは、文字で答える（声は読みあげ）
     pendT = t; $('txt').value = ''; $('sendF').classList.remove('typing'); say('あなた', t); $('talk').click();   // まだつないでいないときは、つないでから送る
