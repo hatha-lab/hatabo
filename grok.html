@@ -1112,12 +1112,12 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div id="tlReqs"></div>
     <div id="tlGifts"></div>
     <div id="pushBar" class="pushbar" hidden><span id="pushMsg">通知をオンにすると、アプリを閉じていても電話とトークが届きます</span><button type="button" id="pushOn">オンにする</button><button type="button" class="px" id="pushX" aria-label="とじる">×</button></div>
-    <div id="tlPeople"><p class="note">検証ページに来た人が、ここに友だちとして並びます。</p></div>
+    <div id="tlPeople"><p class="note">まだ友だちがいません。「友だちを追加」のQR・URLを送ると、ここに並びます。</p></div>
     <button class="tl" type="button" id="offAcc"><i class="pl offi-ic"><img src="hathabo-emblem-w.webp" alt=""></i><span><b>HATHABO 公式 <small class="badge">公式</small></b><small>HATHABO ACE のご案内・お知らせ（あなたの愛棒とは別です）</small></span></button>
     
     <button class="tl" type="button" id="addFriend"><i class="pl">＋</i><span><b>友だちを追加</b><small>QRを見せる・URLを送る。読んだ人とトークでつながります</small></span></button>
     <button class="tl" type="button" id="sendAibo"><i class="pl" style="background:#4f8cff;color:#fff">🎁</i><span><b>愛棒を送る</b><small>QR・URLで友だちになって、あなたの愛棒を案内役に付けて送る</small></span></button>
-    <p class="dash">トーク＝つながっている友だち。検証URLから来た人どうしは、はじめからつながっています。愛棒とのやりとり（チャット）は真ん中の面です。アプリを開くと、LINEでのログインを聞かれることがあります。</p>
+    <p class="dash">トーク＝つながっている友だち（招待した人・された人・友だち追加した人）。愛棒とのやりとり（チャット）は真ん中の面です。アプリを開くと、LINEでのログインを聞かれることがあります。</p>
     </div>
   </section>
   <section class="pane" id="pane-chat">
@@ -1469,7 +1469,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'b40d9d45abc0';
+  { const HB_BUILD = '356e9fa81288';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2084,7 +2084,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     $('peopleList').innerHTML = P.length ? P.map(x => '<div class="prow"><i class="pav">' + esc(x.name.slice(0, 1)) + '</i><span>' + esc(x.name) + (x.followsMe ? '<small>あなたをフォロー</small>' : '') + '</span><button type="button" class="fol' + (x.follow ? ' on' : '') + '" data-fol="' + esc(x.key) + '">' + (x.follow ? 'フォロー中' : 'フォロー') + '</button></div>').join('') : '<p class="note">まだ投稿した人がいません。投稿した人がここに出ます。</p>';
     const myK = $('name').value.trim().toLowerCase(), F = P.filter(x => (x.talk || (x.follow && x.followsMe)) && x.key !== myK);   /* 11/30 自分は自分のトークに出さない */
     const PIN = LS.g('hbPin', []), HID = LS.g('hbHide', []), G = F.filter(x => !HID.includes(x.key)).sort((a, b) => (PIN.includes(b.key) ? 1 : 0) - (PIN.includes(a.key) ? 1 : 0));
-    $('tlPeople').innerHTML = G.length ? G.map(x => { const pn = PIN.includes(x.key); return '<div class="tlw" data-k="' + esc(x.key) + '"><div class="tlact l"><b>' + (pn ? 'ピン留め\nはずす' : 'ピン留め') + '</b></div><div class="tlact r"><b>非表示</b></div><button class="tl' + (pn ? ' pin' : '') + '" type="button" data-dm="' + esc(x.key) + '" data-nm="' + esc(x.name) + '"><i class="pl">' + esc(x.name.slice(0, 1)) + '</i><span><b>' + esc(x.name) + ' <small>' + (x.follow && x.followsMe ? 'ご縁' : '友だち') + '</small></b><small>トークを開く</small></span>' + (pn ? '<em class="pinm">📌</em>' : '') + '</button></div>'; }).join('') + (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '') + '<p class="note swn">右にスワイプでピン留め、左にスワイプで非表示・ブロック</p>' : (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '<p class="note">検証ページに来た人が、ここに友だちとして並びます。</p>'); try { tlCurSync(); } catch (e) {} try { unrPaint(); } catch (e) {}   // ぜんぶ非表示にしても、もどせるように
+    $('tlPeople').innerHTML = G.length ? G.map(x => { const pn = PIN.includes(x.key); return '<div class="tlw" data-k="' + esc(x.key) + '"><div class="tlact l"><b>' + (pn ? 'ピン留め\nはずす' : 'ピン留め') + '</b></div><div class="tlact r"><b>非表示</b></div><button class="tl' + (pn ? ' pin' : '') + '" type="button" data-dm="' + esc(x.key) + '" data-nm="' + esc(x.name) + '"><i class="pl">' + esc(x.name.slice(0, 1)) + '</i><span><b>' + esc(x.name) + ' <small>' + (x.follow && x.followsMe ? 'ご縁' : '友だち') + '</small></b><small>トークを開く</small></span>' + (pn ? '<em class="pinm">📌</em>' : '') + '</button></div>'; }).join('') + (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '') + '<p class="note swn">右にスワイプでピン留め、左にスワイプで非表示・ブロック</p>' : (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '<p class="note">まだ友だちがいません。「友だちを追加」のQR・URLを送ると、ここに並びます。</p>'); try { tlCurSync(); } catch (e) {} try { unrPaint(); } catch (e) {}   // ぜんぶ非表示にしても、もどせるように
     tlSwipe();
   }
 
