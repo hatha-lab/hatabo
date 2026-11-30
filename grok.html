@@ -59,6 +59,7 @@ html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
 }
 .logo{cursor:pointer}
 .sheet.art{z-index:26}
+#sideThreads{overflow:auto;min-height:0;flex:1;padding:4px 10px 16px;box-sizing:border-box;max-width:100%} #sideThreads .myth{max-width:100%;box-sizing:border-box} #sideThreads .myth span{min-width:0} #sideThreads .myth b{overflow:hidden;text-overflow:ellipsis}  #sideThreads .thrh{padding:6px 2px 8px} #sideThreads .thrh small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
 @media (min-width:900px){ .sheet.art.wide{width:min(70vw,980px)} body:has(> #dmSheet:not([hidden])) #artSheet{right:480px}
   /* 11/29 PC：人とのトークも、愛棒と同じまん中の面に開く（右は資料・メモの作業スペースのまま） */
   #pane-chat{position:relative} #pane-chat > #dmSheet{position:absolute;inset:0;left:0;right:0;width:auto;z-index:12;border-left:0;box-shadow:none;padding:0 18px 12px} }
@@ -1188,6 +1189,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="giftban" id="giftBan" hidden><span><b id="gbT">愛棒が届きました</b><em id="gbS">ログインなしで、お試しで話せます</em><a href="#" id="gbMine" hidden>自分の愛棒も作る</a></span><button type="button" id="gbGo">自分の愛棒を作る</button></div>
     <div class="giftins" id="giftIns" hidden></div>
     <div class="sidev" id="sideThread" hidden></div>
+    <div class="sidev" id="sideThreads" hidden><div class="thrh"><b>スレッド</b><small>人のトークとグループで、あなたが関わったスレッド（新しい返信の順）</small></div><div id="sideThrBody"></div></div>
     <div class="sidev" id="sideAibo"></div>
     <div class="sidev" id="sidePanel" hidden>
       <div class="sh"><img src="hataboy-face.webp" alt="" style="border-radius:50%"><b id="artT">パネル</b><button type="button" class="close" id="artFold" aria-label="フォルダ愛棒">📁</button><button type="button" class="close" id="artWide" aria-label="大きくする">⤢</button><button type="button" class="close" id="artClose">閉じる</button></div>
@@ -1469,7 +1471,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'dffd17195e77';
+  { const HB_BUILD = 'b0b5a1884953';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1842,7 +1844,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   setTimeout(panelPlace, 0); addEventListener('resize', () => setTimeout(panelPlace, 0));
   function sideShow(m) { if (m === 'feed' && !wide()) return go('feed');
     sideMode = m; if (!wide()) { $('sideAibo').hidden = false; panelPlace(); go(m === 'panel' ? 'pnl' : 'side'); return; }
-    $('sideAibo').hidden = m !== 'aibo'; $('sidePanel').hidden = m !== 'panel'; $('sideThread').hidden = m !== 'thread';   // 11/29 友だちのトークを開いているときの「スレッド」＝その人についての相談
+    $('sideAibo').hidden = m !== 'aibo'; $('sidePanel').hidden = m !== 'panel'; $('sideThread').hidden = m !== 'thread'; $('sideThreads').hidden = m !== 'threads'; if (m === 'threads') mythRender($('sideThrBody'));   // 11/30 パソコン：スレッドは右の列の中に出す（シートで枠をこえない）   // 11/29 友だちのトークを開いているときの「スレッド」＝その人についての相談
     // 11/28 パソコン：右の列＝愛棒｜パネル｜フィード。フィードのときは、右の列にフィードを出す（スマホくらいの縦長の幅なので、縦の動画も崩れない）
     const t = $('sideTabs'), host = m === 'feed' && wide() ? $('pane-feed') : $('pane-side'); if (t.parentNode !== host) host.insertBefore(t, host.firstChild);
     document.body.classList.toggle('sfeed', m === 'feed'); if (m === 'feed') { loadFeed(); } try { colsSync(); } catch (e) {} csubSync(); }
@@ -3122,7 +3124,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   async function mythRender(box) { box.innerHTML = '<p class="note">読みこみ中…</p>'; const j = await api('/grok/mythreads', {}).catch(() => ({})), L = j.threads || [];
     box.innerHTML = L.length ? L.map((t, i) => '<button type="button" class="myth" data-mi="' + i + '"><i class="pav">' + esc(String(t.name || '?').slice(0, 1)) + '</i><span><small>' + (t.group ? '👥 ' : '') + esc(t.name || '') + '</small><b>' + esc(t.text) + '</b><em>返信 ' + t.n + '件・' + esc(t.last) + '</em></span></button>').join('') : '<div class="asempty"><b>まだスレッドはありません</b><span>人のトークやグループで、メッセージを長押し →「スレッドで返信」で作れます。</span></div>';
     box.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { const t = L[+b.dataset.mi]; document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); go('talk'); openDm(t.with, t.name); setTimeout(() => { try { dmThOpen(t.at); } catch (e) {} }, 900); }); }
-  ['cTabs', 'sideTabs'].forEach(id => $(id) && $(id).addEventListener('click', e => { const b = e.target.closest('[data-cs="threads"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); if (wide()) mythOpen(); else go('thr'); }, true));
+  ['cTabs', 'sideTabs'].forEach(id => $(id) && $(id).addEventListener('click', e => { const b = e.target.closest('[data-cs="threads"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); if (wide()) sideShow('threads'); else go('thr'); }, true));
   document.addEventListener('click', e => { const b = e.target.closest('[data-qa]'); if (!b) return; const a = b.dataset.qa; if (a === 'community') { try { phomeToggle(false); } catch (x) {} return commOpen(); } if (a === 'aisai') { try { phomeToggle(false); } catch (x) {} return aisaiOpen(); } if (a === 'rank') { try { phomeToggle(false); } catch (x) {} return rankOpen(); }
     if (a === 'stamp') { try { phomeToggle(false); } catch (e) {} tab('chat'); stampCard(); return; } if (a === 'char') { try { phomeToggle(false); } catch (e) {} chOpen(topAibo()); return; }   // 11/29 ホームの「つくる」
     if (a === 'myvoice') { growOpen('grow'); setTimeout(() => { const g = $('gsBots'); if (g) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); return; } if (a === 'conn') { connOpen(); return; } if (a === 'give') { try { phomeToggle(false); } catch (e) {} giveOpen({ mode: 'friend' }); return; }
