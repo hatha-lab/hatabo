@@ -1029,6 +1029,10 @@ body.feedfs #feed > .dash{display:none}
 .pd i{font-style:normal;font-size:24px}.pd .pav{width:40px;height:40px;font-size:16px}.pd b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pd em{font-style:normal;font-size:12px;color:var(--sub)}
 .pd.p1{order:2;padding-top:16px;border-color:rgba(232,162,58,.7);box-shadow:0 0 0 1px rgba(232,162,58,.35)}.pd.p2{order:1}.pd.p3{order:3}
 .award{display:flex;gap:12px;align-items:center;margin-top:14px;padding:14px;border-radius:16px;background:linear-gradient(135deg,rgba(232,162,58,.16),rgba(224,81,127,.14));border:1px solid rgba(232,162,58,.35)}.award>i{font-style:normal;font-size:30px}.award b{display:block}.award span{font-size:12.5px;color:var(--sub)}
+
+#mythSheet{z-index:600}
+.myth{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:10px 2px;cursor:pointer}.myth span{min-width:0;flex:1}.myth small{display:block;color:var(--sub);font-size:12px}.myth b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.myth em{display:block;font-style:normal;color:#8fb0ff;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#roomRow #cTabs.inhead{width:min(260px,calc(100vw - 110px)) !important}
 </style>
 </head>
 <body>
@@ -1084,7 +1088,7 @@ body.feedfs #feed > .dash{display:none}
     </div>
   </section>
   <section class="pane" id="pane-chat">
-    <div class="seg2 csub" id="cTabs"><button type="button" data-cs="thread">会話</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="feed">フィード</button></div>
+    <div class="seg2 csub" id="cTabs"><button type="button" data-cs="thread">会話</button><button type="button" data-cs="threads">スレッド</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="feed">フィード</button></div>
     <div class="vv" id="vv">
     <button type="button" class="prz" id="przBtn" aria-label="プレゼン"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg><span>プレゼン</span></button>
     <div class="dash2" id="dash2">
@@ -1144,7 +1148,7 @@ body.feedfs #feed > .dash{display:none}
   <input type="file" id="dkFile" accept="image/*,application/pdf" multiple hidden>
   <div class="przm" id="przM" hidden><button type="button" id="przDoc">資料でプレゼン（写真・PDF）</button><button type="button" id="przFs">愛棒だけ大きく</button></div>
   <section class="pane" id="pane-side">
-    <div class="seg2 csub sidetabs" id="sideTabs"><button type="button" data-cs="thread">会話</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="feed">フィード</button></div>
+    <div class="seg2 csub sidetabs" id="sideTabs"><button type="button" data-cs="thread">会話</button><button type="button" data-cs="threads">スレッド</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="feed">フィード</button></div>
     <div class="dmcoach" id="dmCoach" hidden><div class="dch"><b id="dcT">トークについて相談</b><small>あなたと愛棒だけの話。相手には見えません</small></div><div class="dcchips"><button type="button" data-dc="reply">返信を考えて</button><button type="button" data-dc="sum">まとめて</button><button type="button" data-dc="care">気をつけることは？</button><button type="button" data-dc="next">次にすること</button></div><div class="dclog" id="dcLog"></div><form class="dcf" id="dcF"><input id="dcTxt" autocomplete="off" placeholder="愛棒に相談する"><button type="submit" aria-label="相談する">↑</button></form></div>
     <div class="giftban" id="giftBan" hidden><span><b id="gbT">愛棒が届きました</b><em id="gbS">ログインなしで、お試しで話せます</em><a href="#" id="gbMine" hidden>自分の愛棒も作る</a></span><button type="button" id="gbGo">自分の愛棒を作る</button></div>
     <div class="giftins" id="giftIns" hidden></div>
@@ -1211,6 +1215,7 @@ body.feedfs #feed > .dash{display:none}
   <div class="sheet" id="commSheet" hidden><div class="sh"><b>コミュニティ</b><button type="button" class="close" data-close="commSheet">閉じる</button></div><div id="commBody"></div></div>
   <div class="sheet" id="aisaiSheet" hidden><div class="sh"><b>愛祭（集まる）</b><button type="button" class="close" data-close="aisaiSheet">閉じる</button></div><div id="aisaiBody"></div></div>
   <div class="sheet" id="rankSheet" hidden><div class="sh"><b>ランキング（競う）</b><button type="button" class="close" data-close="rankSheet">閉じる</button></div><div id="rankBody"></div></div>
+  <div class="sheet" id="mythSheet" hidden><div class="sh"><b>スレッド</b><button type="button" class="close" data-close="mythSheet">閉じる</button></div><p class="note">人のトークとグループで、あなたが関わったスレッドです（新しい返信の順）。</p><div id="mythBody"></div></div>
   <div class="sheet" id="pfSheet" hidden>
     <div class="sh"><b>プロフィール</b><button type="button" class="close" data-close="pfSheet">閉じる</button></div>
     <div class="pfhead"><i class="pav" id="pfAv">?</i><div><b id="pfName"></b><small id="pfSub">友だち</small></div></div>
@@ -1800,7 +1805,7 @@ body.feedfs #feed > .dash{display:none}
   // 11/28 スマホ：玉はつながる前から出しておく（押すと話しはじめる）。話しているあいだは光って動き、押すと愛棒の画面へ
   const orbIdle = () => !wide();
   function orbSync() { const o = $('orb'), live = !!ws; if (!live) o.hidden = !orbIdle(); o.classList.toggle('idle', !live); o.classList.toggle('guide', (() => { try { return !!guideOn; } catch (e) { return false; } })()); o.setAttribute('aria-label', live ? '愛棒と話しています' : '押すと愛棒と話せます'); o.classList.toggle('vhide', !wide() && (curPane !== 'chat' || document.body.classList.contains('phome'))); }   /* 11/29 スマホのホームでは丸い球を出さない（ご縁マップのタイルに重なっていた） */   // 愛棒の画面が見えているときは出さない
-  function tab(t) { if (t === 'voice' || t === 'aibo') return sub('aibo'); go(t === 'talk' ? 'talk' : 'chat'); if (t !== 'talk') sub('thread'); }
+  function tab(t) { if (t === 'voice' && !wide()) { go('chat'); return sub('thread'); }   /* 11/30 スマホ：愛棒を選んだら、まず会話から */ if (t === 'voice' || t === 'aibo') return sub('aibo'); go(t === 'talk' ? 'talk' : 'chat'); if (t !== 'talk') sub('thread'); }
   function openSheet(id) { $(id).hidden = false; if (id === 'growSheet') setTimeout(() => { try { gsLoad(); } catch (e) {} }, 0); if (id === 'prof') { loadFeed(true); profFill(); } if (id === 'qrSheet') { $('qrName').textContent = ($('name').value.trim() || 'あなた') + 'さんのQR'; qrFill(); } }
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => { $(b.dataset.close).hidden = true; });
   $('railProf').onclick = e => { e.stopPropagation(); $('avTop').onclick(e); };   // パソコンは左下（ChatGPT・Claude・Grok と同じ）、スマホは右上
@@ -2953,6 +2958,11 @@ body.feedfs #feed > .dash{display:none}
         + (L.length ? '<div class="pod">' + top.map((x, i) => '<div class="pd p' + (i + 1) + '"><i>' + M[i] + '</i><span class="pav">' + esc(String(x[0]).slice(0, 1)) + '</span><b>' + esc(x[0]) + '</b><em>' + x[1] + 'pt</em></div>').join('') + '</div>' + (rest.length ? '<ol class="rank" start="4">' + rest.map((x, i) => '<li><b>' + (i + 4) + '</b><i class="pav">' + esc(String(x[0]).slice(0, 1)) + '</i><span>' + esc(x[0]) + '</span><em>' + x[1] + 'pt</em></li>').join('') + '</ol>' : '') : '<div class="asempty"><b>まだランキングはありません</b><span>投稿していいねを集めると、ここに並びます。</span></div>')
         + '<div class="award"><i>🏆</i><div><b>愛祭アワード</b><span>育てた愛棒やいい投稿を表彰するお祭り。開催が決まったら、ここでお知らせします。</span></div></div>'; };
     draw(); if (!feedData) loadFeed(true).then(draw).catch(() => {}); openSheet('rankSheet'); }
+  // 11/30 愛棒の部屋の「スレッド」：Slack のように、人のトーク・グループをまたいで自分が関わったスレッドの一覧。押すとその部屋のスレッドへ
+  async function mythOpen() { openSheet('mythSheet'); $('mythBody').innerHTML = '<p class="note">読みこみ中…</p>'; const j = await api('/grok/mythreads', {}).catch(() => ({})), L = j.threads || [];
+    $('mythBody').innerHTML = L.length ? L.map((t, i) => '<button type="button" class="myth" data-mi="' + i + '"><i class="pav">' + esc(String(t.name || '?').slice(0, 1)) + '</i><span><small>' + (t.group ? '👥 ' : '') + esc(t.name || '') + '</small><b>' + esc(t.text) + '</b><em>返信 ' + t.n + '件・' + esc(t.last) + '</em></span></button>').join('') : '<div class="asempty"><b>まだスレッドはありません</b><span>人のトークやグループで、メッセージを長押し →「スレッドで返信」で作れます。</span></div>';
+    $('mythBody').querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { const t = L[+b.dataset.mi]; document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); go('talk'); openDm(t.with, t.name); setTimeout(() => { try { dmThOpen(t.at); } catch (e) {} }, 900); }); }
+  ['cTabs', 'sideTabs'].forEach(id => $(id) && $(id).addEventListener('click', e => { const b = e.target.closest('[data-cs="threads"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); mythOpen(); }, true));
   document.addEventListener('click', e => { const b = e.target.closest('[data-qa]'); if (!b) return; const a = b.dataset.qa; if (a === 'community') { try { phomeToggle(false); } catch (x) {} return commOpen(); } if (a === 'aisai') { try { phomeToggle(false); } catch (x) {} return aisaiOpen(); } if (a === 'rank') { try { phomeToggle(false); } catch (x) {} return rankOpen(); }
     if (a === 'stamp') { try { phomeToggle(false); } catch (e) {} tab('chat'); stampCard(); return; } if (a === 'char') { try { phomeToggle(false); } catch (e) {} chOpen(topAibo()); return; }   // 11/29 ホームの「つくる」
     if (a === 'myvoice') { growOpen('grow'); setTimeout(() => { const g = $('gsBots'); if (g) g.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400); return; } if (a === 'conn') { connOpen(); return; } if (a === 'give') { try { phomeToggle(false); } catch (e) {} giveOpen({ mode: 'friend' }); return; }
