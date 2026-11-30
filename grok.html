@@ -1045,6 +1045,7 @@ body.feedfs #feed > .dash{display:none}
 @media (max-width:899px){#pane-thr{padding:calc(var(--hh,118px) + 8px) 16px 24px !important;overflow-y:auto}#pane-thr .thrh{margin:0 0 6px}#pane-thr .thrh b{display:block;font-size:17px}#pane-thr .thrh small{color:var(--sub);font-size:12.5px}}
 .tl .unr{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b5c;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}.tl .pinm+.unr{margin-left:6px}
 @media (max-width:899px){body.dmfeed #panes{overflow-x:hidden !important;touch-action:pan-y}}
+.whopick{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}.whopick .wpbox{background:var(--card,#141a2b);border:1px solid var(--line);border-radius:18px;padding:18px;width:min(340px,100%);display:flex;flex-direction:column;gap:8px}.whopick small{color:var(--sub);font-size:12.5px;margin-bottom:4px}.whopick button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:12px;font:inherit;font-size:16px;font-weight:700}.whopick .wpnew{font-size:13px;font-weight:400;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -1444,7 +1445,7 @@ body.feedfs #feed > .dash{display:none}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '348bf834b554';
+  { const HB_BUILD = '0e550d233157';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1864,6 +1865,11 @@ body.feedfs #feed > .dash{display:none}
   function unrPaint() { document.querySelectorAll('#tlPeople .tl[data-dm],#tlTeams [data-team]').forEach(b => { const k = b.dataset.dm || ('g:' + b.dataset.team), u = UNR.keys[k]; let e = b.querySelector('.unr'); if (u && !(k === dmWith && !$('dmSheet').hidden)) { if (!e) { e = document.createElement('em'); e.className = 'unr'; b.appendChild(e); } e.textContent = u.n > 99 ? '99+' : u.n; const sm = b.querySelector('span > small'); if (sm) { if (!sm.dataset.o) sm.dataset.o = sm.textContent; sm.textContent = u.last; } } else { if (e) e.remove(); const sm = b.querySelector('span > small'); if (sm && sm.dataset.o) { sm.textContent = sm.dataset.o; delete sm.dataset.o; } } });
     const d = document.querySelector('.dots [data-p="talk"]'); if (d) d.classList.toggle('newdot', UNR.total > 0 || d.classList.contains('newdot') && curPane !== 'talk');
     try { if (navigator.setAppBadge) (UNR.total > 0 ? navigator.setAppBadge(UNR.total) : navigator.clearAppBadge()); } catch (e) {} }
+  /* 11/30 家族で1つのGoogleを使うと、呼び名が何人ぶんもある（ヒロ・ワク）。この端末の呼び名が空のときは、勝手に入れずに「だれが使う？」と聞く */
+  function whoPick(j) { const N = [...new Set((j.names || []).filter(Boolean))]; const set = n => { $('name').value = n; $('name').dispatchEvent(new Event('input')); try { $('name').dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} document.body.classList.add('logged'); };
+    if (N.length <= 1) { const n = N[0] || j.suggest || ''; if (n) set(n); return; } if ($('whoPick')) return;
+    const d = document.createElement('div'); d.id = 'whoPick'; d.className = 'whopick'; d.innerHTML = '<div class="wpbox"><b>この端末は、だれが使いますか？</b><small>同じGoogleのアカウントで、いくつかの呼び名が使われています</small>' + N.map(n => '<button type="button" data-wn="' + esc(n) + '">' + esc(n) + '</button>').join('') + '<button type="button" class="wpnew" data-wn="">新しい呼び名にする</button></div>';
+    d.onclick = e => { const b = e.target.closest('[data-wn]'); if (!b) return; d.remove(); if (b.dataset.wn) set(b.dataset.wn); else { const n = (prompt('呼び名を入れてください') || '').trim().slice(0, 20); if (n) set(n); } }; document.body.appendChild(d); }
   async function unrLoad() { if (document.visibilityState !== 'visible' || !$('name').value.trim()) return; const P = ((feedData && feedData.people) || []).filter(x => x.talk || (x.follow && x.followsMe)).map(x => x.key);
     const j = await api('/grok/unread', { with: P }).catch(() => null); if (!j || !j.keys) return; const old = UNR.keys; UNR = j;
     const myK = $('name').value.trim().toLowerCase(); delete j.keys[myK]; for (const [k, u] of Object.entries(j.keys)) if (String(u.name || '').trim().toLowerCase() === myK) delete j.keys[k]; j.total = Object.values(j.keys).reduce((a, u) => a + u.n, 0); for (const [k, u] of Object.entries(j.keys)) if (String(u.name || '').trim().toLowerCase() !== myK && ((!old[k] || u.at > old[k].at) && !(k === dmWith && !$('dmSheet').hidden) && unrLoad.n)) { const nm = k.startsWith('g:') ? ((teams.find(t => 'g:' + t.id === k) || {}).title || 'グループ') : (u.name || k); msgToast(k, nm, u.last); break; }
@@ -2336,7 +2342,7 @@ body.feedfs #feed > .dash{display:none}
     if (FQ && !j.login) { const g = $('gate'); g.querySelector('h2').textContent = 'QRで友だちになる'; g.querySelector('p').textContent = 'Googleでログインすると、QRを見せてくれた人とおたがい友だちになり、トークでつながります。'; g.hidden = false; return; }
     if (j.need && !j.login) { $('gate').hidden = false; return; }
     const gacha1 = () => { try { if (!LS.g('hbGacha', {}).last && !LS.g('hbFirst', 0)) { LS.s('hbFirst', 1); $('first1').hidden = false; $('growSheet').classList.add('firstg'); $('growSheet').dataset.m = 'gacha'; openSheet('growSheet'); } } catch (e) {} };
-    if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; const nm = (j.names && j.names[0]) || j.suggest || ''; if (nm && !$('name').value.trim()) { $('name').value = nm; $('name').dispatchEvent(new Event('input')); } if ($('name').value.trim()) document.body.classList.add('logged'); }
+    if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; if (!$('name').value.trim()) whoPick(j); if ($('name').value.trim()) document.body.classList.add('logged'); }
     if (!GONLY && !FQ) gacha1(); if (!GONLY && !FQ && LS.g('hbGacha', {}).last && !LS.g('hbArea', '') && !LS.g('hbOb', 0)) setTimeout(obStart, 800);   // フォームはやめて、ガチャのあと愛棒が会話で聞く
     if (FQ && j.login && !$('name').value.trim()) hajimeOpen(() => qrAdd()); else qrAdd();   // ログインしていれば、ようこそ（呼び名・合言葉）は出さない。QRで来た新しい人は、呼び名だけ聞いてから友だちに
     if (j.login) { const ga = localStorage.getItem('hbGiftA'); if (ga && !LS.g('hbGiftFr:' + ga, 0)) api('/grok/giftfriend', { ga }).then(r => { if (r.ok) { LS.s('hbGiftFr:' + ga, 1); if (!r.self) { feedAt = 0; loadFeed(true).catch(() => {}); fToast(r.key, r.name); } } }).catch(() => {}); giftsDraw(true); }   // 11/29 送られた愛棒を持っている人がログインしたら、送った人と友だちに
@@ -2802,7 +2808,7 @@ body.feedfs #feed > .dash{display:none}
     $('giftIns').innerHTML = ios ? '<b>iPhone：</b>Safari で開いて、下の「共有」ボタン（四角から矢印）→「ホーム画面に追加」→「追加」' : '<b>アプリにするには：</b>ブラウザのメニュー（︙）→「アプリをインストール」または「ホーム画面に追加」'; };   // 自分の愛棒を作る → ログイン（ログインのあとは同じURLにもどり、友だちになって案内役が付く）
   document.addEventListener('pointerdown', e => { if (wide() && !$('setSheet').hidden && !e.target.closest('#setSheet,#avTop,#railProf')) $('setSheet').hidden = true; });   // PC：外を押したら閉じる
   function setOpen() { setFill(); $('stMsg').textContent = ''; openSheet('setSheet');
-    api('/grok/me', {}).then(j => { if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; const nm = (j.names && j.names[0]) || j.suggest || ''; if (nm && !$('name').value.trim()) { $('name').value = nm; $('name').dispatchEvent(new Event('input')); } }
+    api('/grok/me', {}).then(j => { if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; if (!$('name').value.trim()) whoPick(j); }
       else if (j.status === 401 || j.status === 403 || j.need) $('pEmail').textContent = ''; setFill(); $('stLogin').hidden = !!j.login; }).catch(() => {}); }   // 11/28 開くたびに、ログインのようすを確かめなおす
   $('setSheet').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const a = b.dataset.st, close = () => { $('setSheet').hidden = true; };
     if (a === 'me') { close(); openSheet('prof'); } else if (a === 'plan') { close(); openSheet('planSheet'); } else if (a === 'plug') { close(); openSheet('plugSheet'); } else if (a === 'qr') { close(); openSheet('qrSheet'); }
