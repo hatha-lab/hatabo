@@ -1044,6 +1044,7 @@ body.feedfs #feed > .dash{display:none}
 @media (min-width:900px){#pane-thr{display:none !important}}
 @media (max-width:899px){#pane-thr{padding:calc(var(--hh,118px) + 8px) 16px 24px !important;overflow-y:auto}#pane-thr .thrh{margin:0 0 6px}#pane-thr .thrh b{display:block;font-size:17px}#pane-thr .thrh small{color:var(--sub);font-size:12.5px}}
 .tl .unr{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b5c;color:#fff;font-style:normal;font-size:12px;font-weight:800;display:grid;place-items:center;flex:none}.tl .pinm+.unr{margin-left:6px}
+@media (max-width:899px){body.dmfeed #panes{overflow-x:hidden !important;touch-action:pan-y}}
 </style>
 </head>
 <body>
@@ -1443,7 +1444,7 @@ body.feedfs #feed > .dash{display:none}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '0603bf1d19b3';
+  { const HB_BUILD = '348bf834b554';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1865,7 +1866,7 @@ body.feedfs #feed > .dash{display:none}
     try { if (navigator.setAppBadge) (UNR.total > 0 ? navigator.setAppBadge(UNR.total) : navigator.clearAppBadge()); } catch (e) {} }
   async function unrLoad() { if (document.visibilityState !== 'visible' || !$('name').value.trim()) return; const P = ((feedData && feedData.people) || []).filter(x => x.talk || (x.follow && x.followsMe)).map(x => x.key);
     const j = await api('/grok/unread', { with: P }).catch(() => null); if (!j || !j.keys) return; const old = UNR.keys; UNR = j;
-    for (const [k, u] of Object.entries(j.keys)) if ((!old[k] || u.at > old[k].at) && !(k === dmWith && !$('dmSheet').hidden) && unrLoad.n) { const nm = k.startsWith('g:') ? ((teams.find(t => 'g:' + t.id === k) || {}).title || 'グループ') : (u.name || k); msgToast(k, nm, u.last); break; }
+    const myK = $('name').value.trim().toLowerCase(); delete j.keys[myK]; for (const [k, u] of Object.entries(j.keys)) if (String(u.name || '').trim().toLowerCase() === myK) delete j.keys[k]; j.total = Object.values(j.keys).reduce((a, u) => a + u.n, 0); for (const [k, u] of Object.entries(j.keys)) if (String(u.name || '').trim().toLowerCase() !== myK && ((!old[k] || u.at > old[k].at) && !(k === dmWith && !$('dmSheet').hidden) && unrLoad.n)) { const nm = k.startsWith('g:') ? ((teams.find(t => 'g:' + t.id === k) || {}).title || 'グループ') : (u.name || k); msgToast(k, nm, u.last); break; }
     unrLoad.n = 1; unrPaint(); }
   function msgToast(key, name, text) { const t = document.createElement('button'); t.type = 'button'; t.className = 'ftoast'; t.innerHTML = '<i class="pav">' + esc(String(name).slice(0, 1)) + '</i><span><b>' + esc(name) + '</b><small>' + esc(text) + '</small></span>';
     t.onclick = () => { t.remove(); document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); openDm(key, name); }; document.body.appendChild(t); setTimeout(() => t.classList.add('in'), 20); setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, 6000); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
@@ -2035,7 +2036,7 @@ body.feedfs #feed > .dash{display:none}
   function peopleRows() {
     const P = (feedData && feedData.people) || [];
     $('peopleList').innerHTML = P.length ? P.map(x => '<div class="prow"><i class="pav">' + esc(x.name.slice(0, 1)) + '</i><span>' + esc(x.name) + (x.followsMe ? '<small>あなたをフォロー</small>' : '') + '</span><button type="button" class="fol' + (x.follow ? ' on' : '') + '" data-fol="' + esc(x.key) + '">' + (x.follow ? 'フォロー中' : 'フォロー') + '</button></div>').join('') : '<p class="note">まだ投稿した人がいません。投稿した人がここに出ます。</p>';
-    const F = P.filter(x => x.talk || (x.follow && x.followsMe));
+    const myK = $('name').value.trim().toLowerCase(), F = P.filter(x => (x.talk || (x.follow && x.followsMe)) && x.key !== myK);   /* 11/30 自分は自分のトークに出さない */
     const PIN = LS.g('hbPin', []), HID = LS.g('hbHide', []), G = F.filter(x => !HID.includes(x.key)).sort((a, b) => (PIN.includes(b.key) ? 1 : 0) - (PIN.includes(a.key) ? 1 : 0));
     $('tlPeople').innerHTML = G.length ? G.map(x => { const pn = PIN.includes(x.key); return '<div class="tlw" data-k="' + esc(x.key) + '"><div class="tlact l"><b>' + (pn ? 'ピン留め\nはずす' : 'ピン留め') + '</b></div><div class="tlact r"><b>非表示</b></div><button class="tl' + (pn ? ' pin' : '') + '" type="button" data-dm="' + esc(x.key) + '" data-nm="' + esc(x.name) + '"><i class="pl">' + esc(x.name.slice(0, 1)) + '</i><span><b>' + esc(x.name) + ' <small>' + (x.follow && x.followsMe ? 'ご縁' : '友だち') + '</small></b><small>トークを開く</small></span>' + (pn ? '<em class="pinm">📌</em>' : '') + '</button></div>'; }).join('') + (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '') + '<p class="note swn">右にスワイプでピン留め、左にスワイプで非表示</p>' : (HID.length ? '<button type="button" class="mapbtn" id="unhide">非表示にした ' + HID.length + '人 を表示する</button>' : '<p class="note">検証ページに来た人が、ここに友だちとして並びます。</p>'); try { tlCurSync(); } catch (e) {} try { unrPaint(); } catch (e) {}   // ぜんぶ非表示にしても、もどせるように
     tlSwipe();
@@ -3115,7 +3116,7 @@ body.feedfs #feed > .dash{display:none}
   async function dmLoad(text, aibo, call) {
     if (!dmWith) return; const grp = dmWith.startsWith('g:'), j = await api(grp ? '/grok/gdm' : '/grok/dm', grp ? { team: dmWith.slice(2), text: text || '', aibo: !!aibo, th: text && !call ? dmTh : 0 } : { with: dmWith, text: text || '', aibo: !!aibo, call: !!call, th: text && !call ? dmTh : 0 }).catch(() => ({}));
     if (grp && j.msgs) j.msgs.forEach(m => { if (!m.mine && m.name) m.text = m.name + '：' + m.text; });   // グループは、だれの発言か名前をつける
-    if (j.msgs) { dmMsgs = j.msgs; try { if (wide()) dcVoice(); } catch (e) {} const n = dmRender(); if (dmNear || !dmSeen) { $('dmLog').scrollTop = 1e9; dmNear = true; } else if (n > dmSeen) dmJN += n - dmSeen; dmSeen = n; dmJSync(); }
+    if (j.msgs) { const sig = j.msgs.length + ':' + (j.msgs.length ? j.msgs[j.msgs.length - 1].at : 0); if (!text && sig === dmLoad.sig && dmLoad.w === dmWith && $('dmLog').children.length) return; dmLoad.sig = sig; dmLoad.w = dmWith; dmMsgs = j.msgs;   /* 11/30 変わっていなければ描きなおさない（3秒ごとでもちらつかない） */ try { if (wide()) dcVoice(); } catch (e) {} const n = dmRender(); if (dmNear || !dmSeen) { $('dmLog').scrollTop = 1e9; dmNear = true; } else if (n > dmSeen) dmJN += n - dmSeen; dmSeen = n; dmJSync(); }
     else if (j.error) $('dmLog').innerHTML = '<p class="note">' + esc(j.error) + '</p>';
   }
   function dmPlace() { const d = $('dmSheet'), c = $('pane-chat'); if (!d || !c) return; if (wide()) { if (d.parentNode !== c) c.appendChild(d); } else if (d.parentNode !== document.body) document.body.appendChild(d); }   // 11/29 PC はまん中、スマホはいままでどおり全画面
@@ -3123,8 +3124,18 @@ body.feedfs #feed > .dash{display:none}
   function openDm(key, name) { try { if (UNR.keys[key]) { UNR.total -= UNR.keys[key].n; delete UNR.keys[key]; setTimeout(unrPaint, 50); } } catch (e) {} dmPlace();
     dmWith = key; dmName = name; $('dmName').textContent = name; { const P = (feedData && feedData.people) || [], x = P.find(y => y.key === key), t = key.startsWith('g:') && teams.find(y => 'g:' + y.id === key); $('dmSub').textContent = t ? 'グループ・' + t.members.length + '人' : x && x.follow && x.followsMe ? 'ご縁' : '友だち'; }
     document.body.classList.toggle('dmgroup', key.startsWith('g:')); $('dmAv').textContent = $('dmAv2').textContent = name.slice(0, 1); $('dmVoiceL').textContent = name + 'さんの声を聴く';
-    $('dmLog').innerHTML = ''; dmTh = 0; $('dmThBar').hidden = true; dmNear = true; dmSeen = 0; dmJN = 0; $('dmDraftTxt').value = ''; dmTab('talk'); try { dmSegGo('talk'); } catch (e) {} subSet('dm'); $('dmSheet').hidden = false; try { htopSync(); } catch (e) {} dmLoad(); try { dmGuide(); } catch (e) {} if (wide()) { if (!$('artBody').dataset.id) artFolder(); else sideShow('panel'); } clearInterval(dmTimer); dmTimer = setInterval(() => { if ($('dmSheet').hidden) clearInterval(dmTimer); else dmLoad(); }, 5000);
+    $('dmLog').innerHTML = ''; dmTh = 0; $('dmThBar').hidden = true; dmNear = true; dmSeen = 0; dmJN = 0; $('dmDraftTxt').value = ''; dmTab('talk'); try { dmSegGo('talk'); } catch (e) {} subSet('dm'); $('dmSheet').hidden = false; try { htopSync(); } catch (e) {} dmLoad(); try { dmGuide(); } catch (e) {} if (wide()) { if (!$('artBody').dataset.id) artFolder(); else sideShow('panel'); } 
   }
+  /* 11/30 人を選んでいるとき、Feed から右へスワイプ → その人の部屋（パネル）へ。下の面（愛棒など）を通らないように、横のスクロールは止めて、ここで直接もどす（ガタつき・愛棒が出るのを防ぐ） */
+  { const F = $('pane-feed'); let x0 = 0, y0 = 0, dx = 0, on = false, lk = '';
+    const dmMode = () => !wide() && lastSub === 'dm' && dmWith && curPane === 'feed';
+    F.addEventListener('touchstart', e => { if (!dmMode()) { on = false; return; } const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; lk = ''; on = true; }, { passive: true });
+    F.addEventListener('touchmove', e => { if (!on) return; const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0; if (!lk && (Math.abs(mx) > 8 || Math.abs(my) > 8)) lk = Math.abs(mx) > Math.abs(my) * 1.15 ? 'x' : 'y'; if (lk === 'x') dx = mx; }, { passive: true });
+    F.addEventListener('touchend', () => { if (!on) return; on = false; if (lk !== 'x' || dx < Math.min(80, innerWidth * .2)) return; goLock = { p: 'chat', until: Date.now() + 800 }; panesEl.scrollTo({ left: PANES.indexOf('chat') * panesEl.clientWidth, behavior: 'auto' }); dotOn('chat'); $('dmSheet').hidden = false; try { dmSegGo('panel'); htopSync(); } catch (e) {} });
+    const lockX = () => document.body.classList.toggle('dmfeed', !wide() && lastSub === 'dm' && !!dmWith && curPane === 'feed'); setInterval(lockX, 300); }
+  /* 11/30 トークをリアルタイムに：部屋が見えているあいだ 3秒ごとに読みこむ（Feed から戻ったときなど、部屋を開きなおしても止まらないように。前は一度閉じると止まっていた） */
+  let dmBusy = false; setInterval(async () => { if (dmBusy || !dmWith || $('dmSheet').hidden || document.visibilityState !== 'visible') return; dmBusy = true; try { await dmLoad(); } catch (e) {} dmBusy = false; }, 3000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && dmWith && !$('dmSheet').hidden) dmLoad(); });
   function dmTab(t) { document.querySelectorAll('#dmTabs button').forEach(b => b.classList.toggle('on', b.dataset.dt === t)); $('dmTalk').hidden = t !== 'talk'; $('dmDraft').hidden = t !== 'draft'; }
   document.querySelectorAll('#dmTabs button').forEach(b => b.onclick = () => dmTab(b.dataset.dt));
   $('dmF').onsubmit = e => { e.preventDefault(); const t = $('dmTxt').value.trim(); if (!t) return; $('dmTxt').value = ''; dmLoad(t); };
