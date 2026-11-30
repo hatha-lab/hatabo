@@ -348,7 +348,7 @@ html.light .dots button.on,html.light .seg2 button.on{color:#0b1530 !important}.
 [hidden]{display:none !important}
 .kpis b#kStage{font-size:13px;line-height:1.6}
 .plugb{margin-top:auto}
-body.dmgroup #dmVoice, body.dmgroup #dmCall, body.dmgroup #dmVideo, body.dmgroup #dmGrp{display:none !important}
+body.dmgroup #dmVoice, body.dmgroup #dmVideo, body.dmgroup #dmGrp{display:none !important}
 #tlTeams .tl{margin-bottom:6px}.tl .pl.tg{font-style:normal;background:linear-gradient(135deg,#3b6cf6,#24d6c8);display:grid;place-items:center}
 .offi-ic{background:#fff !important;display:grid;place-items:center;overflow:hidden}.offi-ic img{width:100%;height:100%;object-fit:cover}.offimg{width:100%;height:100%;border-radius:50%;background:#fff;object-fit:cover}
 body.cbot #log .row.hb::before{background:#1a1d27 var(--hbav) center/82% no-repeat;box-shadow:0 0 0 1.5px var(--hbc,#3b6cf6)}   /* 11/29 作った愛棒と話すときは、その愛棒の顔（ハタボーイの顔にしない） */
@@ -1469,7 +1469,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'f3f86b8e4f6f';
+  { const HB_BUILD = 'cbf9b83f0218';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3409,7 +3409,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function auStop(key) { const s = AU_SRC[key]; if (s) { try { s.stop(); } catch (e) {} delete AU_SRC[key]; } }
   function rbStart() { if (auReady() && RB_A) { auStop('rb'); auPlay(RB_A, true, 'rb'); setTimeout(rbStop, 45000); return; } try { if (RB_A) { RB_A.currentTime = 0; const p = RB_A.play(); if (p) p.catch(() => {}); setTimeout(rbStop, 45000); } } catch (e) {} }
   function rbStop() { auStop('rb'); try { if (RB_A) { RB_A.pause(); RB_A.currentTime = 0; } } catch (e) {} }
-  addEventListener('message', e => { if (e.data && (e.data.type === 'hb-connected' || e.data.type === 'hb-noanswer')) { rbStop(); ringStop(); } });
+  addEventListener('message', e => { if (e.data && (e.data.type === 'hb-connected' || e.data.type === 'hb-noanswer')) { rbStop(); ringStop(); } if (e.data && e.data.type === 'hb-callend') setTimeout(() => callClose(true), 1200); });
   function ringIn() { if (auReady() && RING_A) { auStop('in'); auPlay(RING_A, true, 'in'); return; } try { if (RING_A) { RING_A.muted = false; RING_A.currentTime = 0; const p = RING_A.play(); if (p) p.catch(() => ringback(6000, true)); return; } } catch (e) {} ringback(6000, true); }
   // 11/29 LINE のような電話の画面：相手の顔・名前・「呼び出し中…」・切るボタン。出なければ、この画面のまま相手の愛棒がお留守番で出る
   function rcOpen(name) { rcClose(); const o = document.createElement('div'); o.id = 'rcOv';
@@ -3450,6 +3450,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     catch (e) { note2('電話するには、マイク' + (video ? 'とカメラ' : '') + 'の許可がいります。iPhone は 設定 → Safari（またはホーム画面のハタボ）→ マイク を「許可」にしてから、もう一度かけてください'); return; }
     try { auUnlock(); } catch (e) {}
     $('dmCall').classList.add('on');
+    if (String(dmWith).startsWith('g:')) { const g = await api('/grok/gcall', { team: dmWith.slice(2) }).catch(() => ({})); $('dmCall').classList.remove('on'); if (g.url) callOpen(g.url, '', ''); else note2(g.error || 'グループ通話をはじめられませんでした'); return; }   /* 11/30 グループ通話：入っている人みんなを鳴らす */
     const c = await api('/grok/call', { with: dmWith }).catch(() => ({}));
     if (c.url) { $('dmCall').classList.remove('on'); try { rbStart(); } catch (e) {} callOpen(c.url + (video ? (c.url.includes('?') ? '&' : '?') + 'v=1' : ''), c.room, dmWith); return; }
     if (c.error) { note2(c.error); $('dmCall').classList.remove('on'); return; }
