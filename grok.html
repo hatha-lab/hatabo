@@ -258,7 +258,7 @@ input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
 .dash{border:1px dashed #3a3f52;border-radius:12px;padding:8px 12px;font-size:12px;color:var(--sub);margin-top:10px}
 /* 11/28 画面の並び：トーク ← Chat → Feed（スマホは指でスワイプ、パソコンは3列）。上下スクロールは Feed と各面の中だけ */
 html,body{height:100%}
-body{overflow:hidden}
+body{overflow:hidden}html{overflow:hidden;overscroll-behavior:none}@media (pointer:coarse){input,textarea,select{font-size:16px!important}}/* 11/30 iPhone は 16px より小さい入力欄を押すと拡大して、画面の右が切れたままになる */html,body{max-width:100vw}
 main{max-width:none;padding:0;height:100dvh;display:flex;flex-direction:column}
 .top{position:relative;padding:10px 16px 6px;flex:0 0 auto}
 .dots{display:flex;justify-content:center;gap:6px;padding:0 0 6px;flex:0 0 auto}
@@ -1471,7 +1471,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'b0b5a1884953';
+  { const HB_BUILD = '1cde85f22423';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1772,6 +1772,11 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   try { new MutationObserver(ms => { if (logNear) requestAnimationFrame(logEnd); else { jumpN += ms.reduce((n, m) => n + [...m.addedNodes].filter(x => x.classList && x.classList.contains('row')).length, 0); jumpSync(); } }).observe($('log'), { childList: true, subtree: true, characterData: true }); } catch (e) {}
   setTimeout(logEnd, 400); setTimeout(logEnd, 1500); addEventListener('resize', () => { if (logNear) setTimeout(logEnd, 60); });
   try { visualViewport && visualViewport.addEventListener('resize', () => { if (logNear) setTimeout(logEnd, 60); }); } catch (e) {}
+  /* 11/30 iPhone：入力してキーボードが閉じたあと、ページ全体が右や下にずれたまま残る（相手の AIBOT に話しかけたら「送る」や≡が切れた）→ もとの位置にもどす */
+  { const fixShift = () => { if (window.scrollX || window.scrollY || document.documentElement.scrollLeft || document.body.scrollLeft) { window.scrollTo(0, 0); document.documentElement.scrollLeft = document.body.scrollLeft = 0; } };
+    document.addEventListener('focusout', e => { if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) setTimeout(fixShift, 120); }, true);
+    try { visualViewport && visualViewport.addEventListener('resize', () => setTimeout(fixShift, 150)); } catch (e) {}
+    window.addEventListener('scroll', () => { if (!document.activeElement || !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) fixShift(); }, { passive: true }); }
   let logT = 0; new MutationObserver(() => { clearTimeout(logT); logT = setTimeout(() => { try { const L = $('log'); while (L.children.length > 100) L.firstElementChild.remove(); localStorage.setItem(logKey0, L.innerHTML); } catch (e) {} }, 400); }).observe($('log'), { childList: true, subtree: true, characterData: true });
   new MutationObserver(helloSync).observe($('log'), { childList: true });
   let homeForce = false;
