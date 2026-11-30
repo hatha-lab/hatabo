@@ -1038,6 +1038,7 @@ body.feedfs #feed > .dash{display:none}
 .myth{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:10px 2px;cursor:pointer}.myth span{min-width:0;flex:1}.myth small{display:block;color:var(--sub);font-size:12px}.myth b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.myth em{display:block;font-style:normal;color:#8fb0ff;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #roomRow #cTabs.inhead{width:min(260px,calc(100vw - 110px)) !important}
 .dtile small.dt-oc{font-size:9.5px !important;letter-spacing:-.04em;white-space:nowrap !important;overflow:visible !important;text-overflow:clip !important;max-width:none !important}
+#dmLog .thq{display:block;font-size:11.5px;color:#8fb0ff;margin:0 0 3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
 .grpk .grpt{width:100%;margin:8px 0 4px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px}.grpk .grpm{display:block;color:#ff8a8a;min-height:1em}
 </style>
 </head>
@@ -3045,12 +3046,13 @@ body.feedfs #feed > .dash{display:none}
   $('pfCall').onclick = () => { $('pfSheet').hidden = true; go('talk'); $('dmSheet').hidden = false; $('dmCall').click(); };   // 上のまん中の名前を押すと、≡ と同じメニュー
   // 11/29 スレッド返信：ふだんは一本の流れ。メッセージを長押し（PC は右クリック）→「スレッドで返信」で、その話題だけの部屋に分かれる。元のメッセージの下に「返信 n件」
   let dmTh = 0;
-  const dmRow = (m, cnt) => '<div class="row ' + (m.mine ? 'me' : 'hb') + (m.aibo ? ' aibo' : '') + (m.rusu ? ' rusu' : '') + '" data-at="' + (Number(m.at) || 0) + '" data-i="' + esc(String(dmName || '?').slice(0, 1)) + '"><span>' + (m.rusu ? '<small class="who">' + esc(dmName) + 'さんの愛棒（お留守番）</small>' : '') + (m.call ? '📞 ' : '') + esc(m.text) + (m.aibo && !m.rusu ? '\n（愛棒の下書きから）' : '') + '</span>' + (cnt ? '<button type="button" class="thchip" data-th="' + (Number(m.at) || 0) + '">返信 ' + cnt + '件 ›</button>' : '') + '</div>';
+  const dmRow = (m, cnt) => '<div class="row ' + (m.mine ? 'me' : 'hb') + (m.aibo ? ' aibo' : '') + (m.rusu ? ' rusu' : '') + '" data-at="' + (Number(m.at) || 0) + '" data-i="' + esc(String(dmName || '?').slice(0, 1)) + '"><span>' + (m.thq ? '<small class="thq" data-th="' + (Number(m.th) || 0) + '">↳ 「' + esc(m.thq) + '」への返信</small>' : '') + (m.rusu ? '<small class="who">' + esc(dmName) + 'さんの愛棒（お留守番）</small>' : '') + (m.call ? '📞 ' : '') + esc(m.text) + (m.aibo && !m.rusu ? '\n（愛棒の下書きから）' : '') + '</span>' + (cnt ? '<button type="button" class="thchip" data-th="' + (Number(m.at) || 0) + '">返信 ' + cnt + '件 ›</button>' : '') + '</div>';
   function dmRender() { const M = dmMsgs || [], cnt = {}; M.forEach(m => { if (m.th) cnt[m.th] = (cnt[m.th] || 0) + 1; });
     if (dmTh && !M.some(m => m.at === dmTh)) dmTh = 0;
     $('dmThBar').hidden = !dmTh; $('dmTxt').placeholder = dmTh ? 'スレッドに返信' : 'メッセージ';
     if (dmTh) { const p = M.find(m => m.at === dmTh), R = M.filter(m => m.th === dmTh); $('dmThN').textContent = R.length ? '返信 ' + R.length + '件' : ''; $('dmLog').innerHTML = '<div class="thp">' + dmRow(p, 0) + '</div>' + (R.map(m => dmRow(m, 0)).join('') || '<p class="note">まだ返信がありません。この話題の返信を送ってみてください。</p>'); return R.length; }
-    const T = M.filter(m => !m.th); $('dmLog').innerHTML = T.map(m => dmRow(m, cnt[m.at] || 0)).join('') || '<p class="note">まだメッセージがありません。最初のひとことを送ってみてください。</p>'; return T.length; }
+    /* 11/30 トークは時間の順に全部ならべる（スレッドの返信も、その時間のところに「↳ 〇〇への返信」として出す。スクロールが順番どおりに） */
+    const T = M.map(m => m.th ? Object.assign({}, m, { thq: String((M.find(x => x.at === m.th) || {}).text || '').slice(0, 18) }) : m); $('dmLog').innerHTML = T.map(m => dmRow(m, m.th ? 0 : cnt[m.at] || 0)).join('') || '<p class="note">まだメッセージがありません。最初のひとことを送ってみてください。</p>'; return T.length; }
   // 11/29 ≡ →「スレッドの一覧」：幹（トーク）から分かれた枝を、新しい順にツリーで。押すとそのスレッドへ
   function thList() { const M = dmMsgs || [], P = M.filter(m => !m.th && M.some(x => x.th === m.at)).map(m => { const R = M.filter(x => x.th === m.at); return { m, n: R.length, last: R[R.length - 1] }; }).sort((a, b) => b.last.at - a.last.at);
     let k = $('thList'); if (k) k.remove(); k = document.createElement('div'); k.id = 'thList'; k.className = 'cmenu2';
@@ -3070,7 +3072,7 @@ body.feedfs #feed > .dash{display:none}
   function dmThOpen(at) { dmTh = Number(at) || 0; dmNear = true; dmSeen = 0; dmJN = 0; dmRender(); $('dmLog').scrollTop = 1e9; dmJSync(); if (dmTh) setTimeout(() => $('dmTxt').focus(), 50); }
   $('dmThBack').onclick = () => { const at = dmTh; dmThOpen(0); const r = $('dmLog').querySelector('[data-at="' + at + '"]'); if (r) r.scrollIntoView({ block: 'center' }); };
   document.querySelector('#dmSheet .dmback').addEventListener('click', e => { if (!dmTh) return; e.stopImmediatePropagation(); $('dmThBack').click(); }, true);   // スレッドの中では、左上の「もどる」はトークへ（右スワイプも同じ）
-  $('dmLog').addEventListener('click', e => { const c = e.target.closest('.thchip'); if (c) dmThOpen(c.dataset.th); });
+  $('dmLog').addEventListener('click', e => { const c = e.target.closest('.thchip,.thq'); if (c) dmThOpen(c.dataset.th); });
   { let lp = 0, sx = 0, sy = 0; const menu = (row, x, y) => { let k = $('thMenu'); if (k) k.remove(); if (!row || !row.dataset.at || row.dataset.at === '0') return; k = document.createElement('div'); k.id = 'thMenu'; k.className = 'cmenu2'; k.innerHTML = (dmTh ? '' : '<button type="button" data-tm="th">スレッドで返信</button>') + '<button type="button" data-tm="cp">コピー</button>'; document.body.appendChild(k); k.style.position = 'fixed'; k.style.zIndex = 420; k.style.left = Math.max(8, Math.min(innerWidth - 200, x - 90)) + 'px'; k.style.top = Math.max(8, Math.min(innerHeight - 120, y - 10)) + 'px';
       k.onclick = ev => { const b = ev.target.closest('[data-tm]'); if (!b) return; k.remove(); if (b.dataset.tm === 'th') dmThOpen(row.dataset.at); else try { navigator.clipboard.writeText(row.querySelector('span').innerText); } catch (er) {} }; };
     const L = $('dmLog');
