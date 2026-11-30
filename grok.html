@@ -1437,7 +1437,7 @@ body.feedfs #feed > .dash{display:none}
     const t = [G[P.get('gyo')], S[P.get('scene')]].filter(Boolean).join(' × '); if (t) document.getElementById('preset').textContent = 'このページの設定：' + t; }
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
-  let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
+  let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
   if (tok) { $('key').style.display = 'none'; document.querySelector('label[for=key]').style.display = 'none'; }
   $('key').value = P.get('k') || get('liveKey'); $('name').value = get('liveName');
   let nameOnly = false; let ws = null, ctx = null, mic = null, node = null, src = null, out = null, endTimer = null, talkT = null, rows = { me: null, hb: null }, spkMuted = false, aiboName = 'ハタボーイ', dest = null, spk = null, turns = [], all = [], key = '', ready = false, quiet = false, quietAfter = 0, minFrom = -1;
@@ -2316,7 +2316,13 @@ body.feedfs #feed > .dash{display:none}
     if (FQ && j.login && !$('name').value.trim()) hajimeOpen(() => qrAdd()); else qrAdd();   // ログインしていれば、ようこそ（呼び名・合言葉）は出さない。QRで来た新しい人は、呼び名だけ聞いてから友だちに
     if (j.login) { const ga = localStorage.getItem('hbGiftA'); if (ga && !LS.g('hbGiftFr:' + ga, 0)) api('/grok/giftfriend', { ga }).then(r => { if (r.ok) { LS.s('hbGiftFr:' + ga, 1); if (!r.self) { feedAt = 0; loadFeed(true).catch(() => {}); fToast(r.key, r.name); } } }).catch(() => {}); giftsDraw(true); }   // 11/29 送られた愛棒を持っている人がログインしたら、送った人と友だちに
   })();
-  $('gGoogle').onclick = () => { location.href = base + '/google/login?to=grok&back=' + encodeURIComponent(location.search.slice(1)); };
+  /* 11/30 iPhone のホーム画面のアプリは、Safari と保存場所が別。ログインが Safari に残ってアプリに残らないことがあるので、合言葉（lc）で鍵を受け取りにいく */
+  $('gGoogle').onclick = () => { let lc = ''; try { lc = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('hbLc', JSON.stringify({ lc, at: Date.now() })); } catch (e) {}
+    location.href = base + '/google/login?to=grok&back=' + encodeURIComponent(location.search.slice(1)) + (lc ? '&lc=' + lc : ''); };
+  async function lcClaim() { let L = null; try { L = JSON.parse(localStorage.getItem('hbLc') || 'null'); } catch (e) {} if (!L || !L.lc) return;
+    if (WT || Date.now() - L.at > 15 * 60000) { try { localStorage.removeItem('hbLc'); } catch (e) {} return; }
+    try { const r = await fetch(base + '/grok/wtclaim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lc: L.lc }) }), j = await r.json(); if (j.wt) { localStorage.setItem('grokWt', j.wt); localStorage.removeItem('hbLc'); location.reload(); } } catch (e) {} }
+  lcClaim(); addEventListener('focus', lcClaim); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') lcClaim(); }); setInterval(lcClaim, 4000);
   const outNow = () => { try { localStorage.removeItem('grokWt'); localStorage.removeItem('hbFr'); } catch (e) {} location.replace(location.pathname + (new URLSearchParams(location.search).get('t') ? '?t=' + new URLSearchParams(location.search).get('t') : '')); };
   function outOpen() { const n = $('name').value.trim() || 'あなた'; $('outName').textContent = n; $('outAv').textContent = n.slice(0, 1); $('outMail').textContent = $('pEmail').textContent || ''; document.querySelectorAll('.sheet').forEach(x => x.hidden = true); openSheet('outSheet'); }
   function themeSync() { const t = LS.g('hbTheme', 'dark'), on = t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches); document.documentElement.classList.toggle('light', on); const e = $('avTheme'); if (e) e.textContent = '表示：' + ({ dark: 'ダーク', light: 'ライト', auto: '端末に合わせる' }[t] || 'ダーク'); }
@@ -3138,7 +3144,7 @@ body.feedfs #feed > .dash{display:none}
     o.querySelector('.callx').onclick = () => callClose(); document.body.appendChild(o); }
   function callClose(quiet) { ringStop(); const o = $('callOv'); if (o) o.remove(); if (!quiet && callRoom && callWith) api('/grok/ringend', { with: callWith, room: callRoom }).catch(() => {}); callRoom = callWith = ''; }
   // かかってきた電話：ページを開いているあいだ、4秒ごとに確かめる
-  setInterval(async () => { if (document.visibilityState !== 'visible' || $('callOv') || !$('name').value.trim() || !feedData) return;
+  setInterval(async () => { if (document.visibilityState !== 'visible' || $('callOv') || !$('name').value.trim()) return;   /* 11/30 フィードを読みこむ前でも、かかってきた電話を出す */
     const j = await api('/grok/ring', {}).catch(() => ({})); if (!j.ring) return;
     try { navigator.vibrate && navigator.vibrate([400, 200, 400]); } catch (e) {} ringback(6000, true); callOpen(j.ring.url); }, 4000);   /* 11/29 かかってきたときも、やわらかいチャイム */
   // 個別トークから、グループを作る（この人＋えらんだ友だち）。11/30 ほんとうに作って、グループのトークへ
