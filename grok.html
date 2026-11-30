@@ -1463,7 +1463,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '2865f4843622';
+  { const HB_BUILD = '644a3854aa7e';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1892,7 +1892,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     const j = await api('/grok/unread', { with: P }).catch(() => null); if (!j || !j.keys) return; const old = UNR.keys; UNR = j;
     const myK = $('name').value.trim().toLowerCase(); delete j.keys[myK]; for (const [k, u] of Object.entries(j.keys)) if (String(u.name || '').trim().toLowerCase() === myK) delete j.keys[k]; j.total = Object.values(j.keys).reduce((a, u) => a + u.n, 0); for (const [k, u] of Object.entries(j.keys)) if (String(u.name || '').trim().toLowerCase() !== myK && ((!old[k] || u.at > old[k].at) && !(k === dmWith && !$('dmSheet').hidden) && unrLoad.n)) { const nm = k.startsWith('g:') ? ((teams.find(t => 'g:' + t.id === k) || {}).title || 'グループ') : (u.name || k); msgToast(k, nm, u.last); break; }
     unrLoad.n = 1; unrPaint(); }
-  function msgToast(key, name, text) { const t = document.createElement('button'); t.type = 'button'; t.className = 'ftoast'; t.innerHTML = '<i class="pav">' + esc(String(name).slice(0, 1)) + '</i><span><b>' + esc(name) + '</b><small>' + esc(text) + '</small></span>';
+  function msgToast(key, name, text) { try { sfx('recv'); } catch (e) {} const t = document.createElement('button'); t.type = 'button'; t.className = 'ftoast'; t.innerHTML = '<i class="pav">' + esc(String(name).slice(0, 1)) + '</i><span><b>' + esc(name) + '</b><small>' + esc(text) + '</small></span>';
     t.onclick = () => { t.remove(); document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); openDm(key, name); }; document.body.appendChild(t); setTimeout(() => t.classList.add('in'), 20); setTimeout(() => { t.classList.remove('in'); setTimeout(() => t.remove(), 400); }, 6000); try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} }
   setTimeout(unrLoad, 4000); setInterval(unrLoad, 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(unrLoad, 800); });
   // 友だちが増えたら：画面の上にお知らせ（押すとその人とのトーク）＋ Talk に赤い点
@@ -3172,7 +3172,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   async function dmLoad(text, aibo, call) {
     if (!dmWith) return; const grp = dmWith.startsWith('g:'), j = await api(grp ? '/grok/gdm' : '/grok/dm', grp ? { team: dmWith.slice(2), text: text || '', aibo: !!aibo, th: text && !call ? dmTh : 0 } : { with: dmWith, text: text || '', aibo: !!aibo, call: !!call, th: text && !call ? dmTh : 0 }).catch(() => ({}));
     if (grp && j.msgs) j.msgs.forEach(m => { if (!m.mine && m.name) m.text = m.name + '：' + m.text; });   // グループは、だれの発言か名前をつける
-    if (j.msgs) { const sig = j.msgs.length + ':' + (j.msgs.length ? j.msgs[j.msgs.length - 1].at : 0); if (!text && sig === dmLoad.sig && dmLoad.w === dmWith && $('dmLog').children.length) return; dmLoad.sig = sig; dmLoad.w = dmWith; dmMsgs = j.msgs;   /* 11/30 変わっていなければ描きなおさない（3秒ごとでもちらつかない） */ try { if (wide()) dcVoice(); } catch (e) {} const n = dmRender(); if (dmNear || !dmSeen) { $('dmLog').scrollTop = 1e9; dmNear = true; } else if (n > dmSeen) dmJN += n - dmSeen; dmSeen = n; dmJSync(); }
+    if (j.msgs) { const sig = j.msgs.length + ':' + (j.msgs.length ? j.msgs[j.msgs.length - 1].at : 0); if (!text && sig === dmLoad.sig && dmLoad.w === dmWith && $('dmLog').children.length) return; if (!text && dmLoad.w === dmWith && dmLoad.sig && j.msgs.length && !j.msgs[j.msgs.length - 1].mine) try { sfx('recv'); } catch (e) {} dmLoad.sig = sig;   /* 部屋を開いているときに届いたら「ピコン」 */ dmLoad.w = dmWith; dmMsgs = j.msgs;   /* 11/30 変わっていなければ描きなおさない（3秒ごとでもちらつかない） */ try { if (wide()) dcVoice(); } catch (e) {} const n = dmRender(); if (dmNear || !dmSeen) { $('dmLog').scrollTop = 1e9; dmNear = true; } else if (n > dmSeen) dmJN += n - dmSeen; dmSeen = n; dmJSync(); }
     else if (j.error) $('dmLog').innerHTML = '<p class="note">' + esc(j.error) + '</p>';
   }
   function dmPlace() { const d = $('dmSheet'), c = $('pane-chat'); if (!d || !c) return; if (wide()) { if (d.parentNode !== c) c.appendChild(d); } else if (d.parentNode !== document.body) document.body.appendChild(d); }   // 11/29 PC はまん中、スマホはいままでどおり全画面
@@ -3194,7 +3194,18 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && dmWith && !$('dmSheet').hidden) dmLoad(); });
   function dmTab(t) { document.querySelectorAll('#dmTabs button').forEach(b => b.classList.toggle('on', b.dataset.dt === t)); $('dmTalk').hidden = t !== 'talk'; $('dmDraft').hidden = t !== 'draft'; }
   document.querySelectorAll('#dmTabs button').forEach(b => b.onclick = () => dmTab(b.dataset.dt));
-  $('dmF').onsubmit = e => { e.preventDefault(); const t = $('dmTxt').value.trim(); if (!t) return; $('dmTxt').value = ''; dmLoad(t); };
+  /* 11/30 トークの音：送ったら「ポッ」、届いたら「ピコン」（LINE のように）。iPhone は一度さわったあとから鳴らせる */
+  let SFX = null; const sfxCtx = () => { try { if (!SFX) SFX = new (window.AudioContext || window.webkitAudioContext)(); if (SFX.state === 'suspended') SFX.resume(); } catch (e) {} return SFX; };
+  addEventListener('touchend', () => sfxCtx(), { once: true, passive: true }); addEventListener('click', () => sfxCtx(), { once: true });
+  function sfx(kind) { if (LS.g('hbSfxOff', 0)) return; const C = sfxCtx(); if (!C) return;
+    const tone = (f0, f1, t, dur, vol, type) => { const o = C.createOscillator(), g = C.createGain(), lp = C.createBiquadFilter(); o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur * .7); lp.type = 'lowpass'; lp.frequency.value = 4200; o.connect(lp); lp.connect(g); g.connect(C.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.start(t); o.stop(t + dur + .02); };
+    try { const t = C.currentTime + .01;
+      if (kind === 'send') { tone(1500, 260, t, .14, .13); tone(3000, 520, t, .08, .025, 'triangle'); return; }   /* 送ったら「スポン」：高い音からすっと下がる＋うすい倍音 */
+      tone(1318, 0, t, .28, .07); tone(2636, 0, t, .14, .018); tone(1760, 0, t + .085, .38, .08); tone(3520, 0, t + .085, .18, .02); return;   /* 届いたら「ピコン」：ベルのような2音 */
+    } catch (e) {} return;   /* 送ったら「スポン」：高い音から下がる短い音 */
+    try { const t0 = C.currentTime + .01, N = kind === 'send' ? [[660, 0], [990, .06]] : [[1175, 0], [1568, .09]];
+    N.forEach(([f, d]) => { const o = C.createOscillator(), g = C.createGain(), t = t0 + d; o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(C.destination); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(kind === 'send' ? .06 : .09, t + .012); g.gain.exponentialRampToValueAtTime(.0006, t + (kind === 'send' ? .12 : .22)); o.start(t); o.stop(t + .25); }); } catch (e) {} }
+  $('dmF').onsubmit = e => { e.preventDefault(); const t = $('dmTxt').value.trim(); if (!t) return; $('dmTxt').value = ''; sfx('send'); dmLoad(t); };
   // 11/29 壁打ち：PC で人とのトークを開いているとき、右の愛棒に「どう返そう」を相談する。相手には届かない
   const DC_Q = { reply: '返信の案を2つ。トークで送る短い文面だけ（それぞれ1〜3文）', sum: 'このトークを3行でまとめて。相手が何を求めているかも', care: 'このトークで、返すときに気をつけることを短く3つ', next: 'このトークのあと、わたしが次にすることを短く3つ' };
   // 11/29 友だちのトークを開いているとき（PC）：右は「スレッド（その人についての相談）・パネル・フィード（その人の投稿）」。愛棒とふつうに話す画面とは分ける
@@ -3330,6 +3341,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   $('sendF').onsubmit = e => { e.preventDefault(); const t = $('txt').value.trim(); try { feedHold(true); } catch (x) {}
     if (t && obWait) { $('txt').value = ''; $('sendF').classList.remove('typing'); const f = obWait; obWait = null; return f(t); }   // はじめの聞きとり中は、愛棒への答えとして受けとる
     if (!t) { $('talk').click(); return; }   // 何も書いていないとき、右の愛棒を押す＝声で話す
+    try { if (!spkMuted) sfx('send'); } catch (x) {}   /* 11/30 愛棒のチャットも、スピーカーが出ているときは送ったら「スポン」 */
     if (ws && ready) { if (sendText(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); } return; }
     if (rtDown || ENG() === 'text' || (VMODE() === 'save' && !ws)) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   // 11/29 文字だけ・カスタムは、つながずに文字で答える   // 声の係につながらないときは、文字で答える（声は読みあげ）
     pendT = t; $('txt').value = ''; $('sendF').classList.remove('typing'); say('あなた', t); $('talk').click();   // まだつないでいないときは、つないでから送る
