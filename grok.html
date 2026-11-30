@@ -1463,7 +1463,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '644a3854aa7e';
+  { const HB_BUILD = '75a70e25f74d';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3101,7 +3101,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       if (lock !== 'x' || Math.abs(dx) < th) return reset();
       const O = ORD(), ci = Math.max(0, O.indexOf(curSeg()));
       if (mode === 'sheet' && dx < 0) { w.style.transition = 'transform .22s ease'; w.style.transform = 'translateX(-100%)'; go('feed', false); setTimeout(() => { w.hidden = true; w.style.transform = ''; w.style.transition = ''; try { htopSync(); } catch (e) {} }, 230); return; }   /* 最後のタブ → Feed */
-      if (mode === 'sheet') { w.style.transition = 'transform .2s ease'; w.style.transform = 'translateX(100%)'; setTimeout(() => { w.hidden = true; w.style.transform = ''; w.style.transition = ''; }, 200); return; }   /* 会話 → 一覧へもどる */
+      if (mode === 'sheet') { go('talk', false); w.style.transition = 'transform .2s ease'; w.style.transform = 'translateX(100%)'; setTimeout(() => { w.hidden = true; w.style.transform = ''; w.style.transition = ''; try { htopSync(); } catch (e) {} }, 200); return; }   /* 会話 → トークの一覧へもどる（下のハタボーイの「会話」に出ないように。会話が2回に見えていた） */
       if (dx > 0 && dmTh && ci === 0) { reset(); return $('dmThBack').click(); }
       const next = dx < 0 ? O[ci + 1] : O[ci - 1]; if (!next) return reset();
       c.style.transition = 'transform .16s ease, opacity .16s'; c.style.transform = 'translateX(' + (dx < 0 ? -100 : 100) + '%)'; c.style.opacity = '0';
