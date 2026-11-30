@@ -893,11 +893,11 @@ body.feedfs #feed > .dash{display:none}
 #dmTalk{position:relative}
 #dmJump{bottom:calc(80px + env(safe-area-inset-bottom))}
 @media (max-width:899px){
-  body.dmopen .top .htitle.hdm{display:flex !important;grid-column:2;grid-row:1;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;max-width:50vw;padding:4px 6px;border-radius:999px;justify-self:center}
-  body.dmopen .top .hdm .pav{width:26px;height:26px;font-size:13px;flex:none}
-  body.dmopen .top .hdm span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0}
-  body.dmopen .top .hdm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
-  body.dmopen .top .hdm small{font-size:10.5px;color:var(--sub)}
+  body:is(.dmopen,.subdm) .top .htitle.hdm{display:flex !important;grid-column:2;grid-row:1;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;max-width:50vw;padding:4px 6px;border-radius:999px;justify-self:center}
+  body:is(.dmopen,.subdm) .top .hdm .pav{width:26px;height:26px;font-size:13px;flex:none}
+  body:is(.dmopen,.subdm) .top .hdm span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0}
+  body:is(.dmopen,.subdm) .top .hdm b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:36vw}
+  body:is(.dmopen,.subdm) .top .hdm small{font-size:10.5px;color:var(--sub)}
   body.dmopen #hdr .logo span,body.dmopen .top .logo span{display:none !important}
   #dmSheet .dmh > #dmAv,#dmSheet .dmh > .dmt{display:none !important}
   #dmSheet .dmh #dmCall{margin-left:auto}
@@ -931,8 +931,8 @@ body.feedfs #feed > .dash{display:none}
   #cTabs [data-cs=feed]{display:none !important}
   #dmSheet .seg2.rseg{display:flex !important;margin:0 auto 6px;width:min(220px,70%);flex:0 0 auto;align-self:center}
   #dmSheet .rseg button{flex:1;white-space:nowrap}
-  body.dmopen .top .htitle:not(.hdm){display:none !important}
-  body:not(.dmopen) .top .htitle.hdm{display:none !important}
+  body:is(.dmopen,.subdm) .top .htitle:not(.hdm){display:none !important}
+  body:not(.dmopen):not(.subdm) .top .htitle.hdm{display:none !important}
 }
 .dmpanel{flex:1;min-height:0;overflow-y:auto;padding:4px 2px 12px}
 .dmpanel h4{margin:10px 2px 6px;font-size:13px;color:var(--sub)}
@@ -967,6 +967,15 @@ body.feedfs #feed > .dash{display:none}
   body.dmopen .dots button[data-p="talk"].on{background:transparent !important;color:var(--sub) !important}
   body.dmopen .dots button[data-p="chat"]{background:linear-gradient(90deg,rgba(59,108,246,.28),rgba(36,214,200,.22)) !important;color:var(--ink) !important}
 }
+
+/* 11/30 ハタボーイの部屋の電話はなし（✦ で呼べる・下の「話しはじめる」で声）。Feed で人を選んでいるときの見出しは、上の帯の下に */
+@media (max-width:899px){ #roomRow #roomCall,#roomRow #roomMenu{display:none !important}   /* ≡ もなし：キャラ・声は上の名前、AI と声は入力欄の X・G・Z、育てるは「愛棒」、パネルは「パネル」のタブにある */ #feed .fsub{margin-top:calc(var(--hh,118px) + 10px)} }
+
+/* 11/30 スマホのパネル：上の「フォルダ愛棒」の帯（ハタボーイの顔・📁・⤢・閉じる）は一覧のときは出さない（ハタボーイが2つ出ていた・下すぎた） */
+@media (max-width:899px){ #pane-pnl #sidePanel:has(#artBody > .pfintro) > .sh{display:none} #pane-pnl{padding-top:calc(var(--hh,118px) + 2px) !important} }
+.pfempty{margin:18px 4px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.pfempty b{display:block;font-size:16px;margin-bottom:6px}.pfempty p{margin:0 0 12px;color:var(--sub);font-size:13.5px;line-height:1.6}
+.pfbtns{display:flex;flex-direction:column;gap:8px}.pfbtns button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;text-align:left;padding:0 14px;cursor:pointer}
+.pfintro:empty{display:none}
 </style>
 </head>
 <body>
@@ -1104,7 +1113,7 @@ body.feedfs #feed > .dash{display:none}
   <div class="sheet dmx" id="dmSheet" hidden>
     <div class="dmh"><button type="button" class="dmback" data-close="dmSheet" aria-label="もどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><i class="pav" id="dmAv">?</i><span class="dmt"><b id="dmName">トーク</b><small id="dmSub">友だち</small></span><button type="button" class="dmi" id="dmDraftBtn" aria-label="返信の下書き"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="dmi" id="dmGrp" aria-label="グループを作る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M19 8v6M16 11h6"/></svg></button><button type="button" class="dmi" id="dmVoice" aria-label="声を聴く"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><i class="pav" id="dmAv2" hidden></i><small id="dmVoiceL" hidden></small></button><button type="button" class="dmi" id="dmVideo" aria-label="ビデオ通話"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg></button><button type="button" class="dmi call" id="dmCall" aria-label="電話する"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg></button><button type="button" class="dmi" id="dmMenu" aria-label="メニュー"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <div class="dmguide" id="dmGuide" hidden></div>
-    <div class="seg2 rseg" id="dmSeg"><button type="button" class="on" data-ds="talk">会話</button><button type="button" data-ds="feed">投稿</button><button type="button" data-ds="panel">パネル</button></div>
+    <div class="seg2 rseg" id="dmSeg"><button type="button" class="on" data-ds="talk">会話</button><button type="button" data-ds="panel">パネル</button></div>
     <div class="dmpanel" id="dmPanel" hidden></div>
     <div class="seg2" id="dmTabs"><button type="button" class="on" data-dt="talk">トーク</button><button type="button" data-dt="draft">下書き</button></div>
     <div id="dmTalk"><div class="thbar" id="dmThBar" hidden><button type="button" id="dmThBack" aria-label="トークにもどる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>スレッド</b><small id="dmThN"></small></div><div class="log dmlog" id="dmLog"></div><button type="button" class="jumpdn" id="dmJump" aria-label="最新へ" hidden>↓<i id="dmJumpN"></i></button><form class="cbar dmbar" id="dmF"><input id="dmTxt" autocomplete="off" placeholder="メッセージ"><button type="submit" class="dmsend" aria-label="送る"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z"/></svg></button></form></div>
@@ -1686,7 +1695,7 @@ body.feedfs #feed > .dash{display:none}
   dotBtns.forEach(b => b.onclick = () => { if (!wide()) { const d = $('dmSheet'), p = b.dataset.p;   /* 11/30 Talk＝だれと話すか選ぶ一覧、Chat＝選んだ相手の部屋（人でも愛棒でも）、Feed＝投稿 */
       if (p === 'chat' && d && !d.hidden) return;   // 人の部屋にいて Chat を押しても、そのまま
       if (p === 'chat' && lastSub === 'dm' && dmWith && d && d.hidden) { go('talk'); d.hidden = false; return; }   // 一覧から Chat：さいごに選んだのが人なら、その人の部屋へ
-      if (d && !d.hidden) d.hidden = true; return go(p); } if (b.dataset.p === 'feed') { sideShow(sideMode === 'feed' ? 'aibo' : 'feed'); colsSync(); return; }   /* 11/29 パソコンも AIBOT・Talk・Chat・Feed の並び。Feed は右の列をフィードにする／もどす */
+      if (d && !d.hidden) d.hidden = true; go(p); if (p === 'feed') try { renderFeed(); } catch (e) {} return; } if (b.dataset.p === 'feed') { sideShow(sideMode === 'feed' ? 'aibo' : 'feed'); colsSync(); return; }   /* 11/29 パソコンも AIBOT・Talk・Chat・Feed の並び。Feed は右の列をフィードにする／もどす */
     const c = colKey[b.dataset.p], cs = [c], h = LS.g('hbHideCols', []), nh = h.includes(c) ? h.filter(x => !cs.includes(x)) : h.concat(cs);
     if (PANES.every(p => nh.includes(colKey[p]))) return; LS.s('hbHideCols', nh); colsSync(); window.dispatchEvent(new Event('resize')); if (b.dataset.p === 'feed' || b.dataset.p === 'talk') loadFeed(); });
   setTimeout(colsSync, 0); window.addEventListener('resize', () => { clearTimeout(window.__cs); window.__cs = setTimeout(colsSync, 150); });
@@ -1829,6 +1838,7 @@ body.feedfs #feed > .dash{display:none}
     vidIO = new IntersectionObserver(es => es.forEach(en => { const v = en.target; if (en.isIntersecting && en.intersectionRatio >= 0.6) { v.muted = !vidSound; v.play().catch(err => { if (err && err.name === 'NotAllowedError') { v.muted = true; vidSound = false; v.play().catch(() => {}); } }); } else v.pause(); }), { root: $('feed'), threshold: [0, 0.6, 1] });
     $('feed').querySelectorAll('video').forEach(v => { v.muted = true; v.setAttribute('muted', ''); v.autoplay = true; v.loop = !vidSound; v.onended = () => { if (vidSound) feedNext(v.closest('.post')); v.play().catch(() => {}); }; v.playsInline = true; v.preload = 'auto'; vidIO.observe(v); }); }
   function renderFeed(msg) {
+    if (!wide() && lastSub === 'dm' && dmWith) { const mine = ((feedData && feedData.posts) || []).filter(p => p.by === dmWith); $('feed').innerHTML = '<p class="dash fsub">' + esc(dmName) + 'さんの投稿・<a href="#" id="feedAll">みんなの投稿を見る</a></p>' + (mine.length ? mine.map(p => '<div class="post' + (p.img ? '' : ' tx') + '"><div class="ph"><i class="pav">' + esc(String(p.name || '?').slice(0, 1)) + '</i><b>' + esc(p.name || '') + '</b><small>' + ago(p.at) + '</small></div>' + (p.img ? '<img class="pimg" loading="lazy" alt="" src="' + base + '/feed/img/' + encodeURIComponent(p.img) + '">' : '') + '<p class="pt">' + esc(p.text || '') + '</p></div>').join('') : '<p class="note">まだ投稿がありません。</p>'); $('feedAll').onclick = e => { e.preventDefault(); subSet('aibo'); try { htopSync(); } catch (er) {} renderFeed(); }; if (!feedData && !window.__fsubL) { window.__fsubL = 1; loadFeed(true).then(() => renderFeed()).catch(() => {}); } return; }   // 11/30 スマホ：人を選んでいるときの Feed は、その人の投稿だけ
     if (document.body.classList.contains('dmon') && dmWith && wide()) { const mine = ((feedData && feedData.posts) || []).filter(p => p.by === dmWith); $('feed').innerHTML = '<p class="dash">' + esc(dmName) + 'さんの投稿</p>' + (mine.length ? mine.map(p => '<div class="post' + (p.img ? '' : ' tx') + '"><div class="ph"><i class="pav">' + esc(p.name.slice(0, 1)) + '</i><b>' + esc(p.name) + '</b><small>' + ago(p.at) + '</small></div>' + (p.img ? '<img class="pimg" loading="lazy" alt="" src="' + base + '/feed/img/' + encodeURIComponent(p.img) + '">' : '') + '<p class="pt">' + esc(p.text || '') + '</p></div>').join('') : '<p class="note">まだ投稿がありません。</p>'); return; }   // 11/29 友だちのトークを開いているときは、その人の投稿だけ
     let h = '<div class="post"><div class="ph"><img src="hathabo-logo.webp" alt=""><b>ハタボ公式</b><span class="badge">公式</span><small>見本</small></div><video src="feed_cm.mp4" poster="feed_cm.jpg" playsinline muted loop preload="metadata"></video><p class="pt" style="padding-top:10px">すべての人に、AIの愛棒を。ハタボのCMができました。話すだけで、あなたの代わりに動いてくれる愛棒です。</p>' + paH('data-slike', 's-cm', sLiked.has('s-cm'), 128 + (sLiked.has('s-cm') ? 1 : 0), 'すべての人に、AIの愛棒を。ハタボのCMができました。') + '</div>';
     if (msg) h += '<p class="dash">' + esc(msg) + '</p>';
@@ -2029,8 +2039,8 @@ body.feedfs #feed > .dash{display:none}
     if (memo) { if (k === 'hbLog') setTimeout(() => artCard(memo), 0); else { try { const tmp = document.createElement('div'); tmp.innerHTML = localStorage.getItem('hbLog') || ''; const c = document.createElement('button'); c.type = 'button'; c.className = 'artcard'; c.dataset.art = memo.id; c.innerHTML = '<i>📝</i><span><b>' + esc(memo.title) + '</b><small>メモ・押すと開く</small></span>'; tmp.appendChild(c); localStorage.setItem('hbLog', tmp.innerHTML); } catch (e) {} } }
     logKey0 = k; let h = ''; try { h = localStorage.getItem(k) || ''; } catch (e) {} $('log').innerHTML = h; $('log').scrollTop = 1e9; rows = { me: null, hb: null }; return !h; }
   function toHataboy() { logSwap(null); setPartner(mainFace(), ''); if (curBot) { curBot = null; sendRole(); } tab('chat'); }
-  let lastSub = 'aibo';
-  function openBot(x) { lastSub = 'aibo'; const fresh = logSwap(x); curBot = x; sendRole(); setPartner(x.off ? '<img src="hathabo-emblem-w.webp" alt="" class="offimg">' : look(x), x.name); if (fresh) plugGuide(x.role, x.name); else $('log').querySelectorAll('.pcard').forEach((c, i) => { if (i) c.remove(); }); /* 11/29 つなぐ案内は、はじめて開いたときに1回だけ（前に増えた分も1つにまとめる） */ tab('chat'); rows = { me: null, hb: null }; if (fresh) { const d = document.createElement('div'); d.className = 'row hb'; d.innerHTML = '<b></b><span></span>'; d.lastChild.textContent = (x.off ? 'HATHABO 公式です。お店・宿・会社向けの HATHABO ACE をご案内しています。受付や予約、営業のお問い合わせを、役割つきの愛棒が24時間対応します。お店やお仕事のことで、お困りのことはありますか？（ふだんのおしゃべりや相談は、あなたの愛棒のハタボーイにどうぞ）' : 'はじめまして、' + x.name + 'です。' + x.role + 'のことなら、まかせてください。何からはじめましょう？'); $('log').appendChild(d); if (x.role === 'スタンプ工房' || (x.cu && x.cu.stamp)) stampCard(); } $('log').scrollTop = 1e9; const t = $('txt'); if (t) { t.value = ''; t.placeholder = x.name + 'に文字でも話せます'; } }
+  let lastSub = 'aibo'; const subSet = v => { lastSub = v; document.body.classList.toggle('subdm', v === 'dm' && !wide()); };   // 11/30 いま選んでいる相手（上のまん中の名前）：人なら Chat はその人の部屋、Feed はその人の投稿
+  function openBot(x) { subSet('aibo'); const fresh = logSwap(x); curBot = x; sendRole(); setPartner(x.off ? '<img src="hathabo-emblem-w.webp" alt="" class="offimg">' : look(x), x.name); if (fresh) plugGuide(x.role, x.name); else $('log').querySelectorAll('.pcard').forEach((c, i) => { if (i) c.remove(); }); /* 11/29 つなぐ案内は、はじめて開いたときに1回だけ（前に増えた分も1つにまとめる） */ tab('chat'); rows = { me: null, hb: null }; if (fresh) { const d = document.createElement('div'); d.className = 'row hb'; d.innerHTML = '<b></b><span></span>'; d.lastChild.textContent = (x.off ? 'HATHABO 公式です。お店・宿・会社向けの HATHABO ACE をご案内しています。受付や予約、営業のお問い合わせを、役割つきの愛棒が24時間対応します。お店やお仕事のことで、お困りのことはありますか？（ふだんのおしゃべりや相談は、あなたの愛棒のハタボーイにどうぞ）' : 'はじめまして、' + x.name + 'です。' + x.role + 'のことなら、まかせてください。何からはじめましょう？'); $('log').appendChild(d); if (x.role === 'スタンプ工房' || (x.cu && x.cu.stamp)) stampCard(); } $('log').scrollTop = 1e9; const t = $('txt'); if (t) { t.value = ''; t.placeholder = x.name + 'に文字でも話せます'; } }
   $('mkBot').onclick = () => { mk.v = 1; mk.sp = 1; mk.ho = myHogen(); mk.cu = {}; mk.pay = 'pt'; $('mkCu').hidden = true; $('mkCuBtn').classList.remove('open'); mkG = ""; mkFill(); openSheet('mkSheet'); };
   // 11/29 議事録は、専用の愛棒を作らず、いちばん上の自分の愛棒がとる（ふだんはハタボーイ）。ほかの愛棒と話していても、そこにもどってから
   // 「いちばん上の愛棒」＝左の列でいちばん上に並べた愛棒（ハタボーイか、作った愛棒）。並べかえ・ピン留めで変えられる
@@ -2459,7 +2469,13 @@ body.feedfs #feed > .dash{display:none}
     else { $('helpSheet').hidden = true; sayStop(); } };
   $('gPill').onclick = () => { if (guideOn) $('rHelp').onclick(); };
   $('hTitle').onclick = () => $('tHeadAv').click();   // 11/29 上のまん中の名前を押すと、キャラを変える（前の見出しと同じ）
-  $('omkTop').onclick = e => { e.stopPropagation(); try { phomeToggle(false); } catch (x) {} $('rHelp').onclick(); };   // 11/29 どの画面でも、右上の＋のとなりに「おまかせ」   // どの画面からでも、案内をとめられる
+  $('omkTop').onclick = e => { e.stopPropagation(); if (!wide() && !$('dmSheet').hidden) return omkDm(); try { phomeToggle(false); } catch (x) {} $('rHelp').onclick(); };
+  // 11/30 人の部屋で ✦（おまかせ）を押すと、ハタボーイを呼べる：返信の下書き・スレッドの一覧・ハタボーイと話す
+  function omkDm() { let k = $('omkDmBox'); if (k) { k.remove(); return; } k = document.createElement('div'); k.id = 'omkDmBox'; k.className = 'cmenu2'; k.style.zIndex = 420; k.style.width = '250px';
+    k.innerHTML = '<p class="cmh">' + esc(aiboName || 'ハタボーイ') + 'を呼ぶ</p><button type="button" data-om="draft"><i>📝</i>' + esc(dmName) + 'さんへの返信の下書き</button><button type="button" data-om="ths"><i>🌿</i>スレッドの一覧</button><button type="button" data-om="talk"><i>💬</i>' + esc(aiboName || 'ハタボーイ') + 'と話す</button>';
+    const r = $('omkTop').getBoundingClientRect(); k.style.position = 'fixed'; k.style.top = Math.round(r.bottom + 6) + 'px'; k.style.right = Math.round(Math.max(8, innerWidth - r.right)) + 'px'; document.body.appendChild(k);
+    k.onclick = ev => { const b = ev.target.closest('[data-om]'); if (!b) return; k.remove(); const a = b.dataset.om; if (a === 'draft') $('dmDraftBtn').click(); else if (a === 'ths') thList(); else { subSet('aibo'); $('dmSheet').hidden = true; go('chat'); } }; }
+  document.addEventListener('click', e => { const k = $('omkDmBox'); if (k && !e.target.closest('#omkDmBox,#omkTop')) k.remove(); });   // 11/29 どの画面でも、右上の＋のとなりに「おまかせ」   // どの画面からでも、案内をとめられる
   const helpOpen = async () => { openSheet('helpSheet'); const j = await api('/grok/keys', {}).catch(() => ({})); const b = $('keysBox');   // 事務局のアカウントのときだけ、つなぎ先の鍵が入っているかを出す
     if (!j.keys) { b.hidden = true; return; } b.hidden = false; b.innerHTML = '<p class="h">事務局：つなぎ先の鍵</p>' + Object.entries(j.keys).map(([k, v]) => '<div class="krow"><span>' + esc(k) + '</span><b class="' + (v ? 'ok' : 'ng') + '">' + (v ? '入っている' : 'まだ') + '</b></div>').join(''); };   // 使い方：プラグインのとなり（スマホ・パソコンとも左下）
   // 11/28 作ったもの（右側の作業エリア＝アーティファクト）：議事録・スタンプ・下書きがここに開いて、フォルダにたまる（この端末に50件まで）
@@ -2480,7 +2496,8 @@ body.feedfs #feed > .dash{display:none}
     if ($('artToHb')) $('artToHb').onclick = () => { const t = $('artTx').value.trim(); if (!t) return; toHataboy(); setTimeout(() => { meRow('<span class="fchip">📝 ' + esc(x.title) + '</span>'); const q = '（' + x.src + 'のメモです。覚えておいて、あとで聞かれたら使って。ひとことだけ「受けとりました」と言って）\n' + t; if (ws && ready) tellAibo(q); else api('/grok/brain', { question: q, talk: '' }).then(j => { if (j && j.answer) { say(spkName(), String(j.answer).trim()); rows = { me: null, hb: null }; } }).catch(() => {}); }, 100); };
     $('artDel').onclick = () => { LS.s('hbArts', LS.g('hbArts', []).filter(z => z.id !== id)); artFolder(); }; }
   function artFolder() { const A = LS.g('hbArts', []); $('artT').textContent = 'フォルダ愛棒'; const b = $('artBody'); b.dataset.id = '';
-    b.innerHTML = '<p class="note">フォルダ愛棒です。トークや愛棒との会話で作ったものを、ここにためておきます（この端末の中）。</p>' + (A.length ? Object.keys(ART_K).map(k => { const L = A.filter(x => x.kind === k); return L.length ? '<p class="h">' + ART_K[k][0] + ' ' + ART_K[k][1] + '</p>' + L.map(x => '<button type="button" class="artrow" data-art="' + x.id + '"><span>' + esc(x.title) + '</span><small>' + new Date(x.at).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) + '</small></button>').join('') : ''; }).join('') : '<p class="note" style="margin-top:20px">まだありません。議事録をとる・スタンプを作る・返信の下書きを作ると、ここに入ります。</p>');
+    b.innerHTML = '<p class="note pfintro">' + (A.length ? 'ハタボーイと作ったものが、ここにたまります（この端末の中）。' : '') + '</p>' + (A.length ? Object.keys(ART_K).map(k => { const L = A.filter(x => x.kind === k); return L.length ? '<p class="h">' + ART_K[k][0] + ' ' + ART_K[k][1] + '</p>' + L.map(x => '<button type="button" class="artrow" data-art="' + x.id + '"><span>' + esc(x.title) + '</span><small>' + new Date(x.at).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) + '</small></button>').join('') : ''; }).join('') : '<div class="pfempty"><b>パネルは、ハタボーイと作ったものの置き場所です</b><p>議事録・スタンプ・返信の下書き・資料など、会話の中で作ったものがここにたまって、あとから開けます。</p><div class="pfbtns"><button type="button" data-pf="minutes">🎙 議事録をとる</button><button type="button" data-pf="stamp">🎨 スタンプを作る</button><button type="button" data-pf="draft">📝 返信の下書き</button></div></div>');   /* 11/30 何もないときは、何が入るかと、作るボタン */
+    b.querySelectorAll('[data-pf]').forEach(x => x.onclick = () => { const a = x.dataset.pf; if (a === 'draft') { go('talk'); note('返信したい人のトークを開いて、右上の ✦ から「返信の下書き」をたのめます'); return; } const q = document.querySelector('[data-qa="' + a + '"]'); if (q) q.click(); });
     b.dataset.id = 'folder'; sideShow('panel'); }
   $('artBody').addEventListener('click', e => { const r = e.target.closest('[data-art]'); if (r) artOpen(r.dataset.art); });
   $('artWide').onclick = () => { document.body.classList.toggle('sidewide'); colsSync(); }; $('artClose').onclick = () => sideShow('aibo'); $('artFold').onclick = () => artFolder();
@@ -2877,8 +2894,8 @@ body.feedfs #feed > .dash{display:none}
     w.addEventListener('touchmove', e => { if (!on) return; const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0; if (!lock && (Math.abs(mx) > 8 || Math.abs(my) > 8)) lock = Math.abs(mx) > Math.abs(my) * 1.15 ? 'x' : 'y'; if (lock !== 'x') return; dx = mx; if (mx > 0 && !pnOn() && !dmTh) w.style.transform = 'translateX(' + mx + 'px)'; }, { passive: true });
     w.addEventListener('touchend', () => { if (!on) return; on = false; w.style.transition = 'transform .2s ease'; const th = Math.min(80, innerWidth * .2), back = () => { w.style.transform = ''; setTimeout(() => { w.style.transition = ''; }, 220); };
       if (lock !== 'x' || Math.abs(dx) < th) return back();
-      const cur = (document.querySelector('#dmSeg button.on') || {}).dataset ? document.querySelector('#dmSeg button.on').dataset.ds : 'talk', ord = ['talk', 'feed', 'panel'], ci = Math.max(0, ord.indexOf(cur));
-      if (dx < 0) { back(); if (ci < 2) dmSegGo(ord[ci + 1]); return; }
+      const cur = (document.querySelector('#dmSeg button.on') || {}).dataset ? document.querySelector('#dmSeg button.on').dataset.ds : 'talk', ord = ['talk', 'panel'], ci = Math.max(0, ord.indexOf(cur));
+      if (dx < 0) { back(); if (ci < ord.length - 1) dmSegGo(ord[ci + 1]); return; }
       if (ci > 0) { back(); return dmSegGo(ord[ci - 1]); }
       if (dmTh) { back(); return $('dmThBack').click(); }
       w.style.transform = 'translateX(100%)'; setTimeout(() => { w.hidden = true; w.style.transform = ''; w.style.transition = ''; }, 200); }); }
@@ -2889,7 +2906,7 @@ body.feedfs #feed > .dash{display:none}
     const r = $('roomMenu').getBoundingClientRect(); k.style.position = 'fixed'; k.style.top = Math.round(r.bottom + 6) + 'px'; k.style.right = Math.round(Math.max(8, innerWidth - r.right)) + 'px'; document.body.appendChild(k);
     k.onclick = ev => { const b = ev.target.closest('[data-rm]'); if (!b) return; k.remove(); const a = b.dataset.rm; if (a === 'chara') $('tHeadAv').click(); else if (a === 'model') $('mChip').click(); else { const t = $('cTabs').querySelector('[data-cs="' + a + '"]'); if (t) t.click(); } }; };
   document.addEventListener('click', e => { const k = $('roomMenuBox'); if (k && !e.target.closest('#roomMenuBox,#roomMenu')) k.remove(); });
-  $('hTitleDm').onclick = e => { e.stopPropagation(); $('dmMenu').click(); };   // 上のまん中の名前を押すと、≡ と同じメニュー
+  $('hTitleDm').onclick = e => { e.stopPropagation(); if ($('dmSheet').hidden) { go('talk'); $('dmSheet').hidden = false; return; } $('dmMenu').click(); };   // 部屋を閉じているときは、その人の部屋へ   // 上のまん中の名前を押すと、≡ と同じメニュー
   // 11/29 スレッド返信：ふだんは一本の流れ。メッセージを長押し（PC は右クリック）→「スレッドで返信」で、その話題だけの部屋に分かれる。元のメッセージの下に「返信 n件」
   let dmTh = 0;
   const dmRow = (m, cnt) => '<div class="row ' + (m.mine ? 'me' : 'hb') + (m.aibo ? ' aibo' : '') + (m.rusu ? ' rusu' : '') + '" data-at="' + (Number(m.at) || 0) + '" data-i="' + esc(String(dmName || '?').slice(0, 1)) + '"><span>' + (m.rusu ? '<small class="who">' + esc(dmName) + 'さんの愛棒（お留守番）</small>' : '') + (m.call ? '📞 ' : '') + esc(m.text) + (m.aibo && !m.rusu ? '\n（愛棒の下書きから）' : '') + '</span>' + (cnt ? '<button type="button" class="thchip" data-th="' + (Number(m.at) || 0) + '">返信 ' + cnt + '件 ›</button>' : '') + '</div>';
@@ -2936,7 +2953,7 @@ body.feedfs #feed > .dash{display:none}
   function openDm(key, name) { dmPlace();
     dmWith = key; dmName = name; $('dmName').textContent = name; { const P = (feedData && feedData.people) || [], x = P.find(y => y.key === key), t = key.startsWith('g:') && teams.find(y => 'g:' + y.id === key); $('dmSub').textContent = t ? 'グループ・' + t.members.length + '人' : x && x.follow && x.followsMe ? 'ご縁' : '友だち'; }
     document.body.classList.toggle('dmgroup', key.startsWith('g:')); $('dmAv').textContent = $('dmAv2').textContent = name.slice(0, 1); $('dmVoiceL').textContent = name + 'さんの声を聴く';
-    $('dmLog').innerHTML = ''; dmTh = 0; $('dmThBar').hidden = true; dmNear = true; dmSeen = 0; dmJN = 0; $('dmDraftTxt').value = ''; dmTab('talk'); try { dmSegGo('talk'); } catch (e) {} lastSub = 'dm'; $('dmSheet').hidden = false; try { htopSync(); } catch (e) {} dmLoad(); try { dmGuide(); } catch (e) {} if (wide()) { if (!$('artBody').dataset.id) artFolder(); else sideShow('panel'); } clearInterval(dmTimer); dmTimer = setInterval(() => { if ($('dmSheet').hidden) clearInterval(dmTimer); else dmLoad(); }, 5000);
+    $('dmLog').innerHTML = ''; dmTh = 0; $('dmThBar').hidden = true; dmNear = true; dmSeen = 0; dmJN = 0; $('dmDraftTxt').value = ''; dmTab('talk'); try { dmSegGo('talk'); } catch (e) {} subSet('dm'); $('dmSheet').hidden = false; try { htopSync(); } catch (e) {} dmLoad(); try { dmGuide(); } catch (e) {} if (wide()) { if (!$('artBody').dataset.id) artFolder(); else sideShow('panel'); } clearInterval(dmTimer); dmTimer = setInterval(() => { if ($('dmSheet').hidden) clearInterval(dmTimer); else dmLoad(); }, 5000);
   }
   function dmTab(t) { document.querySelectorAll('#dmTabs button').forEach(b => b.classList.toggle('on', b.dataset.dt === t)); $('dmTalk').hidden = t !== 'talk'; $('dmDraft').hidden = t !== 'draft'; }
   document.querySelectorAll('#dmTabs button').forEach(b => b.onclick = () => dmTab(b.dataset.dt));
