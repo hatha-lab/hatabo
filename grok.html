@@ -1192,7 +1192,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="giftban" id="giftBan" hidden><span><b id="gbT">愛棒が届きました</b><em id="gbS">ログインなしで、お試しで話せます</em><a href="#" id="gbMine" hidden>自分の愛棒も作る</a></span><button type="button" id="gbGo">自分の愛棒を作る</button></div>
     <div class="giftins" id="giftIns" hidden></div>
     <div class="sidev" id="sideThread" hidden></div>
-    <div class="sidev" id="sideThreads" hidden><div class="thrh"><b>スレッド</b><small>人のトークとグループで、あなたが関わったスレッド（新しい返信の順）</small></div><div id="sideThrBody"></div></div>
+    <div class="sidev" id="sideThreads" hidden><div class="thrh"><b id="sideThrH">スレッド</b><small>人のトークとグループで、あなたが関わったスレッド（新しい返信の順）</small></div><div id="sideThrBody"></div></div>
     <div class="sidev" id="sideAibo"></div>
     <div class="sidev" id="sidePanel" hidden>
       <div class="sh"><img src="hataboy-face.webp" alt="" style="border-radius:50%"><b id="artT">パネル</b><button type="button" class="close" id="artFold" aria-label="フォルダ愛棒">📁</button><button type="button" class="close" id="artWide" aria-label="大きくする">⤢</button><button type="button" class="close" id="artClose">閉じる</button></div>
@@ -1474,7 +1474,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'cd02b49fca7c';
+  { const HB_BUILD = '4aa6848c3e58';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1856,7 +1856,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   setTimeout(panelPlace, 0); addEventListener('resize', () => setTimeout(panelPlace, 0));
   function sideShow(m) { if (m === 'feed' && !wide()) return go('feed');
     sideMode = m; if (!wide()) { $('sideAibo').hidden = false; panelPlace(); go(m === 'panel' ? 'pnl' : 'side'); return; }
-    $('sideAibo').hidden = m !== 'aibo'; $('sidePanel').hidden = m !== 'panel'; $('sideThread').hidden = m !== 'thread'; $('sideThreads').hidden = m !== 'threads'; if (m === 'threads') mythRender($('sideThrBody'));   // 11/30 パソコン：スレッドは右の列の中に出す（シートで枠をこえない）   // 11/29 友だちのトークを開いているときの「スレッド」＝その人についての相談
+    $('sideAibo').hidden = m !== 'aibo'; $('sidePanel').hidden = m !== 'panel'; $('sideThread').hidden = m !== 'thread'; $('sideThreads').hidden = m !== 'threads'; if (m === 'threads') { const on = dmWith && !$('dmSheet').hidden ? dmWith : ''; $('sideThrH').textContent = on ? (dmName || '') + ' のスレッド' : 'スレッド'; mythRender($('sideThrBody'), on); }   // 11/30 パソコン：スレッドは右の列の中に出す（シートで枠をこえない）   // 11/29 友だちのトークを開いているときの「スレッド」＝その人についての相談
     // 11/28 パソコン：右の列＝愛棒｜パネル｜フィード。フィードのときは、右の列にフィードを出す（スマホくらいの縦長の幅なので、縦の動画も崩れない）
     const t = $('sideTabs'), host = m === 'feed' && wide() ? $('pane-feed') : $('pane-side'); if (t.parentNode !== host) host.insertBefore(t, host.firstChild);
     document.body.classList.toggle('sfeed', m === 'feed'); if (m === 'feed') { loadFeed(); } try { colsSync(); } catch (e) {} csubSync(); }
@@ -2242,7 +2242,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function toHataboy() { logSwap(null); setPartner(mainFace(), ''); if (curBot) { curBot = null; sendRole(); } tab('chat'); }
   let lastSub = 'aibo'; const subSet = v => { lastSub = v; document.body.classList.toggle('subdm', v === 'dm' && !wide()); try { tlCurSync(); } catch (e) {} };   // 11/30 いま選んでいる相手（上のまん中の名前）：人なら Chat はその人の部屋、Feed はその人の投稿
   /* 11/30 パソコン：左で部屋（人・グループ・愛棒）を選んだら、右の列（スレッド・パネル・愛棒・フィード）も、その部屋の中身にする。前の部屋のパネル（下書きなど）は残さない */
-  function sideRoom(key) { if (!wide()) return; const ab = $('artBody'), r = ab.dataset.room || ''; const dm = key !== 'aibo'; if ((dm && !ab.dataset.id) || (r && r !== key)) artFolder(); if (sideMode === 'feed') { sideShow('feed'); try { renderFeed(); } catch (e) {} } else if (sideMode === 'thread' && dm) sideShow('thread'); else if (sideMode === 'aibo' || (!dm && sideMode !== 'panel')) sideShow('aibo'); else sideShow('panel'); }
+  function sideRoom(key) { if (!wide()) return; const ab = $('artBody'), r = ab.dataset.room || ''; const dm = key !== 'aibo'; if ((dm && !ab.dataset.id) || (r && r !== key)) artFolder(); if (sideMode === 'feed') { sideShow('feed'); try { renderFeed(); } catch (e) {} } else if (sideMode === 'thread' && dm) sideShow('thread'); else if (sideMode === 'threads') sideShow('threads');   /* 11/30 右の列がスレッドのままなら、開いたトークのスレッドに切りかえる */ else if (sideMode === 'aibo' || (!dm && sideMode !== 'panel')) sideShow('aibo'); else sideShow('panel'); }
   function openBot(x) { subSet('aibo'); try { sideRoom('aibo'); } catch (e) {} const fresh = logSwap(x); curBot = x; sendRole(); setPartner(x.off ? '<img src="hathabo-emblem-w.webp" alt="" class="offimg">' : look(x), x.name); if (fresh) plugGuide(x.role, x.name); else $('log').querySelectorAll('.pcard').forEach((c, i) => { if (i) c.remove(); }); /* 11/29 つなぐ案内は、はじめて開いたときに1回だけ（前に増えた分も1つにまとめる） */ tab('chat'); rows = { me: null, hb: null }; if (fresh) { const d = document.createElement('div'); d.className = 'row hb'; d.innerHTML = '<b></b><span></span>'; d.lastChild.textContent = (x.off ? 'HATHABO 公式です。お店・宿・会社向けの HATHABO ACE をご案内しています。受付や予約、営業のお問い合わせを、役割つきの愛棒が24時間対応します。お店やお仕事のことで、お困りのことはありますか？（ふだんのおしゃべりや相談は、あなたの愛棒のハタボーイにどうぞ）' : 'はじめまして、' + x.name + 'です。' + x.role + 'のことなら、まかせてください。何からはじめましょう？'); $('log').appendChild(d); if (x.role === 'スタンプ工房' || (x.cu && x.cu.stamp)) stampCard(); } $('log').scrollTop = 1e9; const t = $('txt'); if (t) { t.value = ''; t.placeholder = x.name + 'に文字でも話せます'; } }
   $('mkBot').onclick = () => { mk.v = 1; mk.sp = 1; mk.ho = myHogen(); mk.cu = {}; mk.pay = 'pt'; $('mkCu').hidden = true; $('mkCuBtn').classList.remove('open'); mkG = ""; mkFill(); openSheet('mkSheet'); };
   // 11/29 議事録は、専用の愛棒を作らず、いちばん上の自分の愛棒がとる（ふだんはハタボーイ）。ほかの愛棒と話していても、そこにもどってから
@@ -2534,6 +2534,13 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     return els.find(e => (e.textContent || '').replace(/\s/g, '') === L) || els.find(e => txt(e).includes(L)) || null; }
   function naviShow(el) { if (!el) return; document.querySelectorAll('.navihl').forEach(x => x.classList.remove('navihl')); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); el.classList.add('navihl'); setTimeout(() => el.classList.remove('navihl'), 6000); }
   function naviScroll(d) { const el = [$('pHome'), $('log'), $('feed'), $('sideAibo'), $('vv'), $('tlBody')].find(e => e && visEl(e) && e.scrollHeight > e.clientHeight + 10); if (el) el.scrollBy({ top: d * el.clientHeight * .7, behavior: 'smooth' }); return !!el; }
+  /* 11/30 おまかせ：名前からトークの友だち・グループを見つける（画面の一覧と、読みこんだ友だちの両方から） */
+  function findTalk(q) { const kana = x => String(x || '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)), N = x => kana(x).replace(/[\s　・]/g, '').replace(/(さん|くん|ちゃん|様|さま)$/g, '').toLowerCase(), n = N(q); if (!n) return null;
+    const hit = nm => { const m = N(nm); return m && (m === n || m.includes(n) || n.includes(m)); };
+    for (const e of document.querySelectorAll('#tlPeople .tl[data-dm]')) { const nm = e.dataset.nm || (e.querySelector('b') || e).textContent; if (hit(nm) || hit(e.dataset.dm)) return { key: e.dataset.dm, name: (e.dataset.nm || nm).trim(), el: e }; }
+    for (const x of ((feedData && feedData.people) || [])) if (hit(x.name) || hit(x.key)) return { key: x.key, name: x.name };
+    try { for (const t of (teams || [])) if (hit(t.title)) return { key: 'g:' + t.id, name: t.title }; } catch (e) {}
+    return null; }
   function uiAct(callId, args) { let a = {}; try { a = JSON.parse(args || '{}'); } catch (e) {}
     const key = String(a.action || '') + ':' + String(a.target || '').toLowerCase(); if (callId && naviLast.k === key && Date.now() - naviLast.at < 4000) { reply(callId, 'もう動かしてあります。短く「開きました」などと伝えて'); return; } naviLast = { k: key, at: Date.now() };
     const R = out => { if (callId) reply(callId, out); }, act = String(a.action || ''), tg = String(a.target || '').toLowerCase(), deckOn = $('deck') && !$('deck').hidden, sheet = id => { openSheet(id); };
@@ -2545,8 +2552,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       if (tg === 'next') { dkShow(DK.i + 1); return R('次のスライドへ'); } if (tg === 'prev') { dkShow(DK.i - 1); return R('前のスライドへ'); }
       if (tg === 'pause') { dkPlay(false); return R('止めました'); } if (tg === 'resume') { dkPlay(true); return R('つづけます'); } if (tg === 'end') { dkClose(); return R('プレゼンを閉じました'); } return R('slide の target は next・prev・pause・resume・start・end'); }
     // 11/29 声で仕事：「〇〇さんに電話して」「〇〇までナビして」「〇〇を調べて」。最後のひと押し（かける・案内開始）は本人（スマホがほかのアプリを勝手に動かさせないため）
-    if (act === 'call') { const nm = String(a.name || a.text || '').replace(/\s|さん|くん|ちゃん/g, ''); const r = nm && [...document.querySelectorAll('#tlPeople .tl, #tlTeams .tl')].find(e => e.textContent.replace(/\s/g, '').includes(nm)); if (!r) return R('「' + (a.name || a.text || '') + '」さんは、トークの友だちに見つかりませんでした。ふつうの電話なら番号を聞いて tel で');
-      r.click(); setTimeout(() => naviShow($('dmCall')), 500); return R((a.name || nm) + 'さんのトークを開いて、電話ボタンを光らせました。押すとかかります'); }
+    if (act === 'call') { const want = a.name || a.text || ''; (async () => { let f = findTalk(want); if (!f) { try { await loadFeed(true); } catch (e) {} f = findTalk(want); }   /* 11/30 一覧がまだ読みこまれていないとき・カタカナ／ひらがな・「さん」ちがいでも見つける */
+        if (!f) return R('「' + want + '」さんは、トークの友だちに見つかりませんでした。トークの一覧の名前を聞いてから、もう一度 call で');
+        try { phomeToggle(false); } catch (e) {} if (f.el) f.el.click(); else openDm(f.key, f.name); setTimeout(() => naviShow($('dmCall')), 600); R(f.name + 'さんのトークを開いて、電話ボタンを光らせました。押すとかかります'); })(); return; }
     if (act === 'navi' || act === 'tel' || act === 'search') { const t = String(a.text || a.target || '').trim(); if (!t) return R(act === 'navi' ? '行き先を聞いて' : act === 'tel' ? '電話番号を聞いて' : '何を調べるか聞いて');
       const num = t.replace(/[^0-9+]/g, ''); if (act === 'tel' && num.length < 3) return R('電話番号がわかりません。番号を聞いて');
       const url = act === 'navi' ? 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(t) : act === 'tel' ? 'tel:' + num : 'https://www.google.com/search?q=' + encodeURIComponent(t), lab = act === 'navi' ? '🧭 ' + t + ' までナビ' : act === 'tel' ? '📞 ' + t + ' に電話' : '🔎 「' + t + '」を調べる';
@@ -2571,7 +2579,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       case 'post': go('feed'); $('newPost').click(); setTimeout(() => { if (a.text) $('pText').value = a.text; naviShow($('pSend')); }, 120); return R(a.text ? '投稿の下書きを入れて、送るボタンを光らせました。読みあげて、よければ本人に押してもらって' : '投稿の画面を開きました。何を書くか聞いて');
       case 'official': if (!curBot || !curBot.off) { note('（HATHABO 公式につなぎました）'); setTimeout(() => $('offAcc').click(), 600); } return R('HATHABO 公式のトークにつなぎました');
       case 'hataboy': toHataboy(); return R('自分の愛棒（ハタボーイ）にもどりました');
-      case 'friend': { const nm = String(a.name || a.text || '').replace(/\s|さん|くん|ちゃん/g, ''); const r = nm && [...document.querySelectorAll('#tlPeople .tl, #tlTeams .tl')].find(e => e.textContent.replace(/\s/g, '').includes(nm)); if (!r) return R('「' + (a.name || '') + '」さんは、トークの友だちに見つかりませんでした'); note('（' + (a.name || nm) + 'さんとつなぎました）'); setTimeout(() => r.click(), 600); return R((a.name || nm) + 'さんのトークを開きました'); }
+      case 'friend': { const f = findTalk(a.name || a.text || ''); if (!f) return R('「' + (a.name || '') + '」さんは、トークの友だちに見つかりませんでした'); setTimeout(() => { if (f.el) f.el.click(); else openDm(f.key, f.name); }, 400); return R(f.name + 'さんのトークを開きました'); }
     }
     R('その画面はまだ開けません。show で近いボタンを光らせて案内して'); }
   // 11/28 声のナビ（このページで聞きとる）：「フィード開いて」「下にスクロール」「閉じて」「〇〇はどこ？」。送る・電話・購入・削除はしない（光らせるだけ）
@@ -3139,7 +3147,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     if (k.dataset.mk === 'make') { $('mktSheet').hidden = true; chOpen(topAibo()); } else { $('mktSheet').hidden = true; go('chat'); sub('thread'); const t = $('txt'); if (t) { t.value = 'マーケットで、こんなものを出品したい・ほしい：'; t.focus(); } } });
   // 11/30 愛棒の部屋の「スレッド」：Slack のように、人のトーク・グループをまたいで自分が関わったスレッドの一覧。押すとその部屋のスレッドへ
   async function mythOpen() { openSheet('mythSheet'); return mythRender($('mythBody')); }
-  async function mythRender(box) { box.innerHTML = '<p class="note">読みこみ中…</p>'; const j = await api('/grok/mythreads', {}).catch(() => ({})), L = j.threads || [];
+  async function mythRender(box, only) { box.innerHTML = '<p class="note">読みこみ中…</p>'; const j = await api('/grok/mythreads', {}).catch(() => ({})), L = (j.threads || []).filter(t => !only || t.with === only);   /* 11/30 トークを開いているときは、そのトークのスレッドだけ */
     box.innerHTML = L.length ? L.map((t, i) => '<button type="button" class="myth" data-mi="' + i + '"><i class="pav">' + esc(String(t.name || '?').slice(0, 1)) + '</i><span><small>' + (t.group ? '👥 ' : '') + esc(t.name || '') + '</small><b>' + esc(t.text) + '</b><em>返信 ' + t.n + '件・' + esc(t.last) + '</em></span></button>').join('') : '<div class="asempty"><b>まだスレッドはありません</b><span>人のトークやグループで、メッセージを長押し →「スレッドで返信」で作れます。</span></div>';
     box.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { const t = L[+b.dataset.mi]; document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); go('talk'); openDm(t.with, t.name); setTimeout(() => { try { dmThOpen(t.at); } catch (e) {} }, 900); }); }
   ['cTabs', 'sideTabs'].forEach(id => $(id) && $(id).addEventListener('click', e => { const b = e.target.closest('[data-cs="threads"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); if (wide()) sideShow('threads'); else go('thr'); }, true));
@@ -3529,6 +3537,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
 
     if (ws && ready) { if (sendText(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); } return; }
     if (rtDown || ENG() === 'text' || (VMODE() === 'save' && !ws)) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   // 11/29 文字だけ・カスタムは、つながずに文字で答える   // 声の係につながらないときは、文字で答える（声は読みあげ）
+    if (!starting) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   /* 11/30 文字で送ったときは、声につながなくても文字で答える（声がつながらないと、何も返ってこなかった） */
     pendT = t; $('txt').value = ''; $('sendF').classList.remove('typing'); say('あなた', t); $('talk').click();   // まだつないでいないときは、つないでから送る
     let n = 0; const iv = setInterval(() => { if (ws && ready && pendT) { const x = pendT; pendT = ''; clearInterval(iv); rows = { me: null, hb: null }; send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: x }] } }); send({ type: 'response.create' }); } else if (++n > 60) clearInterval(iv); }, 300); };
   $('txt').addEventListener('input', () => $('sendF').classList.toggle('typing', !!$('txt').value.trim()));
