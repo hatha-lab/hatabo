@@ -441,7 +441,23 @@ body.offi #log .row.hb::before{background:#fff url(hathabo-emblem-w.webp) center
 .gsst{font:inherit;font-size:12px;border:0;border-radius:999px;padding:4px 12px;background:color-mix(in srgb,var(--line) 70%,transparent);color:var(--ink);white-space:nowrap}.gsst.on{background:#1fa77a;color:#fff}.gsais{display:flex;gap:6px;flex-wrap:wrap}.gsais .on{background:#3b6cf6;color:#fff;border-color:#3b6cf6}.gsol{margin:4px 0 0 18px;padding:0;font-size:13px;line-height:1.7}
 .gslink{display:flex;flex-direction:column;gap:6px;margin-top:6px}.gslink p{margin:0;display:flex;justify-content:space-between;gap:8px;font-size:13px}.gslink em{font-style:normal;font-size:12px;border-radius:999px;padding:2px 10px;background:color-mix(in srgb,var(--line) 70%,transparent)}.gslink em.on{background:#1fa77a;color:#fff}
 .gvseg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;border:1px solid var(--line);border-radius:12px}.gvseg button{border:0;background:transparent;color:var(--sub);font:inherit;font-size:11px;white-space:nowrap;letter-spacing:-.02em;font-weight:700;padding:7px 2px;border-radius:9px;cursor:pointer;line-height:1.2}.gvseg button small{display:block;font-size:10px;font-weight:400;opacity:.75}.gvseg button.on{background:var(--ink);color:var(--bg)}.gvbots{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.gvbots button{flex:none;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:12px;padding:4px 11px;border-radius:999px;cursor:pointer}.gvbots button.on{border-color:var(--ink);color:var(--ink)}.gvgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.gvgrid button{min-width:0;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);font:inherit;padding:8px 10px;border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s}.gvgrid button:hover{border-color:var(--sub)}.gvgrid button.on{border-color:#4f8cff;background:rgba(79,140,255,.10)}.gvgrid button i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);color:var(--sub)}.gvgrid button i svg{width:9px;height:9px}.gvgrid button.play i{border-color:#4f8cff;color:#4f8cff;animation:gvp 1s ease-in-out infinite}@keyframes gvp{50%{box-shadow:0 0 0 4px rgba(79,140,255,.18)}}.gvgrid button span{display:flex;flex-direction:column;min-width:0}.gvgrid button b{font-size:13px;text-transform:capitalize}.gvgrid button small{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 11/29 育てる：声の設定 */
-.grset{display:flex;flex-direction:column;gap:8px}.grset small{color:var(--sub);font-size:12px;line-height:1.5}.grset label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}.grset input,.grset textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}.gsgo{align-self:flex-start;background:#3b6cf6;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700}.gscopy{align-self:flex-start;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12px}.gsl h5{margin:8px 0 4px;font-size:12px;color:var(--sub)}.gsl p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.gsl p button{background:none;border:0;color:var(--sub);font-size:14px}
+.grset{display:flex;flex-direction:column;gap:8px}.grset small{color:var(--sub);font-size:12px;line-height:1.5}.grset label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--sub)}
+/* 12/2 トークのシナリオ */
+
+#scList .scrow{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;margin:6px 0;background:var(--bg)} #scList .scrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px} #scList .scrow small{color:var(--sub);font-size:12px;white-space:nowrap} #scList .scrow button{font:inherit;font-size:12px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:5px 10px;cursor:pointer}
+.scnew{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.scmeta label{display:grid;gap:4px;font-size:12px;color:var(--sub);margin-bottom:8px} .scwho{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--sub)} .scwho button,.scadd button,.sccard .sctype button{font:inherit;font-size:12px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:6px 11px;cursor:pointer} .scwho button.on,.sccard .sctype button.on{background:#3b6cf6;border-color:#3b6cf6;color:#fff}
+#scCards{display:grid;gap:0;margin:6px 0}
+.sccard{position:relative;border:1px solid var(--line);border-left:5px solid #3b6cf6;border-radius:14px;padding:10px 12px;background:var(--card,#11141b);box-sizing:border-box;max-width:100%} .sccard.ask{border-left-color:#a06bf5} .sccard.end{border-left-color:#7d8696}
+.sccard .schd{display:flex;align-items:center;gap:6px;margin-bottom:6px} .sccard .scno{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:50%;background:#3b6cf6;color:#fff;font-weight:700;font-size:12px} .sccard.ask .scno{background:#a06bf5} .sccard.end .scno{background:#7d8696}
+.sccard .sctype{display:flex;gap:4px;flex:1;flex-wrap:wrap} .sccard .scmv{display:flex;gap:2px} .sccard .scmv button{border:0;background:none;color:var(--sub);font-size:15px;cursor:pointer;padding:2px 5px}
+.sccard textarea{width:100%;box-sizing:border-box;min-height:44px} .sccard select{font:inherit;font-size:12px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 6px;max-width:100%;min-width:0}
+.sccard .scgo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--sub)} .sccard .scbr{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:center;margin-top:6px;font-size:12px;color:var(--sub)} .sccard .scbr input{min-width:0;font-size:13px;padding:6px 8px} .sccard .scbr button,.sccard .scaddbr{border:0;background:none;color:#8fb0ff;font:inherit;font-size:12px;cursor:pointer;padding:4px}
+.sclink{height:22px;margin-left:22px;border-left:2px dashed var(--line);font-size:11px;color:var(--sub);padding-left:10px;display:flex;align-items:center}
+.scadd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--sub);margin:8px 0} .scbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 14px} .scdel{margin-left:auto;font:inherit;font-size:12px;border:0;background:none;color:#ff8a8a;cursor:pointer}
+#scLog{display:grid;gap:6px;max-height:300px;overflow:auto;margin:8px 0} #scLog p{margin:0;padding:8px 11px;border-radius:12px;background:var(--bg);font-size:14px;max-width:85%;overflow-wrap:anywhere} #scLog p.me{justify-self:end;background:#2b4fd8;color:#fff}
+#scTF{display:flex;gap:6px} #scTF input{flex:1;min-width:0}
+.grset input,.grset textarea{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}.gsgo{align-self:flex-start;background:#3b6cf6;color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700}.gscopy{align-self:flex-start;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12px}.gsl h5{margin:8px 0 4px;font-size:12px;color:var(--sub)}.gsl p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.gsl p button{background:none;border:0;color:var(--sub);font-size:14px}
 .navihl{outline:3px solid #3b6cf6 !important;outline-offset:3px;border-radius:12px;animation:navip 1.1s ease-in-out infinite;position:relative;z-index:5}@keyframes navip{0%,100%{box-shadow:0 0 0 0 rgba(59,108,246,.55)}50%{box-shadow:0 0 0 10px rgba(59,108,246,0)}}.orb.idle{transform:scale(.86);opacity:.9;box-shadow:0 0 18px rgba(70,140,255,.45),0 0 6px rgba(46,230,166,.35)}.orb.idle i{animation-duration:4s !important}
 #pane-chat .lh{display:none}
 #pane-chat .log{flex:1;max-height:none;min-height:0;background:transparent;border:0;padding:4px 2px}
@@ -1326,6 +1342,16 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="card grset" id="connSteps"></div>
     <div class="card grset"><b>つないだあと</b><small>はじめて使うとき、ハタボのログインの画面が出ます。この画面と同じアカウントでログインして「許可」を押すと、ここが「オン」になります</small><button type="button" class="gsgo" id="connRe">オン・オフを見なおす</button></div>
   </div>
+  <!-- 12/2 トークのシナリオ：カード（話す・聞く・おわり）をつないで、答えで分かれる流れを作る -->
+  <div class="sheet" id="scSheet" hidden>
+    <div class="sh"><b>トークのシナリオ</b><button type="button" class="close" data-close="scSheet">閉じる</button></div>
+    <div class="card grset scmeta"><label>場面の名前<input id="scTitle" maxlength="40" placeholder="例：お店の予約を受ける"></label><label>どんなときに使う？<input id="scWhen" maxlength="120" placeholder="例：予約したい・空いているか聞かれたとき"></label>
+      <div class="scwho"><span>だれと話すとき</span><button type="button" data-who="guest">ほかの人（お客さん）</button><button type="button" data-who="self">自分</button><button type="button" data-who="all">どちらも</button></div></div>
+    <div id="scCards"></div>
+    <div class="scadd"><span>カードを足す</span><button type="button" data-add="say">💬 話す</button><button type="button" data-add="ask">❓ 聞く</button><button type="button" data-add="end">🏁 おわり</button></div>
+    <div class="scbar"><button type="button" class="gsgo" id="scSave">保存する</button><button type="button" class="gscopy" id="scTry">▶ テストで話してみる</button><button type="button" class="scdel" id="scDel">この場面を消す</button></div>
+    <div class="card grset" id="scTest" hidden><b>テスト</b><small>保存する前のカードのままで話せます。お客さんのつもりで話しかけてください</small><div id="scLog"></div><form id="scTF"><input id="scTI" maxlength="300" placeholder="例：予約したいんですけど" autocomplete="off"><button class="gsgo" type="submit">送る</button><button type="button" class="gscopy" id="scReset">はじめから</button></form></div>
+  </div>
   <div class="sheet" id="growSheet" hidden>
     <div class="sh"><b>愛棒の育ちとガチャ</b><button type="button" class="close" data-close="growSheet">閉じる</button></div>
     <div class="card grow1" id="growCard">
@@ -1348,6 +1374,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       <label>暮らし<textarea id="gs_life" rows="2" placeholder="例：週末は家族と過ごす"></textarea></label>
       <label>いま取り組んでいること<textarea id="gs_now" rows="2" placeholder="例：来月のイベントの準備"></textarea></label>
       <button type="button" class="gsgo" id="gsSave">愛棒に覚えてもらう</button></div>
+    <div class="card grset" id="scCard"><b>トークのシナリオ</b><small>「お店の予約を受ける」「初めての人にあいさつ」など、場面ごとの話の流れをカードで作ります。聞いたことの答えで、次のカードへ分かれます。愛棒は、その場面になったら流れに沿って話します</small><div id="scList"></div><div class="scnew"><button type="button" class="gsgo" data-scnew="book">＋ お店の予約を受ける</button><button type="button" class="gscopy" data-scnew="hello">＋ 初めての人にあいさつ</button><button type="button" class="gscopy" data-scnew="blank">＋ 白紙から作る</button></div></div>
     <div class="card grset"><b>ほかのAIから引っこす</b><small>Claude・ChatGPT・Grok などに、下の「指示書」をそのまま貼って送ってください。出てきた文をここに貼ると、あなたのことだけを取り出して覚えます（パスワードや番号、健康・お金の額は覚えません）</small>
       <pre class="gsprompt" id="gsPrompt">わたしについて、あなたが覚えていること・知っていることを、次の4つに分けて箇条書きで全部出してください。
 1. 人となり・仕事（名前の呼び方、仕事、役割、得意なこと）
@@ -1474,7 +1501,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'eb21cd167252';
+  { const HB_BUILD = '4f9d0cf2dca4';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2508,7 +2535,55 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       if (cur.k === 'main') LS.s('hbMainVoice', v); else { const B = LS.g('hbBots', []); if (B[cur.k]) { B[cur.k].voice = v; LS.s('hbBots', B); } }
       if (curBot && cur.k !== 'main' && curBot.name === cur.name) curBot.voice = v;
       gvPlaying = v; gvDraw(); speak(GV_SAMPLE, v, () => { gvPlaying = ''; gvDraw(); }, '', ENG() === 'gemini' ? 'gemini' : 'xai'); setTimeout(() => { if (gvPlaying === v) { gvPlaying = ''; gvDraw(); } }, 12000); }); }
-  async function gsLoad() { try { gsBots(); } catch (e) {} const nm = $('name').value.trim(); if ($('gsName') && !$('gsName').value) $('gsName').value = LS.g('hbCallName', '') || nm; if (!nm) { $('gsList').innerHTML = '<small>先に呼び名を入れてください</small>'; return; }
+  /* 12/2 トークのシナリオ：場面のカードを作る・つなぐ・保存・テスト */
+  let SC = null, SCT = [];
+  const scTpl = { book: { title: 'お店の予約を受ける', when: '予約したい・空いているか聞かれたとき', who: 'guest', cards: [['say', 'ご予約ですね。ありがとうございます'], ['ask', '何名さまですか？'], ['ask', 'ご希望の日にちとお時間を教えてください'], ['say', '確認して、お返事しますね。お名前を教えてください'], ['end', 'ありがとうございました。お待ちしております'], ['end', '6名さま以上は、お電話でうけたまわっています']] },
+    hello: { title: '初めての人にあいさつ', when: 'はじめて話しかけられたとき', who: 'guest', cards: [['say', 'はじめまして！話しかけてくれてありがとう'], ['ask', '今日はどんなことで来てくれましたか？'], ['say', 'くわしい人につなぎますね'], ['say', 'ゆっくり見ていってくださいね'], ['end', '']] },
+    blank: { title: '', when: '', who: 'guest', cards: [['say', '']] } };
+  const scNewId = () => 'c' + Math.random().toString(36).slice(2, 7);
+  function scFrom(t) { const x = scTpl[t] || scTpl.blank, cards = x.cards.map(([type, text]) => ({ id: scNewId(), type, text, next: '', br: [] }));
+    if (t === 'book') { cards[1].br = [{ if: '6人以上', to: cards[5].id }]; cards[1].next = cards[2].id; cards[3].next = cards[4].id; }
+    if (t === 'hello') { cards[1].br = [{ if: '相談・お仕事の話', to: cards[2].id }, { if: 'なんとなく・見ているだけ', to: cards[3].id }]; cards[2].next = cards[4].id; }
+    return { id: '', title: x.title, when: x.when, who: x.who, on: true, cards }; }
+  const scLabel = (c, i) => (i + 1) + '. ' + ({ say: '話す', ask: '聞く', end: 'おわり' }[c.type]) + (c.text ? '：' + c.text.slice(0, 14) + (c.text.length > 14 ? '…' : '') : '');
+  function scOpts(sel, self, empty) { return '<option value="">' + esc(empty) + '</option>' + SC.cards.map((c, i) => c.id === self ? '' : '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(scLabel(c, i)) + '</option>').join(''); }
+  function scGo(id, i, ask) { if (!id) return ask ? 'それ以外は聞き直す' : (i + 1 < SC.cards.length ? '↓ ' + (i + 2) + ' へ' : 'おわり'); const j = SC.cards.findIndex(c => c.id === id); return j < 0 ? '' : '→ ' + (j + 1) + ' へ'; }
+  function scRender() { if (!SC) return; $('scTitle').value = SC.title; $('scWhen').value = SC.when; document.querySelectorAll('#scSheet [data-who]').forEach(b => b.classList.toggle('on', b.dataset.who === SC.who)); $('scDel').hidden = !SC.id;
+    $('scCards').innerHTML = SC.cards.map((c, i) => '<div class="sccard ' + c.type + '" data-i="' + i + '"><div class="schd"><span class="scno">' + (i + 1) + '</span><span class="sctype">' + [['say', '💬 話す'], ['ask', '❓ 聞く'], ['end', '🏁 おわり']].map(([v, t]) => '<button type="button" data-ty="' + v + '" class="' + (c.type === v ? 'on' : '') + '">' + t + '</button>').join('') + '</span><span class="scmv"><button type="button" data-mv="-1" title="上へ">↑</button><button type="button" data-mv="1" title="下へ">↓</button><button type="button" data-rm="1" title="消す">✕</button></span></div>'
+      + '<textarea data-tx="1" rows="2" maxlength="300" placeholder="' + (c.type === 'ask' ? '聞くこと（例：何名さまですか？）' : c.type === 'end' ? '最後のひとこと（なくてもOK）' : '話すこと') + '">' + esc(c.text) + '</textarea>'
+      + (c.type === 'ask' ? (c.br || []).map((b, k) => '<div class="scbr" data-k="' + k + '"><span>答えが</span><input data-bif="1" maxlength="60" value="' + esc(b.if) + '" placeholder="例：6人以上"><span>なら</span><select data-bto="1">' + scOpts(b.to, c.id, '（えらぶ）') + '</select><button type="button" data-brm="1">✕</button></div>').join('') + '<button type="button" class="scaddbr" data-addbr="1">＋ 答えで分かれる道を足す</button>' : '')
+      + (c.type !== 'end' ? '<div class="scgo"><span>' + (c.type === 'ask' ? 'それ以外の答え' : '次は') + '</span><select data-nx="1">' + scOpts(c.next, c.id, c.type === 'ask' ? '聞き直す' : (i + 1 < SC.cards.length ? '下のカード（' + (i + 2) + '）' : 'おわり')) + '</select></div>' : '')
+      + '</div>' + (i + 1 < SC.cards.length ? '<div class="sclink">' + esc(c.type === 'end' ? '（ここでおわり）' : [c.type === 'ask' ? (c.br || []).filter(b => b.if).map(b => '「' + b.if + '」' + scGo(b.to, i)).join('・') : '', scGo(c.next, i, c.type === 'ask')].filter(Boolean).join('　')) + '</div>' : '')).join(''); }
+  function scOpen(x) { SC = JSON.parse(JSON.stringify(x)); SC.cards.forEach(c => { c.br = c.br || []; c.next = c.next || ''; }); SCT = []; $('scLog').innerHTML = ''; $('scTest').hidden = true; scRender(); openSheet('scSheet'); $('scSheet').style.zIndex = 45; }
+  async function scLoad() { const j = await api('/grok/scen', { op: 'list' }).catch(() => ({})); const L = j.list || []; window.__scList = L;
+    $('scList').innerHTML = L.length ? L.map((x, i) => '<div class="scrow"><b>' + esc(x.title) + '</b><small>' + x.cards.length + 'まい・' + ({ guest: 'ほかの人', self: '自分', all: 'どちらも' }[x.who] || '') + '</small><button type="button" data-scedit="' + i + '">ひらく</button></div>').join('') : '<p class="note">まだありません。下のボタンから作れます</p>'; }
+  if ($('scCard')) {
+    $('scCard').addEventListener('click', e => { const n = e.target.closest('[data-scnew]'), ed = e.target.closest('[data-scedit]'); if (n) scOpen(scFrom(n.dataset.scnew)); if (ed) scOpen((window.__scList || [])[+ed.dataset.scedit]); });
+    $('scTitle').oninput = () => { SC.title = $('scTitle').value; }; $('scWhen').oninput = () => { SC.when = $('scWhen').value; };
+    document.querySelectorAll('#scSheet [data-who]').forEach(b => b.onclick = () => { SC.who = b.dataset.who; scRender(); });
+    document.querySelectorAll('#scSheet [data-add]').forEach(b => b.onclick = () => { SC.cards.push({ id: scNewId(), type: b.dataset.add, text: '', next: '', br: [] }); scRender(); const t = $('scCards').lastElementChild; if (t) { t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const ta = t.querySelector('textarea'); if (ta) ta.focus(); } });
+    const cardOf = el => { const d = el.closest('.sccard'); return d ? SC.cards[+d.dataset.i] : null; };
+    $('scCards').addEventListener('input', e => { const c = cardOf(e.target); if (!c) return; if (e.target.dataset.tx) c.text = e.target.value; if (e.target.dataset.bif) c.br[+e.target.closest('.scbr').dataset.k].if = e.target.value; });
+    $('scCards').addEventListener('change', e => { const c = cardOf(e.target); if (!c) return; if (e.target.dataset.nx) c.next = e.target.value; if (e.target.dataset.bto) c.br[+e.target.closest('.scbr').dataset.k].to = e.target.value; scRender(); });
+    $('scCards').addEventListener('click', e => { const c = cardOf(e.target); if (!c) return; const i = SC.cards.indexOf(c), b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.ty) { c.type = b.dataset.ty; if (c.type !== 'ask') c.br = []; if (c.type === 'ask' && !c.br.length) c.br = [{ if: '', to: '' }]; }
+      else if (b.dataset.mv) { const j = i + +b.dataset.mv; if (j < 0 || j >= SC.cards.length) return; SC.cards.splice(i, 1); SC.cards.splice(j, 0, c); }
+      else if (b.dataset.rm) { if (SC.cards.length < 2) return tip('カードは1まい以上いります'); SC.cards.splice(i, 1); SC.cards.forEach(x => { if (x.next === c.id) x.next = ''; (x.br || []).forEach(y => { if (y.to === c.id) y.to = ''; }); }); }
+      else if (b.dataset.addbr) c.br.push({ if: '', to: '' }); else if (b.dataset.brm) c.br.splice(+b.closest('.scbr').dataset.k, 1); else return;
+      scRender(); });
+    $('scSave').onclick = async () => { SC.title = $('scTitle').value.trim(); if (!SC.title) { $('scTitle').focus(); return tip('場面の名前を入れてください'); }
+      if (!SC.cards.some(c => c.text.trim())) return tip('カードに文を入れてください');
+      $('scSave').disabled = true; const j = await api('/grok/scen', { op: 'save', scen: SC }).catch(e => ({ error: String(e.message || e) })); $('scSave').disabled = false;
+      if (!j.ok) return tip(j.error || '保存できませんでした'); SC.id = j.scen.id; $('scDel').hidden = false; tip('保存しました。愛棒は、この場面になったら流れに沿って話します'); scLoad(); };
+    $('scDel').onclick = async () => { if (!SC.id || !confirm('「' + SC.title + '」を消しますか？')) return; await api('/grok/scen', { op: 'del', id: SC.id }).catch(() => {}); $('scSheet').hidden = true; scLoad(); };
+    const scSay = (t, me) => { const p = document.createElement('p'); p.className = me ? 'me' : ''; p.textContent = t; $('scLog').appendChild(p); $('scLog').scrollTop = 1e9; };
+    $('scTry').onclick = () => { $('scTest').hidden = false; $('scTest').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('scTI').focus(); };
+    $('scReset').onclick = () => { SCT = []; $('scLog').innerHTML = ''; $('scTI').focus(); };
+    $('scTF').onsubmit = async e => { e.preventDefault(); const t = $('scTI').value.trim(); if (!t) return; $('scTI').value = ''; scSay(t, 1); const hist = SCT.slice(); SCT.push({ me: 1, t });
+      const p = document.createElement('p'); p.textContent = '…'; $('scLog').appendChild(p);
+      const j = await api('/grok/scentest', { scen: SC, text: t, hist }).catch(() => ({})); p.remove(); const said = j.said || '（うまく話せませんでした）'; scSay(said); SCT.push({ me: 0, t: said }); };
+  }
+  async function gsLoad() { try { gsBots(); } catch (e) {} try { scLoad(); } catch (e) {} const nm = $('name').value.trim(); if ($('gsName') && !$('gsName').value) $('gsName').value = LS.g('hbCallName', '') || nm; if (!nm) { $('gsList').innerHTML = '<small>先に呼び名を入れてください</small>'; return; }
     const j = await api('/grok/memos', {}).catch(() => ({})), L = j.layers || {}, N = j.notes || [];
     // 11/29 記憶の階層：4つの層ごとに箱で見せる（何こまで覚えるか・その層に1つ足す）。古いものから入れかわる
     const MAX = j.caps || { who: 10, style: 8, life: 8, now: 12 }, PLN = { free: 'フリー', pro: 'PRO', max: 'MAX' }[j.plan] || 'フリー', DESC = { who: '名前の呼び方・仕事・役割。いちばん長く残す', style: '話す長さ・口調・してほしいこと', life: '家族・地域・趣味の大まか', now: 'いまのプロジェクト・目標・期限。入れかわりが早い' };
