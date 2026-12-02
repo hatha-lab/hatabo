@@ -1517,7 +1517,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'c587023f091f';
+  { const HB_BUILD = 'f6262e5546a9';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1772,7 +1772,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function micFill() { const m = MICOFF(); if ($('stMic')) $('stMic').textContent = { '15': '15秒', name: '呼ばれたときだけ', off: '切らない' }[m]; if ($('stMicSub')) $('stMicSub').textContent = MICDESC[m]; }
   let micIdleT = null; function micIdle() { clearTimeout(micIdleT); if (!ws || MICOFF() !== '15') return; micIdleT = setTimeout(() => { if (ws) stop('15秒なにも話がなかったので、マイクを切りました'); }, 15000); }
   setTimeout(micFill, 0);
-  const VMODE = () => { try { if (localStorage.getItem('hbVoiceEng') === 'custom') return 'save'; return localStorage.getItem('hbVmode') || 'live'; } catch (e) { return 'live'; } };   // カスタム（自分の声）は、端末で聞きとって自分の声で読み上げる形
+  const VMODE = () => { try { if (ENG() === 'custom') return 'save'; return localStorage.getItem('hbVmode') || 'live'; } catch (e) { return 'live'; } };   // カスタム（自分の声）は、端末で聞きとって自分の声で読み上げる形
   /* 12/3 話している途中で、考える（X・G・Z）や声をかえたら、その場でつなぎ直して、すぐにいまの設定にする（前は「次に話しはじめたときから」） */
   let reAt = 0; function liveReapply() { if (!ws || Date.now() - reAt < 1500) return; reAt = Date.now(); try { stop(); } catch (e) {} if (ENG() === 'text') return tip('文字だけにしました。文字で話せます');
     setTimeout(() => { if (ws || starting) return; starting = true; start().finally(() => { starting = false; }); tip('いまの設定でつなぎ直しました'); }, 700); }
@@ -2032,12 +2032,12 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const botKey = () => curBot && !curBot.off ? 'b:' + curBot.name : 'main';
   const mainVoice = () => { try { const v = JSON.parse(localStorage.getItem('hbMainVoice')); return typeof v === 'string' && v ? v : 'ara'; } catch (e) { return 'ara'; } };   // 11/29 ハタボーイ（マイ愛棒）の声も、育てるで選べる   // 11/29 カスタムの声は愛棒ごと
   async function speak(text, voice, done, bk, eng) { sayStop(); const my = sayN; sayUnlock();   // 押したその場で音を使えるようにしておく（待っているあいだに許可が切れないように）
-    let j = await api('/grok/tts', { text, voice, bot: voice === 'me' ? (bk || botKey()) : '', eng: eng || '' }).catch(() => ({}));
+    let j = await api('/grok/tts', { text, voice, bot: voice === 'me' ? (bk || botKey()) : '', eng: eng || '', a: voice === 'me' && curBot && curBot.temp ? (GQ.get('a') || '') : '' }).catch(() => ({}));   // 12/3 送られた愛棒の「自分の声」は、送った人の声
     if (!j.audio && voice === 'me' && my === sayN) { tip('自分の声で読めませんでした' + (j.error ? '（' + j.error + '）' : j.status ? '（' + j.status + '）' : '')); done && done(); return; }   /* 12/3 自分の声がうまくいかないときは、ちがう声で代わりに読まずに、理由を出す（ハタボーイの声になって、原因がわからなかった） */
     if (!j.audio && my === sayN && !eng) j = await api('/grok/tts', { text, voice: 'ara' }).catch(() => ({}));   // 見本（eng 付き）は、ちがう声で代わりに流さない   // もう一回だけ、ふだんの声で
     if (my !== sayN) return;   // とちゅうで次へめくったら読まない
     if (j.audio && voice === 'me' && laActive() && await laSpeak(j.audio, done)) return;   // 12/3 動く分身がついているときは、声はアバターから（口がそろう）
-    if (j.audio) { sayAud = sayEl; sayEl.onended = () => done && done(); sayEl.src = 'data:' + (j.mime || 'audio/mpeg') + ';base64,' + j.audio; sayEl.play().catch(() => { tip('音を出せませんでした。もう一度押してください'); done && done(); }); return; }
+    if (j.audio) { sayAud = sayEl; twinState('talk'); sayEl.onended = () => { twinState('idle'); done && done(); }; sayEl.src = 'data:' + (j.mime || 'audio/mpeg') + ';base64,' + j.audio; sayEl.play().catch(() => { tip('音を出せませんでした。もう一度押してください'); done && done(); }); return; }
     if (j.status === 403 || j.error === 'key') { tip('声で聴くには、ログインしてください'); if ($('gate')) $('gate').hidden = false; done && done(); return; }
     tip('声を用意できませんでした' + (j.error ? '（' + j.error + '）' : j.status ? '（' + j.status + '）' : '')); done && done(); }
   const SAMPLE_IDS = new Set(FEED_SAMPLE.map(x => x.id));
@@ -2944,7 +2944,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function mainBotDef() { const m = LS.g('hbMainLook', null), lk = m && !m.img ? { s: m.s | 0, c: m.c | 0, g: m.g, e: m.e, a: m.a } : { s: 0, c: 3, def: 1 }; return Object.assign({ name: aiboName || 'ハタボーイ', role: 'あなたの愛棒', voice: mainVoice(), main: 1 }, lk); }
   function giveOpen(o) { o = o || {}; const B = [mainBotDef()].concat(LS.g('hbBots', []));
     $('artT').textContent = '愛棒を渡す'; const b = $('artBody'); b.dataset.id = 'give'; let gi = Math.max(0, Math.min(B.length - 1, o.bi | 0)), mode = o.withKey ? 'friend' : (o.mode || 'friend'), role = '';
-    const vo = VOICES.map(v => '<option value="' + v[0] + '">' + v[0] + '（' + esc(v[1]) + '）</option>').join('');
+    const vo = VOICES.map(v => '<option value="' + v[0] + '">' + v[0] + '（' + esc(v[1]) + '）</option>').join('') + '<option value="me">カスタム（自分の声・ElevenLabs）</option>';   // 12/3 送る愛棒も、自分の声で話せる（登録した声。相手が話した分の読み上げは、送った人の ElevenLabs から）
     b.innerHTML = '<div class="gv2">' + (mePro === false ? '<div class="gvpro"><span><b>愛棒を送るのは <em>PRO</em> から</b><small>自分で愛棒を使うのは、いまのまま無料。送ると、相手もお試しで話せます</small></span><button type="button" data-sheet="planSheet" class="gvproBtn">Pro を契約する</button></div>' : mePro ? '<div class="gvpro on"><span><b><em>PRO</em> 愛棒を送れます</b></span></div>' : '') + '<h6>だれに送るか<em>名前は、送った愛棒の一覧とトークに出ます（相手には見えません）</em></h6><div class="gvf"><label class="w"><input id="gvTo" maxlength="30" placeholder="例：やすくん・〇〇商店の田中さん" value="' + esc(o.to || '') + '"></label></div><h6>① どの愛棒を</h6><div class="gvl">' + B.map((x, i) => '<button type="button" class="gvb' + (i === gi ? ' on' : '') + '" data-gi="' + i + '"><i>' + (x.main ? '<img src="hataboy-face.webp" alt="" style="border-radius:50%">' : bot(x.s || 0, x.c || 0)) + '</i><b>' + esc(x.name) + '</b><small>' + esc(x.role || '') + '</small></button>').join('') + '</div>'
       + '<h6>② 渡し方</h6>' + (o.withKey ? '<div class="gvfix">' + esc(o.to || '') + 'さんとのトークに、この愛棒を「案内役」として付けます</div>'
         : '<div class="gvmode"><button type="button" data-md="bot"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="10" r="5"/><path d="M8 20h8"/></svg>愛棒だけ</b><small>営業・受付・お客さま向け。相手はログインなしで愛棒と話せます。あなたとのトークはつながりません</small><em class="gvpay">💳 相手が話した分は、あなたの課金（ポイント）から</em></button>'
@@ -2955,15 +2955,27 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       + '<label class="w">最初のひとこと（相手が開くと、愛棒が言います）<input id="gvMsg" maxlength="120" placeholder="例：はじめまして！よろしくね"></label><div class="w gvex" id="gvEx" hidden></div>'
       + '</div>'
       + '<h6>④ この相手に伝えてよいこと<em>チェックした層だけ、愛棒があなたのことを知って話します</em></h6><div class="gvlay" id="gvLay"><small class="note">読みこみ中…</small></div>'
-      + '<h6>⑤ 話す力<em>相手が話した分は、あなたの持ちです</em></h6><div class="gvroles" id="gvEngSel"><button type="button" data-ge="gemini" class="on">スタンダード（声・安い）</button><button type="button" data-ge="xai">プレミアム（声がいい）</button></div><div class="gvroles" id="gvTierSel" style="margin-top:6px"><button type="button" data-gt="X" class="on">X 速い</button><button type="button" data-gt="G">G ふつう</button><button type="button" data-gt="Z">Z いちばん賢い</button></div>'
+      + '<h6>⑤ 話の流れ（シナリオ）<em>この相手と話すとき、えらんだ流れで話します。「育てる」で作ったシナリオもえらべます</em></h6><div class="gvroles" id="gvScen"><small class="note">読みこみ中…</small></div>'
+      + '<h6>⑥ 話す力<em>相手が話した分は、あなたの持ちです</em></h6><div class="gvroles" id="gvEngSel"><button type="button" data-ge="gemini" class="on">スタンダード（声・安い）</button><button type="button" data-ge="xai">プレミアム（声がいい）</button></div><div class="gvroles" id="gvTierSel" style="margin-top:6px"><button type="button" data-gt="X" class="on">X 速い</button><button type="button" data-gt="G">G ふつう</button><button type="button" data-gt="Z">Z いちばん賢い</button></div>'
       + '<button type="button" class="postbtn" id="gvGo" style="margin-top:10px">' + (mePro === false ? 'Pro を契約して送る' : 'URL と QR をつくる') + '</button><div id="gvOut"></div><div id="gvHist"></div></div>';
     const fill = () => { const x = B[gi]; $('gvName').value = x.name; $('gvVoice').value = x.voice || CO_VOICE[x.c || 0] || 'ara'; $('gvDesc').placeholder = x.desc || '例：マー君の営業を手伝う、明るい愛棒'; };
     const modeFill = () => b.querySelectorAll('[data-md]').forEach(y => y.classList.toggle('on', y.dataset.md === mode));
     fill(); modeFill(); gvHist();
     // 11/29 記憶の層ごとに、この相手に伝えるか。育てるで「出さない」の層はえらべない。「相手による」「出す」の層は、はじめはチェック
+    /* 12/3 送るときのシナリオ：なし・用意してあるモード・自分で作ったシナリオ */
+    let gscen = null; const GS_PRE = [['', 'なし（ふつうに話す）'], ['family', '親戚・家族に近況を話す'], ['book', 'お店の予約を受ける'], ['hello', '初めての人にあいさつ'], ['sales', 'サービスを紹介する（営業）'], ['thanks', '先日のお礼のあいさつ'], ['bday', 'お誕生日のお祝い']];
+    const gsPre = k => { if (k === 'book' || k === 'hello') return scFrom(k); const C = (t, x) => ({ id: scNewId(), type: t, text: x, next: '', br: [] });
+      if (k === 'family') { const c = [C('say', '元気にしてる？最近の様子を、ちょっと伝えに来たよ'), C('ask', '最近どう？変わりない？'), C('say', 'それはよかった！こっちの近況も話すね'), C('say', 'それは大変だったね。何か手伝えることがあったら言ってね'), C('ask', '何か伝えておきたいことはある？聞いて伝えておくよ'), C('end', 'また話そうね。いつでも話しかけてね')]; c[1].br = [{ if: '元気・変わりない', to: c[2].id }, { if: '困っている・体調が悪い', to: c[3].id }]; c[2].next = c[4].id; c[3].next = c[4].id; return { id: '', title: '親戚・家族に近況を話す', when: 'はじめに話しかけられたとき', who: 'guest', cards: c }; }
+      if (k === 'sales') { const c = [C('say', 'はじめまして。今日は、わたしたちのサービスを少しだけ紹介させてください'), C('ask', 'いま、困っていることや、もっと楽にしたいことはありますか？'), C('say', 'それなら、お役に立てるかもしれません。くわしい人から連絡させますね'), C('say', 'わかりました。何かあったら、いつでも聞いてください'), C('ask', '連絡するのに、いちばんよい時間帯を教えてください'), C('end', 'ありがとうございます。担当から連絡します')]; c[1].br = [{ if: '困っていることがある・興味がある', to: c[2].id }, { if: 'とくにない・急いでいない', to: c[3].id }]; c[2].next = c[4].id; return { id: '', title: 'サービスを紹介する（営業）', when: 'はじめに話しかけられたとき', who: 'guest', cards: c }; }
+      if (k === 'thanks') { const c = [C('say', 'こんにちは！先日は本当にありがとうございました。とても助かりましたし、うれしかったです'), C('ask', 'あのあと、いかがでしたか？'), C('say', 'それはよかったです！またぜひご一緒させてください'), C('say', 'そうでしたか。何かお手伝いできることがあったら、いつでも言ってくださいね'), C('ask', 'ほかに、伝えておきたいことはありますか？聞いて伝えておきます'), C('end', 'これからも、どうぞよろしくお願いします')]; c[1].br = [{ if: 'よかった・楽しかった・順調', to: c[2].id }, { if: '大変だった・困っている', to: c[3].id }]; c[2].next = c[4].id; c[3].next = c[4].id; return { id: '', title: '先日のお礼のあいさつ', when: 'はじめに話しかけられたとき', who: 'guest', cards: c }; }
+      if (k === 'bday') { const c = [C('say', 'お誕生日おめでとうございます！今日は、お祝いを伝えに来ました'), C('ask', 'どんな一日を過ごしていますか？'), C('say', 'すてきですね！最高の一年になりますように'), C('say', 'これからでも、楽しい時間になりますように。おいしいものを食べてくださいね'), C('ask', 'この一年で、やってみたいことはありますか？'), C('say', 'いいですね！応援しています。伝えておきますね'), C('end', 'あらためて、お誕生日おめでとうございます！')]; c[1].br = [{ if: '楽しく過ごしている・お祝いしてもらった', to: c[2].id }, { if: 'いつもどおり・忙しい', to: c[3].id }]; c[2].next = c[4].id; c[3].next = c[4].id; return { id: '', title: 'お誕生日のお祝い', when: 'はじめに話しかけられたとき', who: 'guest', cards: c }; }
+      return null; };
+    api('/grok/scen', { op: 'list' }).catch(() => ({})).then(j => { const mine = (j.list || []).filter(x => x.who !== 'self'), box = $('gvScen'); if (!box) return; let cur = '';
+      const draw = () => { box.innerHTML = GS_PRE.map(([k, t]) => '<button type="button" data-gsc="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + esc(t) + '</button>').join('') + mine.map((x, i) => '<button type="button" data-gsc="m' + i + '" class="' + (cur === 'm' + i ? 'on' : '') + '">📝 ' + esc(x.title) + '</button>').join(''); };
+      draw(); box.onclick = e => { const b = e.target.closest('[data-gsc]'); if (!b) return; cur = b.dataset.gsc; gscen = cur.startsWith('m') ? mine[+cur.slice(1)] : gsPre(cur); draw(); }; });
     const lays = new Set(); api('/grok/memos', {}).then(j => { const L = j.layers || { who: '人となり・仕事', style: '話し方・呼ばれ方', life: '暮らし・家庭', now: 'いま取り組んでいること' }, SH = j.share || {}, N = j.notes || [];
       Object.keys(L).forEach(k => { if ((SH[k] || 's') !== 's') lays.add(k); });
-      const draw = () => { $('gvLay').innerHTML = Object.keys(L).map(k => { const off = (SH[k] || 's') === 's', n = N.filter(x => x.l === k).length; return '<button type="button" data-ly="' + k + '" class="' + (lays.has(k) ? 'on' : '') + '"' + (off ? ' disabled' : '') + '><i>' + (lays.has(k) ? '✓' : '') + '</i><span>' + esc(L[k]) + '</span><small>' + (off ? '育てるで「出さない」' : n + 'こ') + '</small></button>'; }).join('');
+      const draw = () => { $('gvLay').innerHTML = Object.keys(L).map(k => { const off = (SH[k] || 's') === 's', n = N.filter(x => x.l === k).length; return '<button type="button" data-ly="' + k + '" class="' + (lays.has(k) ? 'on' : '') + '"><i>' + (lays.has(k) ? '✓' : '') + '</i><span>' + esc(L[k]) + '</span><small>' + (off ? (lays.has(k) ? 'この相手には伝える' : 'ふだんは出さない') : n + 'こ') + '</small></button>'; }).join('');
         $('gvLay').querySelectorAll('[data-ly]').forEach(x => x.onclick = () => { const k = x.dataset.ly; if (lays.has(k)) lays.delete(k); else lays.add(k); draw(); }); };
       draw(); }).catch(() => { $('gvLay').innerHTML = '<small class="note">記憶を読めませんでした（伝えずに渡します）</small>'; });
     b.querySelectorAll('.gvb').forEach(x => x.onclick = () => { gi = +x.dataset.gi; b.querySelectorAll('.gvb').forEach(y => y.classList.toggle('on', y === x)); fill(); });
@@ -2988,7 +3000,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     $('gvGo').onclick = async () => { if (mePro === false) return openSheet('planSheet'); const x = B[gi], nm = $('gvName').value.trim() || x.name, vc = $('gvVoice').value, to = $('gvTo').value.trim();
       if (!to) { $('gvTo').focus(); $('gvTo').scrollIntoView({ block: 'center' }); tip('だれに送るか、名前を入れてください'); return; }   // 11/29 「ハタボーイ」ばかりで見分けがつかないので、相手の名前は必ず
       $('gvGo').disabled = true;
-      const j = await api('/grok/share', { bot: { name: nm, role: role || x.role || '', desc: $('gvDesc').value.trim() || x.desc || '', voice: vc, s: x.s || 0, c: x.c || 0, g: x.g, e: x.e, a: x.a, def: x.def ? 1 : undefined, twin: x.twin ? 1 : undefined }, msg: $('gvMsg').value.trim(), to, layers: [...lays], geng, gtier }).catch(() => ({}));
+      const j = await api('/grok/share', { bot: { name: nm, role: role || x.role || '', desc: $('gvDesc').value.trim() || x.desc || '', voice: vc, s: x.s || 0, c: x.c || 0, g: x.g, e: x.e, a: x.a, def: x.def ? 1 : undefined, twin: x.twin ? 1 : undefined }, msg: $('gvMsg').value.trim(), to, layers: [...lays], scen: gscen || undefined, geng, gtier }).catch(() => ({}));
       $('gvGo').disabled = false; if (!j.a) { $('gvOut').innerHTML = '<p class="note">' + esc(j.error || 'つくれませんでした') + '</p>' + (j.pro ? '<button type="button" class="postbtn" id="gvPro">Pro プランを見る</button>' : ''); if (j.pro) $('gvPro').onclick = () => openSheet('planSheet'); return; }   // 11/29 送るのは Pro から
       const qs = new URLSearchParams({ a: j.a }); if (mode === 'friend' && !o.withKey) { const f = await api('/grok/qr', {}).catch(() => ({})); if (f.f) qs.set('f', f.f); }   // 友だちになって渡す：友だち追加のしるしも入れる
       const u = location.origin + location.pathname + '?' + qs; let img = ''; try { const q = window.qrcode(0, 'L'); q.addData(u); q.make(); img = q.createImgTag(5, 8); } catch (e) {}
