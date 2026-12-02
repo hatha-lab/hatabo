@@ -1501,7 +1501,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '4f9d0cf2dca4';
+  { const HB_BUILD = '010284b2450d';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1743,6 +1743,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   $('talk').onclick = () => { if (ENG() === 'text') { tip('いまは「文字だけ」です。入力欄の右下で声をえらぶと話せます'); $('txt').focus(); return; } if (VMODE() === 'save') return svOn ? saveStop() : saveStart(); if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
   // 11/29 声のしくみ：最上位（xAI のリアルタイムの声。1分 約12円）と、節約（端末で聞きとる → 答えを作る → 読み上げる。1往復 約1〜3円）を、設定で切りかえて比べられる
   const VMODE = () => { try { if (localStorage.getItem('hbVoiceEng') === 'custom') return 'save'; return localStorage.getItem('hbVmode') || 'live'; } catch (e) { return 'live'; } };   // カスタム（自分の声）は、端末で聞きとって自分の声で読み上げる形
+  /* 12/3 話している途中で、考える（X・G・Z）や声をかえたら、その場でつなぎ直して、すぐにいまの設定にする（前は「次に話しはじめたときから」） */
+  let reAt = 0; function liveReapply() { if (!ws || Date.now() - reAt < 1500) return; reAt = Date.now(); try { stop(); } catch (e) {} if (ENG() === 'text') return tip('文字だけにしました。文字で話せます');
+    setTimeout(() => { if (ws || starting) return; starting = true; start().finally(() => { starting = false; }); tip('いまの設定でつなぎ直しました'); }, 700); }
   const ENG = () => { try { const v = localStorage.getItem('hbVoiceEng'); return ['text', 'gemini', 'xai', 'custom'].includes(v) ? v : 'xai'; } catch (e) { return 'xai'; } };   // 11/29 声：文字だけ・スタンダード（Gemini）・プレミアム（xAI）・カスタム（自分の声）   // 11/29 声の係：xAI か Gemini（×かしこさ X・G・Z で6プラン）
   function vmodeFill() { const sv = VMODE() === 'save'; if ($('stVmode')) $('stVmode').textContent = sv ? '節約' : '最上位'; if ($('stVmodeSub')) $('stVmodeSub').textContent = sv ? '節約：端末で聞きとって、答えを読み上げる（1往復 約1〜3円）' : '最上位：リアルタイムで聞いて話す（1分 約12円）'; }
   setTimeout(vmodeFill, 0);
@@ -2529,7 +2532,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     $('gvBots').innerHTML = L.length > 1 ? L.map(x => '<button type="button" data-gvb="' + esc(String(x.k)) + '" class="' + (x.k === cur.k ? 'on' : '') + '">' + esc(x.name) + '</button>').join('') : '';
     $('gvGrid').innerHTML = e0 === 'text' ? '<small>文字だけのときは、声を使いません</small>' : e0 === 'custom' ? '<small>カスタムの声は、上の「あなたの愛棒」で Voice ID を登録して「試す」で聞けます</small>'
       : VOICES.map(v => '<button type="button" data-gvv="' + v[0] + '" class="' + (v[0] === cur.voice ? 'on' : '') + (gvPlaying === v[0] ? ' play' : '') + '"><i><svg viewBox="0 0 10 10" fill="currentColor"><path d="M3 1.8v6.4L8.4 5z"/></svg></i><span><b>' + v[0] + '</b><small>' + esc(v[1]) + '</small></span></button>').join('');
-    $('gvEng').querySelectorAll('button').forEach(b => b.onclick = () => { try { localStorage.setItem('hbVoiceEng', b.dataset.gve); } catch (e) {} try { engFill(); vmodeFill(); } catch (e) {} mChipFill(); gvDraw(); tip(VNAME[b.dataset.gve] + 'にしました' + (ws ? '（次に話しはじめたときから）' : '')); });
+    $('gvEng').querySelectorAll('button').forEach(b => b.onclick = () => { try { localStorage.setItem('hbVoiceEng', b.dataset.gve); } catch (e) {} try { engFill(); vmodeFill(); } catch (e) {} mChipFill(); gvDraw(); tip(VNAME[b.dataset.gve] + 'にしました'); liveReapply(); });
     $('gvBots').querySelectorAll('button').forEach(b => b.onclick = () => { gvBot = b.dataset.gvb === 'main' ? 'main' : +b.dataset.gvb; gvDraw(); });
     $('gvGrid').querySelectorAll('[data-gvv]').forEach(b => b.onclick = () => { const v = b.dataset.gvv;
       if (cur.k === 'main') LS.s('hbMainVoice', v); else { const B = LS.g('hbBots', []); if (B[cur.k]) { B[cur.k].voice = v; LS.s('hbBots', B); } }
@@ -3034,7 +3037,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   document.querySelectorAll('#tierBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('grokTier', b.dataset.tier); } catch (e) {} tierFill(); $('setMsg').textContent = b.dataset.tier === 'Z' ? 'Z：いちばん賢いモデルが考えます。' : b.dataset.tier === 'G' ? 'G：速さと賢さのバランス。' : 'X：速くて軽いモデル（いちばん長く使えます）。'; if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
   tierFill();
   function engFill() { document.querySelectorAll('#engBtns button').forEach(b => b.classList.toggle('on', b.dataset.eng === ENG())); }
-  document.querySelectorAll('#engBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('hbVoiceEng', b.dataset.eng); } catch (e) {} engFill(); $('setMsg').textContent = VDESC[b.dataset.eng] || ''; if (b.dataset.eng === 'custom') myvCheck(); if (ws) $('setMsg').textContent += '（次に話しはじめたときから）'; });
+  document.querySelectorAll('#engBtns button').forEach(b => b.onclick = () => { try { localStorage.setItem('hbVoiceEng', b.dataset.eng); } catch (e) {} engFill(); $('setMsg').textContent = VDESC[b.dataset.eng] || ''; if (b.dataset.eng === 'custom') myvCheck(); liveReapply(); });
   engFill();
   // 11/29 入力欄の右下：いまの AI と声（例「Opus 5.5・プレミアム」）。押すと「考える」3つ×「声」4つから選ぶ。減るクレジット（1クレジット＝原価1円）つき
   const MNAME = { N: '声だけ', X: 'X', G: 'G', Z: 'Z' }, MSUB = { N: '声のAIだけで話す', X: '速い・軽い', G: 'バランス', Z: 'いちばん賢い' }, VNAME = { text: '文字だけ', gemini: 'スタンダード', xai: 'プレミアム', custom: 'カスタム' };
@@ -3049,7 +3052,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       + '<p>声</p>' + ['text', 'gemini', 'xai', 'custom'].map(v => '<button type="button" data-v="' + v + '" class="' + (v === v0 ? 'on' : '') + '"><span>' + VNAME[v] + '</span><small>' + (v === 'text' ? '声なし' : v === 'custom' ? '自分の声' : '1分 ' + VOICE_M[v]) + '</small></button>').join('')
       + '<p>いまの組み合わせ：' + esc(MNAME[t0] + '・' + VNAME[v0]) + ' … ' + rateOf(v0, t0) + ' クレジット</p>';
     m.querySelectorAll('button').forEach(b => b.onclick = e => { e.stopPropagation(); let fix = ''; try { if (b.dataset.t) { localStorage.setItem('grokTier', b.dataset.t); if (b.dataset.t === 'N' && ['text', 'custom'].includes(ENG())) { localStorage.setItem('hbVoiceEng', 'xai'); fix = '声だけは、スタンダードかプレミアムで話します（プレミアムにしました）'; } }
-      if (b.dataset.v) { localStorage.setItem('hbVoiceEng', b.dataset.v); if (THINK() === 'N' && ['text', 'custom'].includes(b.dataset.v)) { localStorage.setItem('grokTier', 'X'); fix = VNAME[b.dataset.v] + 'は考える AI が答えるので、X にしました'; } } } catch (x) {} try { tierFill(); engFill(); vmodeFill(); } catch (x) {} mChipFill(); mMenuDraw(m);
+      if (b.dataset.v) { localStorage.setItem('hbVoiceEng', b.dataset.v); if (THINK() === 'N' && ['text', 'custom'].includes(b.dataset.v)) { localStorage.setItem('grokTier', 'X'); fix = VNAME[b.dataset.v] + 'は考える AI が答えるので、X にしました'; } } } catch (x) {} try { tierFill(); engFill(); vmodeFill(); } catch (x) {} mChipFill(); mMenuDraw(m); liveReapply();
       if (fix) tip(fix); else if (b.dataset.v === 'custom') myvCheck(); else if (b.dataset.v) tip(VNAME[b.dataset.v] + 'にしました' + (ws ? '（次に話しはじめたときから）' : '')); }); }
   function mMenuOpen(el, e) { e.stopPropagation(); if ($('mMenu')) return mMenuClose(); const m = document.createElement('div'); m.id = 'mMenu'; mMenuDraw(m);
     document.body.appendChild(m); const r = el.getBoundingClientRect();
