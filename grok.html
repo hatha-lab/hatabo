@@ -816,7 +816,11 @@ body.feedfs #feed > .dash{display:none}
 .mkt{color:var(--ink);font-weight:500 !important}
 .mkprev{display:grid;place-items:center;height:200px}
 #chSheet .chmh{margin:22px 0 8px;font-size:12px;font-weight:700;color:var(--sub);text-align:center}.chmore{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chmore button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card,transparent);color:var(--ink);border-radius:14px;padding:12px;font:inherit;cursor:pointer}.chmore i{font-style:normal;font-size:20px}.chmore b{font-size:13px}.chmore small{font-size:11px;color:var(--sub)}.chmore em{position:absolute;top:8px;right:8px;font-style:normal;font-size:10px;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:1px 6px}
-#chPrev img{width:150px;height:150px;border-radius:50%;object-fit:cover}img.twinv{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block} .myimg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.mkshapes .chup{width:56px;height:56px;border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;cursor:pointer;overflow:hidden;box-sizing:border-box;padding:2px}.mkshapes .chup.on{border:2px solid #3b6cf6}.chup span{display:grid;place-items:center;font-size:20px;line-height:1}.chup small{font-size:9px;color:var(--sub)}.mkshapes .chdef img{width:100%;height:100%;border-radius:50%}.mkshapes button.on{border-color:#3b6cf6}#tHeadAv,#helloAv{cursor:pointer}
+#chPrev img{width:150px;height:150px;border-radius:50%;object-fit:cover}
+#laBox{position:fixed;right:14px;bottom:96px;width:min(42vw,300px);aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:60;border:1px solid var(--line)} #laBox video{width:100%;height:100%;object-fit:cover;display:block} #laBox .lah{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);font-size:11px;color:#fff} #laBox .lah span{flex:1} #laBox .lah button{border:0;background:rgba(0,0,0,.4);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer}
+@media (max-width:700px){#laBox{width:46vw;bottom:110px}}
+.lago{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer}
+video.twinv{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block} img.myimg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.mkshapes .chup{width:56px;height:56px;border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;cursor:pointer;overflow:hidden;box-sizing:border-box;padding:2px}.mkshapes .chup.on{border:2px solid #3b6cf6}.chup span{display:grid;place-items:center;font-size:20px;line-height:1}.chup small{font-size:9px;color:var(--sub)}.mkshapes .chdef img{width:100%;height:100%;border-radius:50%}.mkshapes button.on{border-color:#3b6cf6}#tHeadAv,#helloAv{cursor:pointer}
 .mkprev svg{width:170px;height:120px}
 #mkName{background:var(--card);border:1px solid var(--line);border-radius:16px;text-align:center;font-size:20px;font-weight:700;color:var(--ink);padding:14px;margin:8px 0 16px}
 .mkshapes,.mkcolors,.mkroles{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px}
@@ -1244,7 +1248,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       
       </div>
     <p class="sgh">愛棒</p>
-    <div class="sgrp"><button type="button" class="srow" data-st="vmode"><em>🎙️</em><span class="st"><b>声のしくみ</b><small id="stVmodeSub">最上位：リアルタイムで聞いて話す（1分 約12円）</small></span><span class="sv" id="stVmode">最上位</span></button><button type="button" class="srow" data-st="myvoice"><em>🗣️</em><span class="st"><b>自分の声</b><small>愛棒の読み上げを、自分の声に（ElevenLabs）</small></span><span class="sv" id="stMyv">なし</span></button><button type="button" class="srow" data-st="tier"><em>🧠</em><span class="st"><b>AIのかしこさ</b><small>押すたびに X・G・Z</small></span><span class="sv" id="stTier">Z</span></button>
+    <div class="sgrp"><button type="button" class="srow" data-st="vmode"><em>🎙️</em><span class="st"><b>声のしくみ</b><small id="stVmodeSub">最上位：リアルタイムで聞いて話す（1分 約12円）</small></span><span class="sv" id="stVmode">最上位</span></button><button type="button" class="srow" data-st="micoff"><em>⏱️</em><span class="st"><b>マイクを切る</b><small id="stMicSub">15秒なにも話さなければ、自動で切ります</small></span><span class="sv" id="stMic">15秒</span></button><button type="button" class="srow" data-st="myvoice"><em>🗣️</em><span class="st"><b>自分の声</b><small>愛棒の読み上げを、自分の声に（ElevenLabs）</small></span><span class="sv" id="stMyv">なし</span></button><button type="button" class="srow" data-st="tier"><em>🧠</em><span class="st"><b>AIのかしこさ</b><small>押すたびに X・G・Z</small></span><span class="sv" id="stTier">Z</span></button>
       <button type="button" class="srow" data-st="area"><em>🗾</em><span class="st"><b>地域・話し方（方言）</b></span><span class="sv" id="stArea">標準語</span><i>›</i></button>
       <button type="button" class="srow" data-st="guide"><em>🗣</em><span class="st"><b>声の案内</b><small>見ているところに合わせて、愛棒が声で案内</small></span><span class="tog" id="stGuide"></span></button>
       <button type="button" class="srow" data-st="android"><em>📱</em><span class="st"><b>Android の声の案内</b><small>ほかのアプリも、愛棒が案内（テスト版）</small></span><i>›</i></button>
@@ -1352,6 +1356,8 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="scbar"><button type="button" class="gsgo" id="scSave">保存する</button><button type="button" class="gscopy" id="scTry">▶ テストで話してみる</button><button type="button" class="scdel" id="scDel">この場面を消す</button></div>
     <div class="card grset" id="scTest" hidden><b>テスト</b><small>保存する前のカードのままで話せます。お客さんのつもりで話しかけてください</small><div id="scLog"></div><form id="scTF"><input id="scTI" maxlength="300" placeholder="例：予約したいんですけど" autocomplete="off"><button class="gsgo" type="submit">送る</button><button type="button" class="gscopy" id="scReset">はじめから</button></form></div>
   </div>
+  <!-- 12/3 動く分身（HeyGen LiveAvatar）：話す声に合わせて口が動く -->
+  <div id="laBox" hidden><video id="laV" autoplay playsinline></video><audio id="laA" autoplay></audio><div class="lah"><span id="laS">つないでいます…</span><button type="button" id="laX" title="とじる">✕</button></div></div>
   <div class="sheet" id="growSheet" hidden>
     <div class="sh"><b>愛棒の育ちとガチャ</b><button type="button" class="close" data-close="growSheet">閉じる</button></div>
     <div class="card grow1" id="growCard">
@@ -1501,7 +1507,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '963db94e7c13';
+  { const HB_BUILD = 'afdbb068920d';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1616,6 +1622,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     if (quiet && /^response\.(output_audio|audio|output_audio_transcript|audio_transcript|output_text)\./.test(t)) return;
     if (t === 'response.output_audio.delta' || t === 'response.audio.delta') { lastAct = Date.now(); if (ev.delta) play(ev.delta); return; }
     if (t === 'input_audio_buffer.speech_started') { hush(); HB('listen', 0); return; }
+    if (/speech_started|speech_stopped|audio\.delta|audio_transcript\.delta|output_text\.delta|function_call|transcription\.completed|response\.done/.test(t)) micIdle();   // 12/3 話している・答えているあいだは切らない
     if (t === 'input_audio_buffer.speech_stopped') { HB('idle', 0); return; }
     if (t === 'conversation.item.input_audio_transcription.completed') { const tx = ev.transcript || ''; say('あなた', tx);
       // 11/28「黙ってて」「名前を呼ばれるまで話さないで」：道具を待たずに、ここで止める。ひとことだけ言ってから黙る（Claude と同じ）
@@ -1630,7 +1637,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       return; }
     if (t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta' || t === 'response.output_text.delta') { if (ev.delta) respShown = true; say(spkName(), ev.delta || ''); return; }
     if (t === 'response.function_call_arguments.done') { if (ev.name === 'ask_brain') brain(ev.call_id, ev.arguments); else if (ev.name === 'remember') remember(ev.call_id, ev.arguments); else if (ev.name === 'quiet') hold(ev.call_id, 'quiet'); else if (ev.name === 'set_name') rename(ev.call_id, ev.arguments); else if (ev.name === 'feedback') feedback(ev.call_id, ev.arguments); else if (ev.name === 'minutes') minutes(ev.call_id, ev.arguments); else if (ev.name === 'connect_card') connectCard(ev.call_id, ev.arguments); else if (ev.name === 'ui' || ev.name === 'navi') uiAct(ev.call_id, ev.arguments); return; }
-    if (t === 'session.updated') { ready = true; state('話しかけてください'); try { if (!$('dmSheet').hidden && wide()) { dcVoiced = ''; dcVoice(); } } catch (e) {} if (!uiAdded) { uiAdded = true; send({ type: 'session.update', session: { tools: baseTools.concat(UI_TOOL) } }); }   /* 11/28 ナビの道具は、声の設定が通ったあとに別で足す（断られても声は止まらない）。決まった言い方はページでも聞きとる（naviVoice） */
+    if (t === 'session.updated') { ready = true; state('話しかけてください'); micIdle(); if (MICOFF() === 'name' && !nameOnly) { nameOnly = true; quiet = true; note('（名前を呼ばれたときだけ答えます。「' + aiboName + '」と呼んでください）'); } try { if (!$('dmSheet').hidden && wide()) { dcVoiced = ''; dcVoice(); } } catch (e) {} if (!uiAdded) { uiAdded = true; send({ type: 'session.update', session: { tools: baseTools.concat(UI_TOOL) } }); }   /* 11/28 ナビの道具は、声の設定が通ったあとに別で足す（断られても声は止まらない）。決まった言い方はページでも聞きとる（naviVoice） */
       if (curBot || myHogen()) sendRole(); return; }
     if (t === 'error') { const em = (ev.error && ev.error.message) || ev.message || ''; lastErr = em.slice(0, 160);
       if (!uiOff && /tool|function|schema|param|enum|invalid/i.test(em)) { uiOff = true; send({ type: 'session.update', session: { tools: baseTools } }); console.warn('ui tool off', em); return; }   // 11/28 画面を動かす道具が受けつけられなかったら、道具なしで話しつづける
@@ -1730,7 +1737,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     return S; }
   function stop(why) { clearTimeout(capT);
     if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
-    const w = ws; ws = null; giftHi = 0; clearTimeout(endTimer);
+    const w = ws; ws = null; giftHi = 0; clearTimeout(endTimer); clearTimeout(micIdleT); nameOnly = false; try { quiet = false; } catch (e) {}
     try { w && w.close(); } catch (e) {}
     try { src && src.disconnect(); node && node.disconnect(); out && out.disconnect(); } catch (e) {}
     out = null; clearTimeout(talkT);
@@ -1742,6 +1749,12 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   let starting = false, rtDown = false;   // 11/28 つなぎ中に何度も押されても、1回だけつなぐ。つながらなかったら、文字は「頭」で答える
   $('talk').onclick = () => { if (ENG() === 'text') { tip('いまは「文字だけ」です。入力欄の右下で声をえらぶと話せます'); $('txt').focus(); return; } if (VMODE() === 'save') return svOn ? saveStop() : saveStart(); if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
   // 11/29 声のしくみ：最上位（xAI のリアルタイムの声。1分 約12円）と、節約（端末で聞きとる → 答えを作る → 読み上げる。1往復 約1〜3円）を、設定で切りかえて比べられる
+  /* 12/3 マイクの切り方（みんなのデフォルト：15秒なにも話さなければ切る）。name＝名前を呼ばれたときだけ答える／off＝切らない（15分まで） */
+  const MICOFF = () => { try { const v = localStorage.getItem('hbMicOff'); return ['15', 'name', 'off'].includes(v) ? v : '15'; } catch (e) { return '15'; } };
+  const MICDESC = { '15': '15秒なにも話さなければ、自動でマイクを切ります', name: '名前を呼ばれたときだけ答えます（マイクはつながったまま）', off: '自動では切りません（1回15分まで）' };
+  function micFill() { const m = MICOFF(); if ($('stMic')) $('stMic').textContent = { '15': '15秒', name: '呼ばれたときだけ', off: '切らない' }[m]; if ($('stMicSub')) $('stMicSub').textContent = MICDESC[m]; }
+  let micIdleT = null; function micIdle() { clearTimeout(micIdleT); if (!ws || MICOFF() !== '15') return; micIdleT = setTimeout(() => { if (ws) stop('15秒なにも話がなかったので、マイクを切りました'); }, 15000); }
+  setTimeout(micFill, 0);
   const VMODE = () => { try { if (localStorage.getItem('hbVoiceEng') === 'custom') return 'save'; return localStorage.getItem('hbVmode') || 'live'; } catch (e) { return 'live'; } };   // カスタム（自分の声）は、端末で聞きとって自分の声で読み上げる形
   /* 12/3 話している途中で、考える（X・G・Z）や声をかえたら、その場でつなぎ直して、すぐにいまの設定にする（前は「次に話しはじめたときから」） */
   let reAt = 0; function liveReapply() { if (!ws || Date.now() - reAt < 1500) return; reAt = Date.now(); try { stop(); } catch (e) {} if (ENG() === 'text') return tip('文字だけにしました。文字で話せます');
@@ -1753,13 +1766,13 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   function saveStart() { if (!SR) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
     if (!(GA && !WT) && !$('name').value.trim()) { state('先に、名前を決めてください'); try { LS.g('hbCallName', '') ? $('pEdit').click() : obStart(); } catch (e) {} return; }
-    svOn = true; sayUnlock(); $('talk').classList.add('on'); try { $('talkL').textContent = 'おわる'; } catch (e) {} state('節約モードで聞いています（話しおわると、答えを読み上げます）'); orbSync(); saveListen(); }
+    svOn = true; window.__svLast = Date.now(); sayUnlock(); $('talk').classList.add('on'); try { $('talkL').textContent = 'おわる'; } catch (e) {} state('節約モードで聞いています（話しおわると、答えを読み上げます）'); orbSync(); saveListen(); }
   function saveStop() { svOn = false; svBusy = false; try { svRec && svRec.abort(); } catch (e) {} svRec = null; sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); }
   function saveListen() { if (!svOn || svBusy) return; const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1; let got = '';
     r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join('').trim(); };
     r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { noteOnce('マイクが使えません。ブラウザの設定でマイクを許可してください'); saveStop(); } };
-    r.onend = async () => { svRec = null; if (!svOn) return; if (!got) return setTimeout(saveListen, 250);
-      svBusy = true; state('考えています…'); await saveTurn(got); svBusy = false; if (svOn) { state('節約モードで聞いています'); saveListen(); } };
+    r.onend = async () => { svRec = null; if (!svOn) return; if (!got) { if (MICOFF() === '15' && Date.now() - (window.__svLast || 0) > 15000) { saveStop(); return tip('15秒なにも話がなかったので、マイクを切りました'); } return setTimeout(saveListen, 250); } window.__svLast = Date.now();   // 12/3 節約モードも、15秒なにも話さなければ切る
+      svBusy = true; state('考えています…'); await saveTurn(got); svBusy = false; window.__svLast = Date.now(); if (svOn) { state('節約モードで聞いています'); saveListen(); } };
     try { r.start(); } catch (e) { setTimeout(saveListen, 500); } }
   function saveTurn(t) { return new Promise(async ok => { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null };
     const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t + '\n（声で話しています。2〜3文で短く、話しことばで）', talk }).catch(() => ({}));
@@ -2006,6 +2019,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     if (!j.audio && voice === 'me' && my === sayN) { tip('自分の声で読めませんでした' + (j.error ? '（' + j.error + '）' : j.status ? '（' + j.status + '）' : '')); done && done(); return; }   /* 12/3 自分の声がうまくいかないときは、ちがう声で代わりに読まずに、理由を出す（ハタボーイの声になって、原因がわからなかった） */
     if (!j.audio && my === sayN && !eng) j = await api('/grok/tts', { text, voice: 'ara' }).catch(() => ({}));   // 見本（eng 付き）は、ちがう声で代わりに流さない   // もう一回だけ、ふだんの声で
     if (my !== sayN) return;   // とちゅうで次へめくったら読まない
+    if (j.audio && voice === 'me' && laActive() && await laSpeak(j.audio, done)) return;   // 12/3 動く分身がついているときは、声はアバターから（口がそろう）
     if (j.audio) { sayAud = sayEl; sayEl.onended = () => done && done(); sayEl.src = 'data:' + (j.mime || 'audio/mpeg') + ';base64,' + j.audio; sayEl.play().catch(() => { tip('音を出せませんでした。もう一度押してください'); done && done(); }); return; }
     if (j.status === 403 || j.error === 'key') { tip('声で聴くには、ログインしてください'); if ($('gate')) $('gate').hidden = false; done && done(); return; }
     tip('声を用意できませんでした' + (j.error ? '（' + j.error + '）' : j.status ? '（' + j.status + '）' : '')); done && done(); }
@@ -2274,11 +2288,40 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   let lastSub = 'aibo'; const subSet = v => { lastSub = v; document.body.classList.toggle('subdm', v === 'dm' && !wide()); try { tlCurSync(); } catch (e) {} };   // 11/30 いま選んでいる相手（上のまん中の名前）：人なら Chat はその人の部屋、Feed はその人の投稿
   /* 11/30 パソコン：左で部屋（人・グループ・愛棒）を選んだら、右の列（スレッド・パネル・愛棒・フィード）も、その部屋の中身にする。前の部屋のパネル（下書きなど）は残さない */
   function sideRoom(key) { if (!wide()) return; const ab = $('artBody'), r = ab.dataset.room || ''; const dm = key !== 'aibo'; if ((dm && !ab.dataset.id) || (r && r !== key)) artFolder(); if (sideMode === 'feed') { sideShow('feed'); try { renderFeed(); } catch (e) {} } else if (sideMode === 'thread' && dm) sideShow('thread'); else if (sideMode === 'threads') sideShow('threads');   /* 11/30 右の列がスレッドのままなら、開いたトークのスレッドに切りかえる */ else if (sideMode === 'aibo' || (!dm && sideMode !== 'panel')) sideShow('aibo'); else sideShow('panel'); }
+  /* 12/3 動く分身（HeyGen LiveAvatar・LITE）：ヒロさんの声（ElevenLabs）を 24kHz の PCM にして送ると、アバターがその声で口を動かす。映像と声は LiveKit の部屋から */
+  const LAV = { on: null, room: null, ws: null, sid: '', ready: false, q: [], idle: null, ka: null, busy: false };
+  const laLoad = () => window.LivekitClient ? Promise.resolve() : new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js'; sc.onload = ok; sc.onerror = () => ng(new Error('livekit')); document.head.appendChild(sc); });
+  const laActive = () => !!(LAV.ws && LAV.ready && curBot && curBot.twin);
+  function laIdle() { clearTimeout(LAV.idle); LAV.idle = setTimeout(() => laStop('しばらく話さなかったので、動く分身を止めました'), 180000); }   // 1分ずつお金がかかるので、3分話さなければ止める
+  async function laStop(msg) { clearTimeout(LAV.idle); clearInterval(LAV.ka); const sid = LAV.sid; LAV.sid = ''; LAV.ready = false; try { LAV.ws && LAV.ws.close(); } catch (e) {} LAV.ws = null; try { LAV.room && LAV.room.disconnect(); } catch (e) {} LAV.room = null; $('laBox').hidden = true; if (sid) api('/grok/la', { op: 'stop', sid }).catch(() => {}); if (msg) tip(msg); }
+  async function laStart() { if (LAV.busy || LAV.ws) return; LAV.busy = true; if ($('laBox').parentNode !== document.body) document.body.appendChild($('laBox')); $('laBox').hidden = false; $('laS').textContent = 'つないでいます…';
+    try { const j = await api('/grok/la', { op: 'start' }); if (!j.url || !j.token) throw new Error(j.error || 'つなげませんでした'); await laLoad(); const L = window.LivekitClient;
+      const room = new L.Room({ adaptiveStream: true }); LAV.room = room; LAV.sid = j.sid;
+      room.on(L.RoomEvent.TrackSubscribed, t => { if (t.kind === 'video') t.attach($('laV')); if (t.kind === 'audio') t.attach($('laA')); });
+      room.on(L.RoomEvent.Disconnected, () => { if (LAV.room === room) laStop(); });
+      await room.connect(j.url, j.token);
+      if (j.ws) { const ws = new WebSocket(j.ws); LAV.ws = ws; ws.onmessage = e => { let m = {}; try { m = JSON.parse(e.data); } catch (x) {} if (m.type === 'session.state_updated' && m.state === 'connected') { LAV.ready = true; $('laS').textContent = curBot && curBot.name || '動く分身'; laIdle(); } if (m.type === 'agent.speak_ended' || m.type === 'agent.speak_interrupted') { const d = LAV.q.shift(); d && d(); } if (m.type === 'error') console.warn('la', m.error); };
+        ws.onclose = () => { if (LAV.ws === ws) laStop(); }; LAV.ka = setInterval(() => { try { ws.readyState === 1 && ws.send(JSON.stringify({ type: 'session.keep_alive' })); } catch (e) {} }, 60000); }
+    } catch (e) { laStop(); tip('動く分身をつなげませんでした（' + String(e.message || e).slice(0, 100) + '）'); } LAV.busy = false; }
+  async function laSpeak(b64, done) {   // mp3（base64）→ 24kHz・16bit・モノラルの PCM → 1秒ずつ送る
+    try { laIdle(); const buf = Uint8Array.from(atob(b64), c => c.charCodeAt(0)).buffer, AC = window.AudioContext || window.webkitAudioContext, ac = new AC(), dec = await ac.decodeAudioData(buf); ac.close && ac.close();
+      const off = new OfflineAudioContext(1, Math.ceil(dec.duration * 24000), 24000), src = off.createBufferSource(); src.buffer = dec; src.connect(off.destination); src.start(); const ren = await off.startRendering(), f = ren.getChannelData(0);
+      const pcm = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+      const b = new Uint8Array(pcm.buffer), enc = u => { let x = ''; for (let i = 0; i < u.length; i += 0x8000) x += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(x); };
+      try { LAV.ws.send(JSON.stringify({ type: 'agent.interrupt' })); } catch (e) {} LAV.q = [done || (() => {})];
+      for (let i = 0; i < b.length; i += 48000) LAV.ws.send(JSON.stringify({ type: 'agent.speak', event_id: 'u' + Date.now() + i, audio: enc(b.subarray(i, i + 48000)) }));
+      LAV.ws.send(JSON.stringify({ type: 'agent.speak_end' })); return true;
+    } catch (e) { console.warn('la speak', e); return false; } }
+  if ($('laX')) $('laX').onclick = () => laStop();
+  async function laOffer() { if (LAV.on === null) { const j = await api('/grok/la', { op: 'cfg' }).catch(() => ({})); LAV.on = !!(j.on && j.avatar); LAV.why = j.error || (j.on && !j.avatar ? 'LiveAvatar にアバターがまだありません' : ''); }
+    if (!LAV.on || LAV.ws || $('log').querySelector('.lago')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'lago'; b.textContent = '🎥 動く分身にする（口が動く・1分 約0.1ドル）'; b.onclick = () => { b.remove(); laStart(); };
+    const c = $('log').querySelector('.pcard') || $('log'); c.appendChild(b); }
+  window.addEventListener('pagehide', () => { if (LAV.sid) laStop(); });
   /* 12/3 動く顔（HeyGen のアバター動画）：愛棒を開いたら、あいさつの動画を1回流して、終わったら静止画にもどす */
   function twinPlay(x) { if (!x || !/^[a-z0-9-]+\.mp4$/.test(x.vid || '')) return; setTimeout(() => { let snd = 0; document.querySelectorAll('#helloAv, #tHeadAv, .ring .ownface, #cAvI').forEach(a => { if (!a || !a.offsetParent || a.getBoundingClientRect().width < 30) return; const keep = a.innerHTML;
       a.innerHTML = '<video class="myimg twinv" src="' + x.vid + '" poster="' + esc(x.img || '') + '" autoplay playsinline></video>'; const v = a.querySelector('video'); if (snd++) v.muted = true; const back = () => { if (a.contains(v)) a.innerHTML = keep; };
       v.onended = back; v.onerror = back; v.play().catch(() => { v.muted = true; v.play().catch(back); }); }); }, 350); }
-  function openBot(x) { setTimeout(() => twinPlay(x), 0); subSet('aibo'); try { sideRoom('aibo'); } catch (e) {} const fresh = logSwap(x); curBot = x; sendRole(); setPartner(x.off ? '<img src="hathabo-emblem-w.webp" alt="" class="offimg">' : look(x), x.name); if (fresh) plugGuide(x.role, x.name); else $('log').querySelectorAll('.pcard').forEach((c, i) => { if (i) c.remove(); }); /* 11/29 つなぐ案内は、はじめて開いたときに1回だけ（前に増えた分も1つにまとめる） */ tab('chat'); rows = { me: null, hb: null }; if (fresh) { const d = document.createElement('div'); d.className = 'row hb'; d.innerHTML = '<b></b><span></span>'; d.lastChild.textContent = (x.off ? 'HATHABO 公式です。お店・宿・会社向けの HATHABO ACE をご案内しています。受付や予約、営業のお問い合わせを、役割つきの愛棒が24時間対応します。お店やお仕事のことで、お困りのことはありますか？（ふだんのおしゃべりや相談は、あなたの愛棒のハタボーイにどうぞ）' : 'はじめまして、' + x.name + 'です。' + x.role + 'のことなら、まかせてください。何からはじめましょう？'); $('log').appendChild(d); if (x.role === 'スタンプ工房' || (x.cu && x.cu.stamp)) stampCard(); } $('log').scrollTop = 1e9; const t = $('txt'); if (t) { t.value = ''; t.placeholder = x.name + 'に文字でも話せます'; } }
+  function openBot(x) { if (!(x && x.twin) && LAV.sid) laStop(); setTimeout(() => { twinPlay(x); if (x && x.twin) laOffer(); }, 0); subSet('aibo'); try { sideRoom('aibo'); } catch (e) {} const fresh = logSwap(x); curBot = x; sendRole(); setPartner(x.off ? '<img src="hathabo-emblem-w.webp" alt="" class="offimg">' : look(x), x.name); if (fresh) plugGuide(x.role, x.name); else $('log').querySelectorAll('.pcard').forEach((c, i) => { if (i) c.remove(); }); /* 11/29 つなぐ案内は、はじめて開いたときに1回だけ（前に増えた分も1つにまとめる） */ tab('chat'); rows = { me: null, hb: null }; if (fresh) { const d = document.createElement('div'); d.className = 'row hb'; d.innerHTML = '<b></b><span></span>'; d.lastChild.textContent = (x.off ? 'HATHABO 公式です。お店・宿・会社向けの HATHABO ACE をご案内しています。受付や予約、営業のお問い合わせを、役割つきの愛棒が24時間対応します。お店やお仕事のことで、お困りのことはありますか？（ふだんのおしゃべりや相談は、あなたの愛棒のハタボーイにどうぞ）' : 'はじめまして、' + x.name + 'です。' + x.role + 'のことなら、まかせてください。何からはじめましょう？'); $('log').appendChild(d); if (x.role === 'スタンプ工房' || (x.cu && x.cu.stamp)) stampCard(); } $('log').scrollTop = 1e9; const t = $('txt'); if (t) { t.value = ''; t.placeholder = x.name + 'に文字でも話せます'; } }
   $('mkBot').onclick = () => { mk.v = 1; mk.sp = 1; mk.ho = myHogen(); mk.cu = {}; mk.pay = 'pt'; $('mkCu').hidden = true; $('mkCuBtn').classList.remove('open'); mkG = ""; mkFill(); openSheet('mkSheet'); };
   // 11/29 議事録は、専用の愛棒を作らず、いちばん上の自分の愛棒がとる（ふだんはハタボーイ）。ほかの愛棒と話していても、そこにもどってから
   // 「いちばん上の愛棒」＝左の列でいちばん上に並べた愛棒（ハタボーイか、作った愛棒）。並べかえ・ピン留めで変えられる
@@ -3022,6 +3065,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     if (a === 'me') { close(); openSheet('prof'); } else if (a === 'plan') { close(); openSheet('planSheet'); } else if (a === 'plug') { close(); openSheet('plugSheet'); } else if (a === 'qr') { close(); openSheet('qrSheet'); }
     else if (a === 'help') { close(); if (!guideOn) $('rHelp').onclick(); }
     else if (a === 'android') { close(); helpOpen(); if (a === 'android') setTimeout(() => { const g = $('andG'); if (g) g.scrollIntoView({ block: 'start' }); }, 300); }
+    else if (a === 'micoff') { const L = ['15', 'name', 'off'], n = L[(L.indexOf(MICOFF()) + 1) % 3]; try { localStorage.setItem('hbMicOff', n); } catch (x) {} micFill(); $('stMsg').textContent = MICDESC[n] + (ws ? '（次に話しはじめたときから）' : ''); }
     else if (a === 'vmode') { const n = VMODE() === 'save' ? 'live' : 'save'; if (ws) stop(); if (svOn) saveStop(); try { localStorage.setItem('hbVmode', n); } catch (x) {} vmodeFill(); $('stMsg').textContent = n === 'save' ? '節約にしました。端末で聞きとって、答えを読み上げます（1往復 約1〜3円）。最上位より少し待ちます' : '最上位にしました。リアルタイムで聞いて話します（1分 約12円）'; }
     else if (a === 'myvoice') { const b = $('myvBox'); b.hidden = !b.hidden; if (!b.hidden) api('/grok/myvoice', { get: 1 }).then(j => { $('myvId').value = j.id || ''; myvFill(); if (j.error) $('stMsg').textContent = j.error; }).catch(() => {}); }
     else if (a === 'tier') { const n = { X: 'G', G: 'Z', Z: 'X' }[TIER()] || 'Z'; try { localStorage.setItem('grokTier', n); } catch (x) {} try { tierFill(); } catch (x) {} setFill(); $('stMsg').textContent = n === 'Z' ? 'Z：いちばん賢いモデルが考えます。' : n === 'G' ? 'G：速さと賢さのバランス。' : 'X：速くて軽いモデル（いちばん長く使えます）。'; }
