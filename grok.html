@@ -819,6 +819,16 @@ body.feedfs #feed > .dash{display:none}
 #chPrev img{width:150px;height:150px;border-radius:50%;object-fit:cover}
 #laBox{position:fixed;right:14px;bottom:96px;width:min(42vw,300px);aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:60;border:1px solid var(--line)} #laBox video{width:100%;height:100%;object-fit:cover;display:block} #laBox .lah{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);font-size:11px;color:#fff} #laBox .lah span{flex:1} #laBox .lah button{border:0;background:rgba(0,0,0,.4);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer}
 @media (max-width:700px){#laBox{width:46vw;bottom:110px}}
+
+/* 12/3 分身の縦の顔（送られた画面）：動画を縦いっぱいに、顔は上、下の暗いところにボタン */
+.tstage{position:relative;overflow:hidden;background:#0a0b10} .tstage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0} .tstage .tsTalk{opacity:0;transition:opacity .22s} .tstage .tsTalk.on{opacity:1}
+body.twing .tstage.big{position:fixed;inset:0;z-index:0} body.twing #sideAibo{background:transparent} body.twing #sideAibo > *:not(.tstage){position:relative;z-index:1}
+body.twing #sideAibo .ring,body.twing #sideAibo #cap,body.twing #orb{display:none !important}
+body.twing .giftbar{position:fixed !important;left:0;right:0;bottom:0;z-index:5;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(10,11,16,.92) 28%);display:grid;gap:8px;text-align:center;justify-items:center} body.twing .giftbar #gbGo{width:min(360px,100%);margin:0}
+body.twing .tstage.big video{object-fit:contain;object-position:50% 0}
+body.twing #sideAibo .vcol{position:fixed;left:0;right:0;bottom:calc(170px + env(safe-area-inset-bottom));z-index:4;gap:6px} body.twing #wave,body.twing #state{display:none !important} body.twing #aname{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+body.twing #hdr,body.twing .top{background:transparent !important;border:0 !important;box-shadow:none !important}
+@media (min-width:900px){body.twing .tstage.big{position:absolute;inset:0}}
 .lago{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer}
 video.twinv{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block} img.myimg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.mkshapes .chup{width:56px;height:56px;border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;cursor:pointer;overflow:hidden;box-sizing:border-box;padding:2px}.mkshapes .chup.on{border:2px solid #3b6cf6}.chup span{display:grid;place-items:center;font-size:20px;line-height:1}.chup small{font-size:9px;color:var(--sub)}.mkshapes .chdef img{width:100%;height:100%;border-radius:50%}.mkshapes button.on{border-color:#3b6cf6}#tHeadAv,#helloAv{cursor:pointer}
 .mkprev svg{width:170px;height:120px}
@@ -1507,7 +1517,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'afdbb068920d';
+  { const HB_BUILD = 'c587023f091f';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1516,7 +1526,14 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   let nameOnly = false; let ws = null, ctx = null, mic = null, node = null, src = null, out = null, endTimer = null, talkT = null, rows = { me: null, hb: null }, spkMuted = false, aiboName = 'ハタボーイ', dest = null, spk = null, turns = [], all = [], key = '', ready = false, quiet = false, quietAfter = 0, minFrom = -1;
   const state = t => { $('state').textContent = t; };
   const bars = [...document.querySelectorAll('#wave i')];
-  const HB = (s, lv) => { try { if (lv !== undefined) bars.forEach((b, i) => { b.style.height = (6 + lv * 22 * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + Date.now() / 140)))) + 'px'; }); if (lv !== undefined) $('orb').style.setProperty('--lv', Math.min(1, lv).toFixed(3)); if (window.HB) { if (s) window.HB.setState(s); if (lv !== undefined) window.HB.setLevel(lv); } } catch (e) {} };   // 3Dのハタボーイ（読みこめなくても会話は続ける）
+  /* 12/3 分身の動く顔（くり返しの動画）：話しているあいだは「話す」動画、ほかは「黙る」動画。HeyGen で作った縦の動画（ロゴは消してある） */
+  let twinOn = false, twinMode = '';
+  function twinState(s) { if (!twinOn) return; const m = s === 'talk' ? 'talk' : 'idle'; if (m === twinMode) return; twinMode = m;
+    document.querySelectorAll('.tstage').forEach(st => { const T = st.querySelector('.tsTalk'), I = st.querySelector('.tsIdle'); if (!T || !I) return; if (m === 'talk') { T.currentTime = Math.random() * 8; T.play().catch(() => {}); T.classList.add('on'); } else { T.classList.remove('on'); setTimeout(() => { if (twinMode !== 'talk') T.pause(); }, 260); } }); }
+  function twinStage(host, big) { if (!host || host.querySelector('.tstage')) return; const st = document.createElement('div'); st.className = 'tstage' + (big ? ' big' : '');
+    st.innerHTML = '<video class="tsIdle" src="hiro-twin-idle.mp4" poster="hiro-twin-tate.jpg" muted loop playsinline autoplay></video><video class="tsTalk" src="hiro-twin-talk.mp4" muted loop playsinline preload="auto"></video>';
+    host.prepend(st); st.querySelectorAll('video').forEach(v => { v.muted = true; }); st.querySelector('.tsIdle').play().catch(() => {}); twinOn = true; twinMode = 'idle'; }
+  const HB = (s, lv) => { try { if (lv !== undefined) bars.forEach((b, i) => { b.style.height = (6 + lv * 22 * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + Date.now() / 140)))) + 'px'; }); if (lv !== undefined) $('orb').style.setProperty('--lv', Math.min(1, lv).toFixed(3)); if (s) twinState(s); if (window.HB) { if (s) window.HB.setState(s); if (lv !== undefined) window.HB.setLevel(lv); } } catch (e) {} };   // 3Dのハタボーイ（読みこめなくても会話は続ける）
   function say(who, t) {
     if (!t) return;
     lastAct = Date.now(); if (who === 'あなた') { deckVoice(t); naviVoice(t); }   // 11/28 声だけでプレゼンを動かす（はじめて・次・もどって・止めて・おわり）
@@ -2971,7 +2988,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     $('gvGo').onclick = async () => { if (mePro === false) return openSheet('planSheet'); const x = B[gi], nm = $('gvName').value.trim() || x.name, vc = $('gvVoice').value, to = $('gvTo').value.trim();
       if (!to) { $('gvTo').focus(); $('gvTo').scrollIntoView({ block: 'center' }); tip('だれに送るか、名前を入れてください'); return; }   // 11/29 「ハタボーイ」ばかりで見分けがつかないので、相手の名前は必ず
       $('gvGo').disabled = true;
-      const j = await api('/grok/share', { bot: { name: nm, role: role || x.role || '', desc: $('gvDesc').value.trim() || x.desc || '', voice: vc, s: x.s || 0, c: x.c || 0, g: x.g, e: x.e, a: x.a, def: x.def ? 1 : undefined }, msg: $('gvMsg').value.trim(), to, layers: [...lays], geng, gtier }).catch(() => ({}));
+      const j = await api('/grok/share', { bot: { name: nm, role: role || x.role || '', desc: $('gvDesc').value.trim() || x.desc || '', voice: vc, s: x.s || 0, c: x.c || 0, g: x.g, e: x.e, a: x.a, def: x.def ? 1 : undefined, twin: x.twin ? 1 : undefined }, msg: $('gvMsg').value.trim(), to, layers: [...lays], geng, gtier }).catch(() => ({}));
       $('gvGo').disabled = false; if (!j.a) { $('gvOut').innerHTML = '<p class="note">' + esc(j.error || 'つくれませんでした') + '</p>' + (j.pro ? '<button type="button" class="postbtn" id="gvPro">Pro プランを見る</button>' : ''); if (j.pro) $('gvPro').onclick = () => openSheet('planSheet'); return; }   // 11/29 送るのは Pro から
       const qs = new URLSearchParams({ a: j.a }); if (mode === 'friend' && !o.withKey) { const f = await api('/grok/qr', {}).catch(() => ({})); if (f.f) qs.set('f', f.f); }   // 友だちになって渡す：友だち追加のしるしも入れる
       const u = location.origin + location.pathname + '?' + qs; let img = ''; try { const q = window.qrcode(0, 'L'); q.addData(u); q.make(); img = q.createImgTag(5, 8); } catch (e) {}
@@ -3038,11 +3055,12 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     /* 11/30 友だちになって渡す（?a=&f=）：ログインが先。ログインしたら、送った人と友だちになって、その人とのトーク（届いた愛棒が案内役）を開く */
     if (GQ.get('f')) { if (!localStorage.getItem('grokWt')) { const g = $('gate'); try { g.querySelector('h2').textContent = (j.from || 'だれか') + 'さんから、愛棒が届きました'; g.querySelector('p').textContent = 'Googleでログインすると、' + (j.from || '送った人') + 'さんと友だちになって、トークで愛棒「' + j.bot.name + '」と話せます。'; } catch (e) {} g.hidden = false; } return; }
     if (GONLY) document.body.classList.add('giftg');
+    if (j.bot && j.bot.twin === 'hiro') { document.body.classList.add('twing'); Object.assign(j.bot, { twin: 1, img: 'hiro-twin.webp' }); }   // 12/3 ヒロの分身が届いたときは、縦いっぱいに顔の動画
     setTimeout(() => { openBot(Object.assign({}, j.bot, { temp: true })); note((j.from || 'だれか') + 'さんから、愛棒「' + j.bot.name + '」が届きました'); if (j.msg) say(j.bot.name, j.msg);
       if (document.body.classList.contains('giftg')) { $('gbT').textContent = (j.from || 'だれか') + 'さんから、愛棒「' + j.bot.name + '」が届きました'; $('gbS').textContent = 'ログインなしで、お試しで話せます（話した内容は' + (j.from || '送った人') + 'さんに届きます）';
         if (GONLY) { const bar = document.createElement('div'); bar.className = 'giftbar'; const nt = document.createElement('small'); nt.className = 'giftnt'; nt.textContent = '話した内容は、送った' + (j.from || '') + 'さんに届きます'; bar.append($('gbT'), $('gbGo'), $('gbMine'), nt, $('giftIns')); $('sideAibo').appendChild(bar); document.body.classList.add('gonly');   // 11/29 愛棒だけ：お知らせ・アプリをインストール・自分の愛棒も作れます は、まとめていちばん下に（上の帯は出さない）
           $('gbS').textContent = STANDALONE ? 'いつでもここで話せます' : 'このページで話せます。アプリにすると、いつでもすぐ開けます'; $('gbGo').textContent = 'アプリをインストール'; $('gbGo').hidden = STANDALONE; $('gbMine').hidden = false; $('gbMine').textContent = 'あなたも、自分の愛棒を作れます →'; } $('giftBan').hidden = false; sideShow('aibo'); $('aname').textContent = j.bot.name + '（' + (j.from || 'だれか') + 'さんの愛棒）';
-        if (!j.bot.def && !(j.bot.name === 'ハタボーイ' && j.bot.s == null)) { const r = document.querySelector('#sideAibo .ring'); if (r && !r.querySelector('.giftface')) { r.classList.add('giftring'); r.insertAdjacentHTML('beforeend', '<div class="giftface">' + botL(j.bot) + '</div>'); } } document.body.classList.add('giftok'); if (!wide()) go('side'); if (j.msg) { try { $('cap').textContent = j.msg; } catch (e) {} } } }, 1500); })();   // 11/29 ログインなしのときは、愛棒が大きく出る画面だけ
+        if (!j.bot.twin && !j.bot.def && !(j.bot.name === 'ハタボーイ' && j.bot.s == null)) { const r = document.querySelector('#sideAibo .ring'); if (r && !r.querySelector('.giftface')) { r.classList.add('giftring'); r.insertAdjacentHTML('beforeend', '<div class="giftface">' + botL(j.bot) + '</div>'); } } document.body.classList.add('giftok'); if (document.body.classList.contains('twing')) twinStage($('sideAibo'), true); if (!wide()) go('side'); if (j.msg) { try { $('cap').textContent = j.msg; } catch (e) {} } } }, 1500); })();   // 11/29 ログインなしのときは、愛棒が大きく出る画面だけ
   if ($('gbMine')) $('gbMine').onclick = e => { e.preventDefault(); $('gate').hidden = false; };
   // 11/29 愛棒だけ：「アプリをインストール」。Chrome・Android はそのまま入れる画面、iPhone は「ホーム画面に追加」のやり方を出す
   if ($('gbGo')) $('gbGo').onclick = async () => { if (!GONLY) { $('gate').hidden = false; return; }
