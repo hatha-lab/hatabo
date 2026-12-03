@@ -832,6 +832,7 @@ body.twing .tstage.big video{object-fit:contain;object-position:50% 0}
 body.twing #sideAibo .vcol{position:fixed;left:0;right:0;bottom:calc(170px + env(safe-area-inset-bottom));z-index:4;gap:6px} body.twing #wave,body.twing #state{display:none !important} body.twing #aname{text-shadow:0 1px 6px rgba(0,0,0,.8)}
 body.twing #hdr,body.twing .top{background:transparent !important;border:0 !important;box-shadow:none !important}
 @media (min-width:900px){body.twing .tstage.big{position:absolute;inset:0}}
+.lago.off{opacity:.75;font-size:12px;text-align:left}
 .lago{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer}
 video.twinv{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block} img.myimg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.mkshapes .chup{width:56px;height:56px;border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;cursor:pointer;overflow:hidden;box-sizing:border-box;padding:2px}.mkshapes .chup.on{border:2px solid #3b6cf6}.chup span{display:grid;place-items:center;font-size:20px;line-height:1}.chup small{font-size:9px;color:var(--sub)}.mkshapes .chdef img{width:100%;height:100%;border-radius:50%}.mkshapes button.on{border-color:#3b6cf6}#tHeadAv,#helloAv{cursor:pointer}
 .mkprev svg{width:170px;height:120px}
@@ -1520,7 +1521,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '527555485a15';
+  { const HB_BUILD = '0d5b65df3e93';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2335,10 +2336,13 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       LAV.ws.send(JSON.stringify({ type: 'agent.speak_end' })); return true;
     } catch (e) { console.warn('la speak', e); return false; } }
   if ($('laX')) $('laX').onclick = () => laStop();
-  async function laOffer() { if (LAV.on === null) { const j = await api('/grok/la', { op: 'cfg' }).catch(() => ({})); LAV.on = !!(j.on && j.avatar); LAV.why = j.error || (j.on && !j.avatar ? 'LiveAvatar にアバターがまだありません' : ''); }
-    if (LAV.ws || $('log').querySelector('.lago')) return; if (!LAV.on) { if (LAV.why && !laOffer.told) { laOffer.told = 1; tip('動く分身：' + LAV.why); } return; }   // 12/3 使えないときは、わけを1回だけ出す（だまって出ないと、反映されていないように見える）
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'lago'; b.textContent = '🎥 動く分身にする（口が動く・1分 約0.1ドル）'; b.onclick = () => { b.remove(); laStart(); };
-    $('log').appendChild(b); try { b.scrollIntoView({ block: 'nearest' }); } catch (e) {} }   // 12/3 いちばん下（会話の続き）に出す。前はいちばん上のカードの中で、会話があると見えなかった
+  async function laOffer() { if (LAV.on !== true) { const j = await api('/grok/la', { op: 'cfg' }).catch(e => ({ error: 'サーバーにつながりませんでした' })); LAV.on = !!(j.on && j.avatar) || null;   /* 12/3 使えなかったときは覚えない（ログイン前に1回聞いて、ずっと出ないままになっていた） */
+      LAV.why = j.error || (j.on && !j.avatar ? 'LiveAvatar にアバターがまだありません' : !j.status ? 'サーバーにつながりませんでした' : ''); }
+    if (LAV.ws || !curBot || !curBot.twin) return; $('log').querySelectorAll('.lago').forEach(x => x.remove());
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lago';
+    if (LAV.on) { b.textContent = '🎥 動く分身にする（口が動く・1分 約0.1ドル）'; b.onclick = () => { b.remove(); laStart(); }; }
+    else { b.textContent = '🎥 動く分身：いまは使えません（' + (LAV.why || 'わけがわかりません') + '）　押すともう一度ためします'; b.classList.add('off'); b.onclick = () => { b.remove(); laOffer(); }; }   // 12/3 使えないときも、ボタンの形でわけを出す（だまって出ないと、どこにあるかわからない）
+    $('log').appendChild(b); try { b.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
   window.addEventListener('pagehide', () => { if (LAV.sid) laStop(); });
   /* 12/3 動く顔（HeyGen のアバター動画）：愛棒を開いたら、あいさつの動画を1回流して、終わったら静止画にもどす */
   function twinPlay(x) { if (!x || !/^[a-z0-9-]+\.mp4$/.test(x.vid || '')) return; setTimeout(() => { let snd = 0; document.querySelectorAll('#helloAv, #tHeadAv, .ring .ownface, #cAvI').forEach(a => { if (!a || !a.offsetParent || a.getBoundingClientRect().width < 30) return; const keep = a.innerHTML;
