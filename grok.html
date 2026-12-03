@@ -1520,7 +1520,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '0b2af7820b1b';
+  { const HB_BUILD = '2e8aef4cb801';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1958,7 +1958,8 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   let instEv = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; });   // 11/29 送られた愛棒のURL：ログインなしでも、まずその愛棒と話せる
   const api = (path, body) => fetch(base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: $('key').value.trim() || get('liveKey'), t: tok, wt: WT, tier: TIER(), name: $('name').value.trim(), call: (() => { try { return JSON.parse(localStorage.getItem('hbCallName')) || ''; } catch (e) { return ''; } })() }, GA && !WT ? { ga: GA } : {}, body)) }).then(r => r.json().catch(() => ({})).then(j => { if (r.status === 410 && j.retired) hbRetired(); if (r.status === 409 && j.useName) hbUseName(j.useName); return (j.status = r.status, j); }));
   function hbUseName(n) { n = String(n || '').trim(); if (!n || n === $('name').value.trim() || hbUseName.busy) return; hbUseName.busy = true; $('name').value = n; put('liveName', n); $('name').dispatchEvent(new Event('input')); setTimeout(() => { hbUseName.busy = false; }, 3000); }   /* 11/30 1つのGoogle＝1つの名前：前の名前が残っていた端末は、メールの名前にそろえる（新しい名前は作らない） */
-  function hbRetired() { if (hbRetired.done) return; hbRetired.done = true; try { localStorage.removeItem('liveName'); localStorage.removeItem('hbCallName'); } catch (e) {} $('name').value = ''; setTimeout(() => location.reload(), 300); }   /* 11/30 消した名前（Fgh など）がこの端末に残っていたら、捨てて開きなおす（勝手にもどらないように） */
+  function hbRetired() { if (hbRetired.done) return; hbRetired.done = true; let again = false; try { localStorage.removeItem('liveName'); localStorage.removeItem('hbCallName'); again = Date.now() - Number(sessionStorage.getItem('hbRetAt') || 0) < 60000; sessionStorage.setItem('hbRetAt', String(Date.now())); } catch (e) {} $('name').value = ''; $('name').dispatchEvent(new Event('input'));
+    if (again) { try { hajimeOpen(); } catch (e) {} return; } setTimeout(() => location.reload(), 300); }   /* 12/3 1分のうちに2回目なら読みなおさず、呼び名を決める画面を出す（読みなおしをくり返してチカチカしないように） */   /* 11/30 消した名前（Fgh など）がこの端末に残っていたら、捨てて開きなおす（勝手にもどらないように） */
   let feedShown = '';
   const feedSig = () => { let w = ''; try { w = dmWith || ''; } catch (e) {} return feedAt + '|' + document.body.classList.contains('dmon') + '|' + w + '|' + vis; };
   async function loadFeed(force) {
@@ -2335,8 +2336,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     } catch (e) { console.warn('la speak', e); return false; } }
   if ($('laX')) $('laX').onclick = () => laStop();
   async function laOffer() { if (LAV.on === null) { const j = await api('/grok/la', { op: 'cfg' }).catch(() => ({})); LAV.on = !!(j.on && j.avatar); LAV.why = j.error || (j.on && !j.avatar ? 'LiveAvatar にアバターがまだありません' : ''); }
-    if (!LAV.on || LAV.ws || $('log').querySelector('.lago')) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'lago'; b.textContent = '🎥 動く分身にする（口が動く・1分 約0.1ドル）'; b.onclick = () => { b.remove(); laStart(); };
-    const c = $('log').querySelector('.pcard') || $('log'); c.appendChild(b); }
+    if (LAV.ws || $('log').querySelector('.lago')) return; if (!LAV.on) { if (LAV.why && !laOffer.told) { laOffer.told = 1; tip('動く分身：' + LAV.why); } return; }   // 12/3 使えないときは、わけを1回だけ出す（だまって出ないと、反映されていないように見える）
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'lago'; b.textContent = '🎥 動く分身にする（口が動く・1分 約0.1ドル）'; b.onclick = () => { b.remove(); laStart(); };
+    $('log').appendChild(b); try { b.scrollIntoView({ block: 'nearest' }); } catch (e) {} }   // 12/3 いちばん下（会話の続き）に出す。前はいちばん上のカードの中で、会話があると見えなかった
   window.addEventListener('pagehide', () => { if (LAV.sid) laStop(); });
   /* 12/3 動く顔（HeyGen のアバター動画）：愛棒を開いたら、あいさつの動画を1回流して、終わったら静止画にもどす */
   function twinPlay(x) { if (!x || !/^[a-z0-9-]+\.mp4$/.test(x.vid || '')) return; setTimeout(() => { let snd = 0; document.querySelectorAll('#helloAv, #tHeadAv, .ring .ownface, #cAvI').forEach(a => { if (!a || !a.offsetParent || a.getBoundingClientRect().width < 30) return; const keep = a.innerHTML;
