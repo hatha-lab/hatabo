@@ -821,7 +821,15 @@ body.feedfs #feed > .dash{display:none}
 #chSheet .chmh{margin:22px 0 8px;font-size:12px;font-weight:700;color:var(--sub);text-align:center}.chmore{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chmore button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card,transparent);color:var(--ink);border-radius:14px;padding:12px;font:inherit;cursor:pointer}.chmore i{font-style:normal;font-size:20px}.chmore b{font-size:13px}.chmore small{font-size:11px;color:var(--sub)}.chmore em{position:absolute;top:8px;right:8px;font-style:normal;font-size:10px;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:1px 6px}
 #chPrev img{width:150px;height:150px;border-radius:50%;object-fit:cover}
 #laBox{position:fixed;right:14px;bottom:96px;width:min(42vw,300px);aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:60;border:1px solid var(--line)} #laBox video{width:100%;height:100%;object-fit:cover;display:block} #laBox .lah{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent);font-size:11px;color:#fff} #laBox .lah span{flex:1} #laBox .lah button{border:0;background:rgba(0,0,0,.4);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer}
-@media (max-width:700px){#laBox{width:46vw;bottom:110px}}
+@media (max-width:700px){#laBox{width:46vw;bottom:auto;top:calc(150px + env(safe-area-inset-top));right:10px}}
+/* 12/3 パソコン：動く分身は、右の列の丸い顔のところに入れる（前は右下に浮いて、マイクなどのボタンの上に重なって押せなかった） */
+.vcol #laBox{position:relative;right:auto;bottom:auto;top:auto;width:100%;max-width:420px;margin:6px auto 0;z-index:1;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+body.laon .vcol .ring{display:none}
+#laBox.big,.vcol #laBox.big{position:fixed;inset:0;transform:none;width:100vw;height:100vh;height:100dvh;max-width:none;aspect-ratio:auto;margin:0;z-index:200;border:0;border-radius:0;box-shadow:none}
+#laBox.big video{object-fit:contain}
+#laBox.big .lah{padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));font-size:13px}#laBox.big .lah button{width:36px;height:36px;font-size:16px}
+#laBox video{pointer-events:none}
+.vcol .lago{align-self:center;margin:6px auto 0}
 
 /* 12/3 分身の縦の顔（送られた画面）：動画を縦いっぱいに、顔は上、下の暗いところにボタン */
 .tstage{position:relative;overflow:hidden;background:#0a0b10} .tstage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0} .tstage .tsTalk{opacity:0;transition:opacity .22s} .tstage .tsTalk.on{opacity:1}
@@ -1371,7 +1379,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="card grset" id="scTest" hidden><b>テスト</b><small>保存する前のカードのままで話せます。お客さんのつもりで話しかけてください</small><div id="scLog"></div><form id="scTF"><input id="scTI" maxlength="300" placeholder="例：予約したいんですけど" autocomplete="off"><button class="gsgo" type="submit">送る</button><button type="button" class="gscopy" id="scReset">はじめから</button></form></div>
   </div>
   <!-- 12/3 動く分身（HeyGen LiveAvatar）：話す声に合わせて口が動く -->
-  <div id="laBox" hidden><video id="laV" autoplay playsinline></video><audio id="laA" autoplay></audio><div class="lah"><span id="laS">つないでいます…</span><button type="button" id="laX" title="とじる">✕</button></div></div>
+  <div id="laBox" hidden><video id="laV" autoplay playsinline></video><audio id="laA" autoplay></audio><div class="lah"><span id="laS">つないでいます…</span><button type="button" id="laZ" title="全画面">⤢</button><button type="button" id="laX" title="とじる">✕</button></div></div>
   <div class="sheet" id="growSheet" hidden>
     <div class="sh"><b>愛棒の育ちとガチャ</b><button type="button" class="close" data-close="growSheet">閉じる</button></div>
     <div class="card grow1" id="growCard">
@@ -1521,7 +1529,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '0d5b65df3e93';
+  { const HB_BUILD = '78cc1fb0e570';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2316,8 +2324,13 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const laLoad = () => window.LivekitClient ? Promise.resolve() : new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js'; sc.onload = ok; sc.onerror = () => ng(new Error('livekit')); document.head.appendChild(sc); });
   const laActive = () => !!(LAV.ws && LAV.ready && curBot && curBot.twin);
   function laIdle() { clearTimeout(LAV.idle); LAV.idle = setTimeout(() => laStop('しばらく話さなかったので、動く分身を止めました'), 180000); }   // 1分ずつお金がかかるので、3分話さなければ止める
-  async function laStop(msg) { clearTimeout(LAV.idle); clearInterval(LAV.ka); const sid = LAV.sid; LAV.sid = ''; LAV.ready = false; try { LAV.ws && LAV.ws.close(); } catch (e) {} LAV.ws = null; try { LAV.room && LAV.room.disconnect(); } catch (e) {} LAV.room = null; $('laBox').hidden = true; if (sid) api('/grok/la', { op: 'stop', sid }).catch(() => {}); if (msg) tip(msg); }
-  async function laStart() { if (LAV.busy || LAV.ws) return; LAV.busy = true; if ($('laBox').parentNode !== document.body) document.body.appendChild($('laBox')); $('laBox').hidden = false; $('laS').textContent = 'つないでいます…';
+  /* 12/3 動く分身を全画面で見る（パソコンもスマホも）。全画面にできるブラウザは本当の全画面、できない iPhone などは画面いっぱいに広げる。もう一度押す・Esc・ブラウザの全画面をやめる、でもどる */
+  function laBig(on) { const bx = $('laBox'); bx.classList.toggle('big', on); $('laZ').textContent = on ? '⤡' : '⤢'; $('laZ').title = on ? 'もとの大きさ' : '全画面'; document.body.style.overflow = on ? 'hidden' : '';
+    try { const fs = document.fullscreenElement || document.webkitFullscreenElement; if (on && !fs) { const f = bx.requestFullscreen || bx.webkitRequestFullscreen; if (f) { const r = f.call(bx); if (r && r.catch) r.catch(() => {}); } } else if (!on && fs) { const x = document.exitFullscreen || document.webkitExitFullscreen; if (x) { const r = x.call(document); if (r && r.catch) r.catch(() => {}); } } } catch (e) {} }
+  try { $('laZ').onclick = () => laBig(!$('laBox').classList.contains('big')); addEventListener('keydown', e => { if (e.key === 'Escape' && $('laBox').classList.contains('big')) laBig(false); });
+    const fsc = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && $('laBox').classList.contains('big')) laBig(false); }; document.addEventListener('fullscreenchange', fsc); document.addEventListener('webkitfullscreenchange', fsc); } catch (e) {}
+  async function laStop(msg) { clearTimeout(LAV.idle); clearInterval(LAV.ka); const sid = LAV.sid; LAV.sid = ''; LAV.ready = false; try { LAV.ws && LAV.ws.close(); } catch (e) {} LAV.ws = null; try { LAV.room && LAV.room.disconnect(); } catch (e) {} LAV.room = null; $('laBox').hidden = true; try { if ($('laBox').classList.contains('big')) laBig(false); } catch (e) {} document.body.classList.remove('laon'); if (sid) api('/grok/la', { op: 'stop', sid }).catch(() => {}); if (msg) tip(msg); }
+  async function laStart() { if (LAV.busy || LAV.ws) return; LAV.busy = true; { const bx = $('laBox'), an = $('aname'); if (wide() && an && an.parentNode) { if (bx.nextSibling !== an) an.parentNode.insertBefore(bx, an); document.body.classList.add('laon'); } else if (bx.parentNode !== document.body) document.body.appendChild(bx); }   /* 12/3 パソコンは右の列の顔のところ、スマホは上に小さく（下のボタンにかぶせない） */ $('laBox').hidden = false; $('laS').textContent = 'つないでいます…';
     try { const j = await api('/grok/la', { op: 'start' }); if (!j.url || !j.token) throw new Error(j.error || 'つなげませんでした'); await laLoad(); const L = window.LivekitClient;
       const room = new L.Room({ adaptiveStream: true }); LAV.room = room; LAV.sid = j.sid;
       room.on(L.RoomEvent.TrackSubscribed, t => { if (t.kind === 'video') t.attach($('laV')); if (t.kind === 'audio') t.attach($('laA')); });
@@ -2342,7 +2355,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     const b = document.createElement('button'); b.type = 'button'; b.className = 'lago';
     if (LAV.on) { b.textContent = '🎥 動く分身にする（口が動く・1分 約0.1ドル）'; b.onclick = () => { b.remove(); laStart(); }; }
     else { b.textContent = '🎥 動く分身：いまは使えません（' + (LAV.why || 'わけがわかりません') + '）　押すともう一度ためします'; b.classList.add('off'); b.onclick = () => { b.remove(); laOffer(); }; }   // 12/3 使えないときも、ボタンの形でわけを出す（だまって出ないと、どこにあるかわからない）
-    $('log').appendChild(b); try { b.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+    document.querySelectorAll('.lago').forEach(x => x.remove()); const an = $('aname'); if (wide() && an && an.parentNode) an.parentNode.insertBefore(b, an.nextSibling); else { $('log').appendChild(b); try { b.scrollIntoView({ block: 'nearest' }); } catch (e) {} } }   // 12/3 パソコンは右の列の分身の名前の下（動画が出る所のそば）、スマホは会話のいちばん下
   window.addEventListener('pagehide', () => { if (LAV.sid) laStop(); });
   /* 12/3 動く顔（HeyGen のアバター動画）：愛棒を開いたら、あいさつの動画を1回流して、終わったら静止画にもどす */
   function twinPlay(x) { if (!x || !/^[a-z0-9-]+\.mp4$/.test(x.vid || '')) return; setTimeout(() => { let snd = 0; document.querySelectorAll('#helloAv, #tHeadAv, .ring .ownface, #cAvI').forEach(a => { if (!a || !a.offsetParent || a.getBoundingClientRect().width < 30) return; const keep = a.innerHTML;
