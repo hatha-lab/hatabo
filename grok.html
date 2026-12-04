@@ -1591,7 +1591,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '2f6a6620e215';
+  { const HB_BUILD = 'abf4d74f5b86';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1781,7 +1781,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([pcode], { type: 'text/javascript' })));
       out = new AudioWorkletNode(ctx, 'pcm-out', { outputChannelCount: [1] }); out.connect(dest || ctx.destination);
       if (dest && spk) spk.play().catch(() => { try { out.disconnect(); out.connect(ctx.destination); } catch (e) {} });   // <audio> が鳴らせないときは、ふつうに鳴らす
-      out.port.onmessage = e => { const lv = Math.min(1, e.data * 1.6); if (lv > 0.03) { clearTimeout(talkT); HB('talk', lv); talkT = setTimeout(() => HB('idle', 0), 400); } };   // 声の大きさに合わせて、ハタボーイがはずむ
+      out.port.onmessage = e => { const lv = Math.min(1, e.data * 1.6); if (lv > 0.03) { lastAct = Date.now(); if (Date.now() - (window.__idleKick || 0) > 1000) { window.__idleKick = Date.now(); micIdle(); }   /* 12/4 愛棒が声を出しているあいだは「15秒だまっていたら切る」を数えない（声は先にまとめて届くので、長い返事の途中で切れていた） */ clearTimeout(talkT); HB('talk', lv); talkT = setTimeout(() => HB('idle', 0), 400); } };   // 声の大きさに合わせて、ハタボーイがはずむ
       src = ctx.createMediaStreamSource(mic); node = new AudioWorkletNode(ctx, 'mic-chunks');
       node.port.onmessage = e => { if (ready && !muted) send({ type: 'input_audio_buffer.append', audio: toB64(e.data, ctx.sampleRate) }); };
       src.connect(node);
