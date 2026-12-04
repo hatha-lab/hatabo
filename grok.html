@@ -784,6 +784,7 @@ body.brpvon #pane-chat .log,body.brpvon #pane-chat .vv,body.brpvon #pane-chat .c
 #wsBox .wsck{display:inline-flex !important;flex-direction:row !important;align-items:center;width:auto !important;gap:4px;font-size:12.5px;margin:0;white-space:nowrap}#wsBox .wsck input{width:auto !important;margin:0;flex:none}#wsBox .brbgb{background:transparent !important;color:inherit !important;border:1px solid var(--line) !important;border-radius:999px !important;padding:5px 12px !important;font-size:12px !important;width:auto !important;flex:none;white-space:nowrap}#wsBox .wsadd select,#wsBox .wsp select{flex:none;width:auto !important}
 .wsi{display:flex;justify-content:space-between;align-items:center;width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 6px;background:transparent;color:inherit;cursor:pointer;text-align:left}.wsi.on{border-color:#e2b84a;box-shadow:0 0 0 1px #e2b84a inset}.wsi small{color:var(--sub)}.wsav{background:#2a2e3c !important;font-size:13px}.wsbar{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #e2b84a;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-size:12.5px}.wsbar button{border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
 body.inws #rail .rhb,body.inws #mStrip .ms[data-mi="0"]{display:none !important}#rail .rbot.lead i{box-shadow:0 0 0 2px #e2b84a,0 0 10px rgba(226,184,74,.55) !important}
+body.wsro #pane-chat .cbar,body.wsro #pane-chat .vv,body.wsro #orb{display:none !important}   /* 12/4 見るだけの人は、入力欄と話すボタンを出さない */
 .chname{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.chname label{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--sub)}.chname input{font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}.chname .postbtn{margin:0}
 .gv2 details.gvmore{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:10px 0}.gv2 details.gvmore>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0}.gv2 .gvedit{max-height:260px;overflow:auto}.gv2 .gved{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:2px 0}.gv2 .gvedl{background:none;border:0;color:var(--hb);font-size:12px;cursor:pointer;text-align:right}
 .gv2 .gvbulk{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0}.gv2 .gvbulk p{margin:4px 0;display:flex;flex-direction:column}.gv2 .gvbulk small{color:var(--sub);word-break:break-all}
@@ -1585,7 +1586,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '5b4b04e21aec';
+  { const HB_BUILD = '663e43d33f46';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2278,9 +2279,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     const r = await api('/grok/wsview', { ws }).catch(() => ({})); if (!r.ws) return tip(r.error || '切りかえられませんでした');
     if (!cw) try { localStorage.setItem('hbBotsOwn', localStorage.getItem('hbBots') || '[]'); } catch (e) {}
     const B = (r.leader ? [{ name: r.leader, role: 'リーダー', lead: 1, wsb: 1 }] : []).concat((r.bots || []).map(b => Object.assign({}, b, { wsb: 1 })));
-    LS.s('hbWs', { ws: r.ws, name: r.name, role: r.role }); botsSync.pull = true; LS.s('hbBots', B); botsSync.pull = false; location.reload(); }
+    LS.s('hbWs', { ws: r.ws, name: r.name, role: r.role, talk: r.talk !== false }); botsSync.pull = true; LS.s('hbBots', B); botsSync.pull = false; location.reload(); }
   setTimeout(() => { const cw = curWs(), R = { admin: '管理者', staff: '担当', view: '見るだけ' }; try { $('wsAv').textContent = cw ? (cw.name || '?').slice(0, 1) : '自'; $('wsSwN').textContent = cw ? cw.name : '自分'; $('stWsN').textContent = 'いま：' + (cw ? cw.name + 'さんのワークスペース（' + (R[cw.role] || '担当') + '）' : '自分のワークスペース'); } catch (e) {}
-    if (cw) { document.body.classList.add('inws'); const bar = document.createElement('div'); bar.className = 'wsbar'; bar.innerHTML = '<span><b>' + esc(cw.name) + 'さんのワークスペース</b>（' + (R[cw.role] || '担当') + '）</span><button type="button">自分にもどる</button>'; bar.querySelector('button').onclick = () => wsGo(''); const tl = document.querySelector('#pane-talk .tlist') || $('pane-talk'); if (tl) tl.prepend(bar); } }, 600);
+    if (cw) { document.body.classList.add('inws'); const bar = document.createElement('div'); bar.className = 'wsbar'; if (cw.talk === false) document.body.classList.add('wsro'); bar.innerHTML = '<span><b>' + esc(cw.name) + 'さんのワークスペース</b>（' + (R[cw.role] || '担当') + (cw.talk === false ? '・話せません' : '') + '）</span><button type="button">自分にもどる</button>'; bar.querySelector('button').onclick = () => wsGo(''); const tl = document.querySelector('#pane-talk .tlist') || $('pane-talk'); if (tl) tl.prepend(bar); } }, 600);
   $('wsSw').onclick = e => { e.stopPropagation(); wsSwOpen(); };
   /* 12/4 リーダー・メンバーの愛棒をサーバーにも：変えたら少しおいて送る。開いたら、新しいほうに合わせる（どの端末でも同じ並び） */
   const botsSync = { pull: false, t: 0,
@@ -3120,7 +3121,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   try { new MutationObserver(() => { if ($('bizSheet').hidden) brPvOff(); }).observe($('bizSheet'), { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}
   $('bizSheet').addEventListener('input', e => { if (e.target.closest('#gvBrF0') || e.target.id === 'gvBrOn') brPvDraw(); }); $('bizSheet').addEventListener('change', e => { if (e.target.closest('#gvBrF0') || e.target.id === 'gvBrOn') brPvDraw(); });
   /* 12/4 人と役割：オーナー（あなた）・管理者（全部）・担当（えらんだグループの愛棒だけ）・見るだけ。愛棒はグループにまとめて、人にはグループをわりあてる */
-  const WS_R = { admin: ['管理者', '全部の愛棒・トーク・まとめを見られて、人を招けます'], staff: ['担当', 'わりあてたグループの愛棒だけ'], view: ['見るだけ', 'わりあてたグループの愛棒の会話を見るだけ'] };
+  const WS_R = { admin: ['管理者', '全部の愛棒・トーク・まとめを見られて、人を招けます'], staff: ['担当', 'わりあてたグループの愛棒だけ'], view: ['見るだけ', 'わりあてたグループの愛棒の会話を見るだけ。ふつうは話せません（「話してもよい」にしたときだけ）'] };
   let WS = { groups: [], people: [] };
   function wsBots() { return [aiboName || 'リーダー'].concat(LS.g('hbBots', []).map(b => b.name)); }
   function wsDraw() { const B = wsBots(), G = WS.groups, P = WS.people, ch = (nm, on, attr) => '<label class="wsck"><input type="checkbox" ' + attr + ' value="' + esc(nm) + '"' + (on ? ' checked' : '') + '>' + esc(nm) + '</label>';
@@ -3128,7 +3129,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       + '<div class="wsadd"><input id="wsGn" maxlength="20" placeholder="グループの名前（例：清掃チーム）"><button type="button" class="brbgb" id="wsGa">グループを足す</button></div>'
       + '<p class="wsh">人</p><div class="wsp own"><b>あなた</b><span class="wsrl">オーナー</span><small>全部の設定・お支払い</small></div>'
       + P.map((x, i) => '<div class="wsp"><b>' + esc(x.email) + '</b><select data-pr="' + i + '">' + Object.keys(WS_R).map(k => '<option value="' + k + '"' + (x.role === k ? ' selected' : '') + '>' + WS_R[k][0] + '</option>').join('') + '</select><button type="button" class="brbgb" data-pd="' + i + '">外す</button>'
-        + (x.role === 'admin' ? '<small>' + WS_R.admin[1] + '</small>' : '<div class="wspg">' + (G.length ? G.map(g => ch(g.name, x.groups.includes(g.name), 'data-pg="' + i + '"')).join('') : '<small class="note">先にグループを作ってください</small>') + '</div>') + '</div>').join('')
+        + (x.role === 'view' ? '<label class="wsck"><input type="checkbox" data-pt="' + i + '"' + (x.talk ? ' checked' : '') + '>話してもよい</label>' : '') + (x.role === 'admin' ? '<small>' + WS_R.admin[1] + '</small>' : '<div class="wspg">' + (G.length ? G.map(g => ch(g.name, x.groups.includes(g.name), 'data-pg="' + i + '"')).join('') : '<small class="note">先にグループを作ってください</small>') + '</div>') + '</div>').join('')
       + '<div class="wsadd"><input id="wsPe" type="email" maxlength="120" placeholder="招く人の Google のメール"><select id="wsPr">' + Object.keys(WS_R).map(k => '<option value="' + k + '"' + (k === 'staff' ? ' selected' : '') + '>' + WS_R[k][0] + '</option>').join('') + '</select><button type="button" class="brbgb" id="wsPa">招く</button></div>'
       + '<div class="w"><button type="button" class="postbtn" id="wsSave" style="margin:6px 0 0">人と役割を保存</button></div><div id="wsMine"></div>';
     const box = $('wsBox');
@@ -3137,6 +3138,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     $('wsGa').onclick = () => { const n = $('wsGn').value.trim().slice(0, 20); if (!n) return; if (G.some(g => g.name === n)) return tip('同じ名前のグループがあります'); G.push({ name: n, bots: [] }); wsDraw(); };
     box.querySelectorAll('[data-pr]').forEach(c => c.onchange = () => { P[+c.dataset.pr].role = c.value; wsDraw(); });
     box.querySelectorAll('[data-pg]').forEach(c => c.onchange = () => { const x = P[+c.dataset.pg]; x.groups = c.checked ? [...new Set(x.groups.concat(c.value))] : x.groups.filter(y => y !== c.value); });
+    box.querySelectorAll('[data-pt]').forEach(c => c.onchange = () => { P[+c.dataset.pt].talk = c.checked ? 1 : 0; });
     box.querySelectorAll('[data-pd]').forEach(c => c.onclick = () => { if (!c.dataset.ok) { c.dataset.ok = 1; c.textContent = 'もう一度で外す'; return; } P.splice(+c.dataset.pd, 1); wsDraw(); });
     $('wsPa').onclick = () => { const e = $('wsPe').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return tip('メールを入れてください'); if (P.some(x => x.email === e)) return tip('もう招いています'); P.push({ email: e, role: $('wsPr').value, groups: [] }); wsDraw(); };
     $('wsSave').onclick = async () => { const r = await api('/grok/ws', { groups: G, people: P }).catch(() => ({})); if (!r.ok) return tip(r.error || '保存できませんでした'); WS = { groups: r.groups, people: r.people }; wsDraw(); tip('保存しました。招いた人は、そのメールでログインすると入れます'); };
