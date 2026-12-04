@@ -89,7 +89,7 @@ html.light .cug button.on{background:var(--card2) !important;color:var(--ink)}
 #hdr{display:contents}
 @media (max-width:899px){
   main{position:relative}
-  #hdr{display:block;position:absolute;top:0;left:0;right:0;z-index:15;padding-top:calc(env(safe-area-inset-top) + 8px);background:rgba(7,8,13,.62);background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
+  #hdr{display:block;position:fixed;top:0;left:0;right:0;z-index:15;padding-top:calc(env(safe-area-inset-top) + 8px);background:rgba(7,8,13,.62);background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}
   #hdr .top{background:none}
   body:not(.ontalk) #hdr .logo span{display:none}   /* エンブレムはいつも、HATHABO の文字はトークのときだけ */
   .pane{padding-top:calc(var(--hh,118px) + 4px)}
@@ -135,7 +135,7 @@ body.gonly #hdr .logo,body.gonly #roomBack{visibility:hidden !important;pointer-
   body.onfeed #hdr{background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.18) 70%,transparent) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;border-bottom:0 !important}
   body.onfeed #hdr .dots button:not(.on){color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.7)}
   body.onfeed #hdr .top button{background-color:rgba(0,0,0,.35);border-color:rgba(255,255,255,.25);color:#fff}
-  body.phome #hdr, body.onfeed.phome #hdr{background:var(--bg) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}   /* ホームを開いているときは、上の帯もホームと同じ色に（うしろの Feed を透かさない） */
+  body.phome #hdr{z-index:26 !important} body.phome #mStrip{z-index:25 !important} body.phome #hdr, body.onfeed.phome #hdr{background:var(--bg) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}   /* ホームを開いているときは、上の帯もホームと同じ色に（うしろの Feed を透かさない） */
   /* 11/28 スマホのスレッド：上でも発言が透けて見えるように。愛棒の名前の帯は透明に、上のボタンのガラスもうすく */
   /* 11/28 スマホのチャット：上の帯は完全に透かす。ぼかしは上ほど強く、下に向かって消える（発言が上まで見える）。ボタンは浮いた丸のまま */
   body.onchat #hdr{background:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;border-bottom:0 !important;isolation:isolate}
@@ -1593,7 +1593,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '901c9cb3a17e';
+  { const HB_BUILD = '77b9fbffbc4a';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1973,7 +1973,10 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { const e = items[+b.dataset.mi]; if (!e) return; const k = e.dataset.rk, v = k === 'hb' ? 'main' : k.slice(4);   /* 12/4 Discord と同じ：1回目はトーク一覧をその愛棒の分にしぼるだけ。選んでいる愛棒をもう一度押すと、その愛棒と話す */
       if (AX === v) e.click(); else { axSet(v); try { tab('talk'); } catch (x) {} } setTimeout(mStrip, 50); });
     document.body.classList.add('hasms'); shareMark(); }
-  setTimeout(mStrip, 700);
+  setTimeout(mStrip, 700); setTimeout(mStrip, 3000);   // 12/4 愛棒がサーバーから届くのが遅いとき（ブラウザ）も、左の列を作りなおす
+  /* 12/4 ホーム画面のアプリ（iPhone）：キーボードのあとなどにページ全体が上にずれて、上が時計にかぶり、下にすき間（線）が出ていた。入力していないときは、いつも一番上にもどす */
+  { const back = () => { const a = document.activeElement; if ((window.scrollY || document.documentElement.scrollTop) && !(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) window.scrollTo(0, 0); };
+    addEventListener('scroll', back, { passive: true }); document.addEventListener('focusout', () => setTimeout(back, 120)); if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(back, 120)); }
   setTimeout(() => { try { if (!LS.g('hbOrgTip', 0) && LS.g('hbBots', []).length) { LS.s('hbOrgTip', 1); note('左の列：いちばん上（金のふち）がリーダーで、全部のトークとまとめが見えます。その下がメンバーで、自分の分だけ見えます'); } } catch (e) {} }, 4000);   /* 12/4 はじめに1回だけ、組織の説明 */ addEventListener('resize', () => { try { mStrip(); } catch (e) {} }); try { new MutationObserver(() => { try { mStrip(); } catch (e) {} }).observe($('railBots'), { childList: true }); } catch (e) {}
   const axOk = nm => !AX || AX === 'main' || String(nm || '') === axName();
   function homeReset() { try { if (document.body.classList.contains('pnlov')) $('artClose').click(); } catch (e) {}
