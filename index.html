@@ -16,6 +16,7 @@
 try { let sv = ''; try { sv = JSON.parse(localStorage.getItem('butter.liffId') || '""') || ''; } catch (x) {}
   const qs = decodeURIComponent(location.search), hbHost = /(^|\.)hatha-lab\.com$/.test(location.hostname);
   const hit = /20126760(32|33|35)-|201268667[012]-/.test(qs) || (!/liffId=/.test(qs) && (hbHost || /^(20126760(32|33|35)|201268667[012])-/.test(sv)));
+  if (hit) { const G = new URLSearchParams(location.search), N = new URLSearchParams(); ['a', 'ref', 'f', 't'].forEach(k => { if (G.get(k)) N.set(k, G.get(k)); }); location.replace(new URL('grok.html', location.href).pathname + (N.toString() ? '?' + N : '') + location.hash); throw new Error('moved'); }   /* 12/4 ハタボ・コムギのミニアプリは終了。新しいハタボ（grok.html）へ。家のバターちゃん（ほかの場所で開いたとき）はそのまま */
   if (hit) { const km = /201268667/.test(qs) || (!/liffId=/.test(qs) && /^201268667/.test(sv)); document.documentElement.classList.add('hbapp'); if (km) document.documentElement.classList.add('kmapp'); document.title = km ? 'コムギ｜ハタボ' : 'ハタボ'; } } catch (e) {}
 </script>
 <style>
