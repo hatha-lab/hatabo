@@ -1597,7 +1597,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'b21e3d0487d8';
+  { const HB_BUILD = 'dfb83902bb7c';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3736,14 +3736,14 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   async function attach(files) {
     files = [...files].filter(f => !/^\./.test(f.name)).slice(0, 20); if (!files.length) return;
     const pdfs = files.filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)); if (pdfs.length && /プレゼン|スライド|発表|資料を話/.test($('txt').value)) { files = files.filter(f => !pdfs.includes(f)); await chatDeck(pdfs); if (!files.length) return; }   // 11/28 PDF でプレゼン。12/4「プレゼンして」などのときだけ。ふだんは中身を読む   // 11/28 PDF は、愛棒が枚数を見て原稿を作り、プレゼンの準備へ
-    const notes = []; let phN = 0, phOk = 0, phBox = null; const phTot = files.filter(f => /^image\//.test(f.type)).length;
+    const notes = []; let phN = 0, phOk = 0, phBox = null; const phB = Date.now().toString(36); const phTot = files.filter(f => /^image\//.test(f.type)).length;
     for (const f of files) {
       const nm = f.webkitRelativePath || f.name;
       if (/^image\//.test(f.type)) {
         let d = ''; try { d = await shrinkImg(f, 1024); } catch (e) {}
         if (!d) { meRow('<span class="fchip">' + esc(nm) + '（読めませんでした）</span>'); continue; }
         if (phTot > 1) { if (!phBox) { meRow('<div class="atts"></div>'); phBox = meRow.last.querySelector('.atts'); } const im = document.createElement('img'); im.className = 'att'; im.alt = ''; im.src = d; phBox.appendChild(im); } else meRow('<img class="att" alt="" src="' + d + '">');   // 12/5 写真がいくつもあるときは、下に並べず、横にスクロールする1行（2枚ずつ見える）
-        const gaP = (curBot && curBot.ga) || window.__GA0; if (gaP) { phN++; const big = await shrinkImg(f, 1600).catch(() => d); const r = await api('/grok/sharephoto', { a: gaP, img: big || d, note: $('txt').value.trim(), i: phN, n: phTot }).catch(() => ({})); if (r && r.sent) phOk++; }   // 12/5 送られた愛棒（社内向け）の写真は、相手の会社（WE など）へも渡す
+        const gaP = (curBot && curBot.ga) || window.__GA0; if (gaP) { phN++; const big = await shrinkImg(f, 1600).catch(() => d); const r = await api('/grok/sharephoto', { a: gaP, img: big || d, note: $('txt').value.trim(), i: phN, n: phTot, batch: phB }).catch(() => ({})); if (r && r.sent) phOk++; }   // 12/5 送られた愛棒（社内向け）の写真は、相手の会社（WE など）へも渡す
         if (phTot > 3 && phN > 1) { notes.push('（写真「' + nm + '」を送りました）'); continue; }   // たくさんのときは、はじめの1枚だけ中身を見る
         const j = await api('/grok/see', { img: d, note: $('txt').value.trim() }).catch(() => ({}));
         notes.push(j.said ? '（写真「' + nm + '」を送りました。写っているもの：' + j.said + '）' : '（写真「' + nm + '」を送りましたが、見られませんでした）');
