@@ -1590,7 +1590,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'f318206b6c2a';
+  { const HB_BUILD = '63f706f7c941';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2524,7 +2524,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function look(o) { return o && o.img && (/^data:image\/(jpeg|png|webp);base64,/.test(o.img) || /^[a-z0-9-]+\.webp$/.test(o.img)) ?   /* 12/3 HeyGen のアバターなど、アプリに置いた画像も顔にできる */ '<img class="myimg" src="' + o.img + '" alt="">' : botL(o || {}); }
   const sqImg = f => new Promise(res => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const n = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 256; c.getContext('2d').drawImage(im, (im.width - n) / 2, (im.height - n) / 2, n, n, 0, 0, 256, 256); res(c.toDataURL('image/jpeg', .85)); }; im.onerror = () => res(''); im.src = r.result; }; r.onerror = () => res(''); r.readAsDataURL(f); });
   /* 11/30 はじめからみんな同じハタボーイだと見分けにくいので、見た目を決めていない人は、形と色をひとりずつちがう子にする（「ハタボーイのまま」を選んだ人はそのまま）。相手の画面の AIBOT にも出すため、サーバーにも覚える */
-  function lookSync() { try { const m = LS.g('hbMainLook', null); if (!$('name').value.trim()) return; if (m && !m.img) api('/grok/look', { s: m.s | 0, c: m.c | 0, g: m.g, e: m.e, a: m.a }).catch(() => {}); else if (LS.g('hbLookDef', 0)) api('/grok/look', { def: 1 }).catch(() => {}); } catch (e) {} }
+  function lookSync() { try { const m = LS.g('hbMainLook', null); if (!$('name').value.trim()) return; if (m && m.img) api('/grok/look', { img: m.img }).catch(() => {}); else if (m) api('/grok/look', { s: m.s | 0, c: m.c | 0, g: m.g, e: m.e, a: m.a }).catch(() => {});   /* 12/4 写真・ロゴの顔も、サーバーに（ほかの端末・送った相手の画面にも同じ顔） */ else if (LS.g('hbLookDef', 0)) api('/grok/look', { def: 1 }).catch(() => {}); } catch (e) {} }
   /* 前から使っている人も、ハタボーイの顔のままの人は1回だけひとりずつちがう子に（事務局のヒロさんはそのまま） */
   /* 11/30 サーバーが新しくなる前（staff がまだ返ってこない）に、ヒロさんの愛棒も変えてしまっていた → staff が返ってくるまでは変えない。事務局の人で、ランダムで変わってしまった人は、ハタボーイにもどす */
   setTimeout(async () => { try { const j = await api('/grok/me', {}).catch(() => ({})); if (!j.login || !('staff' in j)) return lookSync(); if (!!LS.g('hbStaff', 0) !== !!j.staff) { LS.s('hbStaff', j.staff ? 1 : 0); try { mainFaceSync(); } catch (e) {} }
@@ -3167,7 +3167,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const GV_ROLE_DESC = { 営業: '相手の話をよく聞き、こちらのサービスを押しつけずに案内する。くわしい話は持ち主につなぐ', 受付: 'お客さまの用件をていねいに聞き、よくある質問に答え、必要なら持ち主に伝える', 案内: '場所・使い方・できることを、短くわかりやすく案内する', 誕生日: '相手の誕生日をお祝いし、楽しく話す', お祝い: '相手のおめでたいことをお祝いし、楽しく話す', ありがとう: '送った人の感謝の気持ちを伝える', 応援: '相手を応援し、前向きな言葉をかける', 季節: '季節のあいさつをして、近況を聞く' };
   const tbGet = () => LS.g('hbTalkBot', {}), tgGet = () => LS.g('hbTalkGot', {});
   /* 11/30 送る・渡すときの「あなたの愛棒」：その人のほんとうの見た目（ハタボーイの顔の人は def） */
-  function mainBotDef() { const m = LS.g('hbMainLook', null), lk = m && !m.img ? { s: m.s | 0, c: m.c | 0, g: m.g, e: m.e, a: m.a } : { s: 0, c: 3, def: 1 }; return Object.assign({ name: aiboName || 'ハタボーイ', role: 'あなたの愛棒', voice: mainVoice(), main: 1 }, lk); }
+  function mainBotDef() { const m = LS.g('hbMainLook', null), lk = m && m.img ? { s: 0, c: 3, img: m.img } : m ? { s: m.s | 0, c: m.c | 0, g: m.g, e: m.e, a: m.a } : { s: 0, c: 3, def: 1 };   /* 12/4 リーダーの写真・ロゴの顔も、送る一覧と送った相手に出す */ return Object.assign({ name: aiboName || 'ハタボーイ', role: 'あなたの愛棒', voice: mainVoice(), main: 1 }, lk); }
   /* 12/4 会社の設定（左下のプロフィールから）：見た目・外の口のひな形・まとめの鍵・署名つきの入口。アカウント全体の設定なので、送るたびの画面からは外した */
   /* 12/4 相手の画面の見本：ワークスペースの設定で見た目を変えると、パソコンはまん中のチャットの所に、スマホは設定の上に、すぐ出す */
   /* 12/4 背景の画像：長い辺を 1000px までに小さくして JPEG に（相手の画面のうしろ） */
