@@ -776,6 +776,7 @@ body.brpvon #pane-chat .log,body.brpvon #pane-chat .vv,body.brpvon #pane-chat .c
 .brpv .pg{border:0;border-radius:999px;padding:10px 22px;background:var(--bc);color:#fff;font-weight:700}.brpv .pn{font-size:11.5px;opacity:.7;margin:4px 0 0}.brpv .pi{font-size:11px;opacity:.55;border-top:1px solid rgba(127,127,127,.25);align-self:stretch;padding-top:8px;margin-top:6px}
 .bzpvm{display:none}@media (max-width:899px){.bzpvm{display:grid;place-items:center;margin:0 0 10px}.bzpvm .brpv{width:240px;font-size:12px}}
 #rail .rhb i{box-shadow:0 0 0 2px #e2b84a,0 0 10px rgba(226,184,74,.55) !important}#mStrip .ms.mas i{box-shadow:0 0 0 2px #e2b84a,0 0 10px rgba(226,184,74,.55)}#mStrip .ms.mas.on i{box-shadow:0 0 0 3px #e2b84a,0 0 14px rgba(226,184,74,.8)}   /* 12/4 マスターの愛棒は金のふち */
+#rail .rlv{font-style:normal;font-size:8.5px;line-height:1;padding:1px 5px;border-radius:6px;background:rgba(127,127,127,.18);color:var(--sub);margin-top:1px}#rail .rlv.m{background:rgba(226,184,74,.2);color:#e2b84a;font-weight:700}#mStrip .ms.lv{height:auto}#mStrip .ms.mas small{color:#e2b84a;font-weight:700}.mknote{font-size:12px;color:var(--sub);margin:8px 2px 0;line-height:1.6}   /* 12/4 左の列：リーダーとメンバーがひと目でわかる */
 .chname{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.chname label{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--sub)}.chname input{font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}.chname .postbtn{margin:0}
 .gv2 details.gvmore{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:10px 0}.gv2 details.gvmore>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0}.gv2 .gvedit{max-height:260px;overflow:auto}.gv2 .gved{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:2px 0}.gv2 .gvedl{background:none;border:0;color:var(--hb);font-size:12px;cursor:pointer;text-align:right}
 .gv2 .gvbulk{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0}.gv2 .gvbulk p{margin:4px 0;display:flex;flex-direction:column}.gv2 .gvbulk small{color:var(--sub);word-break:break-all}
@@ -1163,7 +1164,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   <section class="pane" id="pane-talk">
   <aside class="rail" id="rail" aria-label="AIBOT">
     <p class="raillbl">AIBOT</p>
-    <button type="button" data-r="voice" class="rhb"><i style="background:transparent;box-shadow:0 0 0 2px #3b6cf6;overflow:hidden"><img src="hataboy-face.webp" alt="" style="width:44px;height:44px"></i>ハタボーイ</button>
+    <button type="button" data-r="voice" class="rhb"><i style="background:transparent;box-shadow:0 0 0 2px #3b6cf6;overflow:hidden"><img src="hataboy-face.webp" alt="" style="width:44px;height:44px"></i><em class="rlv m">リーダー</em>ハタボーイ</button>
     <div id="railBots"></div>   <!-- 11/29 作った愛棒は、ハタボーイのすぐ下（ピン留め → 新しい順） -->
     <button type="button" class="slot" data-mk="予約" data-col="#e8a23a"><i style="background:#e8a23a">＋</i>予約</button>
     <button type="button" class="slot" data-mk="翻訳・多言語案内" data-col="#3fb37f"><i style="background:#3fb37f">＋</i>翻訳</button>
@@ -1171,7 +1172,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <button type="button" class="slot" data-mk="議事録" data-col="#e0517f" title="ハタボーイが議事録をとります"><i style="background:#e0517f">📝</i>議事録</button>
     <button type="button" id="rGrow"><i style="background:#c9962b">育</i>育てる</button>
     <button type="button" id="rFolder" class="rfold" title="愛棒と作ったもの（議事録・スタンプ・資料）"><i style="background:#1d2130;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></i>フォルダ</button>
-    <button type="button" id="mkBot"><i style="background:#2a2e3c">＋</i>愛棒を<br>つくる</button>
+    <button type="button" id="mkBot"><i style="background:#2a2e3c">＋</i>メンバーを<br>つくる</button>
     <button type="button" id="rPlug" class="plugb"><i style="background:#1d2130"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg></i>プラグイン</button>
     <button type="button" id="rHelp" class="plugb" title="おまかせ：話せば、愛棒が案内も操作もします"><i style="background:#1d2130"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15l-1.8-4.4L5.5 9l4.7-1.4z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></i>おまかせ</button>
     <button type="button" class="rp" id="railProf"><i class="pav" id="avRail">あ</i>プロフィール</button>
@@ -1465,7 +1466,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="mktsell"><b>出品する</b><small>「作る」で作ったキャラやスタンプを、そのままグッズにして出品できるようにします</small><div><button type="button" data-mk="make">作るへ</button><button type="button" data-mk="want">出品したい・ほしいを伝える</button></div></div>
   </div>
   <div class="sheet light" id="mkSheet" hidden>
-    <div class="sh"><button type="button" class="close x" data-close="mkSheet">✕</button><b class="mkt">新しい愛棒をつくる</b></div>
+    <div class="sh"><button type="button" class="close x" data-close="mkSheet">✕</button><b class="mkt">新しいメンバーをつくる</b></div>
     <div class="mkprev" id="mkPrev"></div>
     <input id="mkName" maxlength="16" placeholder="愛棒に名前を付ける">
     <div class="mkshapes" id="mkShapes"></div>
@@ -1473,6 +1474,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="mkroles" id="mkRoles"></div>
     <button type="button" class="mkcu" id="mkCuBtn"><i>✨</i><span><b>カスタマイズ</b><small>キャラ・自分の声・自分の動画・スタンプ</small></span><em>＋</em></button>
     <div class="mkcup" id="mkCu" hidden></div>
+    <p class="mknote">新しいメンバーは、リーダー（いちばん上・金のふち）の下に入ります。メンバーが話した相手のまとめは、リーダーにも届きます。リーダーは全部、メンバーは自分の分だけ見えます。外の人からは、どれも「愛棒」として見えます。</p>
     <button type="button" class="mkgo" id="mkGo" disabled>作成</button>
   </div>
   <div class="sheet" id="qrSheet" hidden>
@@ -1570,7 +1572,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '1a47f762e937';
+  { const HB_BUILD = '9fb6c6433001';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1864,7 +1866,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   $('tlAibo').onclick = () => { go('chat'); };
   // 11/30 スマホは左の帯をやめて、愛棒はトーク一覧のいちばん上に並べる（ハタボーイ・作った愛棒）。押すと、帯の愛棒を押したのと同じ
   function tlAibos() { const box = $('tlAibos'); if (!box) return; if (wide()) { box.innerHTML = ''; return; } const R = $('rail'), items = [...R.querySelectorAll('[data-rk]')].filter(e => e.dataset.rk === 'hb' || e.dataset.rk.startsWith('bot:'));
-    box.innerHTML = items.length ? '<div class="tlh"><b>愛棒</b><small>あなたの AI</small></div>' + items.map((e, i) => { const ic = e.querySelector('i'), nm = e.dataset.rk === 'hb' ? (aiboName || 'ハタボーイ') : (e.textContent || '').trim(); return '<button type="button" class="tl tlab" data-ti="' + i + '"><i class="tlai">' + (ic ? ic.innerHTML : '') + '</i><span><b>' + esc(nm) + '</b><small>' + (e.dataset.rk === 'hb' ? 'あなたの愛棒' : '作った愛棒') + '</small></span></button>'; }).join('') : '';
+    box.innerHTML = items.length ? '<div class="tlh"><b>愛棒</b><small>あなたの AI</small></div>' + items.map((e, i) => { const ic = e.querySelector('i'), nm = e.dataset.rk === 'hb' ? (aiboName || 'ハタボーイ') : e.dataset.rk.slice(4); return '<button type="button" class="tl tlab" data-ti="' + i + '"><i class="tlai">' + (ic ? ic.innerHTML : '') + '</i><span><b>' + esc(nm) + '</b><small>' + (e.dataset.rk === 'hb' ? 'あなたの愛棒' : '作った愛棒') + '</small></span></button>'; }).join('') : '';
     box.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { const e = items[+b.dataset.ti]; if (e) e.click(); }); }
   try { new MutationObserver(() => tlAibos()).observe($('rail'), { childList: true, subtree: true }); } catch (e) {} setTimeout(tlAibos, 600); addEventListener('resize', () => tlAibos());
   // 11/29 「育てる」と「ご縁ガチャ」は同じシートの中で分けて見せる（育てる＝愛棒・設定・覚えたこと、ガチャ＝ガチャだけ）
@@ -1921,12 +1923,13 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function mStrip() { let m = $('mStrip'); if (wide()) { if (m) m.remove(); document.body.classList.remove('hasms'); return; }
     if (!m) { m = document.createElement('nav'); m.id = 'mStrip'; m.className = 'mstrip'; m.setAttribute('aria-label', '愛棒'); document.body.appendChild(m); }
     const R = $('rail'), items = [...R.querySelectorAll('[data-rk]')].filter(e => e.dataset.rk === 'hb' || e.dataset.rk.startsWith('bot:'));
-    /* 12/4 ホームは左上のロゴだけ（同じ役割のボタンを2つ置かない） */ m.innerHTML = items.map((e, i) => { const k = e.dataset.rk, on = AX && (k === 'hb' ? AX === 'main' : k === 'bot:' + AX), ic = e.querySelector('i'); return '<button type="button" class="ms' + (on ? ' on' : '') + (k === 'hb' ? ' mas' : '') + '" data-mi="' + i + '" aria-label="' + esc(k === 'hb' ? (aiboName || 'ハタボーイ') : k.slice(4)) + '"><i>' + (ic ? ic.innerHTML : '') + '</i></button>'; }).join('') + '<button type="button" class="ms add" data-ms="add" aria-label="愛棒をつくる"><i>＋</i></button>';
+    /* 12/4 ホームは左上のロゴだけ（同じ役割のボタンを2つ置かない） */ m.innerHTML = items.map((e, i) => { const k = e.dataset.rk, on = AX && (k === 'hb' ? AX === 'main' : k === 'bot:' + AX), ic = e.querySelector('i'); return '<button type="button" class="ms' + (on ? ' on' : '') + (k === 'hb' ? ' mas' : '') + ' lv" data-mi="' + i + '" aria-label="' + esc(k === 'hb' ? (aiboName || 'ハタボーイ') : k.slice(4)) + '"><i>' + (ic ? ic.innerHTML : '') + '</i><small>' + (k === 'hb' ? 'リーダー' : 'メンバー') + '</small></button>'; }).join('') + '<button type="button" class="ms add" data-ms="add" aria-label="メンバーをつくる"><i>＋</i></button>';
     m.querySelector('[data-ms="add"]').onclick = () => { try { $('mkBot').click(); } catch (e) {} };
     m.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { const e = items[+b.dataset.mi]; if (!e) return; const k = e.dataset.rk, v = k === 'hb' ? 'main' : k.slice(4);   /* 12/4 Discord と同じ：1回目はトーク一覧をその愛棒の分にしぼるだけ。選んでいる愛棒をもう一度押すと、その愛棒と話す */
       if (AX === v) e.click(); else { axSet(v); try { tab('talk'); } catch (x) {} } setTimeout(mStrip, 50); });
     document.body.classList.add('hasms'); }
-  setTimeout(mStrip, 700); addEventListener('resize', () => { try { mStrip(); } catch (e) {} }); try { new MutationObserver(() => { try { mStrip(); } catch (e) {} }).observe($('railBots'), { childList: true }); } catch (e) {}
+  setTimeout(mStrip, 700);
+  setTimeout(() => { try { if (!LS.g('hbOrgTip', 0) && LS.g('hbBots', []).length) { LS.s('hbOrgTip', 1); note('左の列：いちばん上（金のふち）がリーダーで、全部のトークとまとめが見えます。その下がメンバーで、自分の分だけ見えます'); } } catch (e) {} }, 4000);   /* 12/4 はじめに1回だけ、組織の説明 */ addEventListener('resize', () => { try { mStrip(); } catch (e) {} }); try { new MutationObserver(() => { try { mStrip(); } catch (e) {} }).observe($('railBots'), { childList: true }); } catch (e) {}
   const axOk = nm => !AX || AX === 'main' || String(nm || '') === axName();
   function homeReset() { try { if (document.body.classList.contains('pnlov')) $('artClose').click(); } catch (e) {}
     document.querySelectorAll('.sheet:not([hidden])').forEach(x => x.hidden = true); try { clearInterval(dmTimer); } catch (e) {} dmWith = ''; dmName = '';
@@ -2331,7 +2334,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function railBots() { const B = LS.g('hbBots', []), P = LS.g('hbBotPin', []), R = $('rail');
     R.querySelectorAll('.rbot').forEach(x => x.remove());
     B.slice().reverse().forEach((b, k) => { const e = document.createElement('button'); e.type = 'button'; e.className = 'rbot' + (P.includes(b.name) ? ' pin' : ''); e.dataset.rk = 'bot:' + b.name; e.dataset.say = b.role + 'として手伝って。あなたの名前は' + b.name; e.title = 'ドラッグで並べかえ・右クリック（スマホは長押し）でピン留め';
-      e.innerHTML = '<i style="background:transparent;box-shadow:none">' + look(b) + '</i>' + esc(b.name.slice(0, 5)); e._bot = b; e._new = k; R.insertBefore(e, $('mkBot')); });
+      e.innerHTML = '<i style="background:transparent;box-shadow:none">' + look(b) + '</i><em class="rlv">メンバー</em>' + esc(b.name.slice(0, 5)); e._bot = b; e._new = k; R.insertBefore(e, $('mkBot')); });
     document.querySelectorAll('#rail .slot').forEach(x => { x.hidden = B.some(y => y.role === x.dataset.mk); });
     railApply(); }
   function railApply() { railKeys(); const R = $('rail'), items = [...R.querySelectorAll('[data-rk]')], OR = LS.g('hbRailOrder', []), hbI = items.findIndex(e => e.dataset.rk === 'hb'), hbAt = OR.indexOf('hb') >= 0 ? OR.indexOf('hb') : 1000 + hbI;
