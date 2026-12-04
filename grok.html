@@ -764,6 +764,7 @@ body.giftgate .ctrls,body.giftgate #giftBan,body.giftgate .disc{display:none !im
 .glurl{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}.glurl small{color:var(--sub);font-size:11px}.glurl code{display:block;word-break:break-all;font-size:12px;margin:4px 0;user-select:all}.glqrb{text-align:center;margin-top:6px}.glqrb img{background:#fff;padding:6px;border-radius:8px}
 body.gmonon #pane-chat .log,body.gmonon #pane-chat .vv,body.gmonon #pane-chat .cbar,body.gmonon #pane-chat #dash2{display:none !important}.gmon{display:flex;flex-direction:column;flex:1;min-height:0}.gmonh{display:flex;align-items:baseline;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}.gmonh small{color:var(--sub);flex:1}.gmonh button{border:0;background:none;color:inherit;font-size:16px;cursor:pointer}.gmonl{flex:1;overflow-y:auto;padding:10px 14px}
 .gluse{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 10px}.glusev{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}.glusev span{color:var(--sub);font-size:12px}.glbar{height:8px;border-radius:99px;background:rgba(127,127,127,.2);overflow:hidden;margin:6px 0}.glbar i{display:block;height:100%;background:#4f8cff;border-radius:99px}.gluse.warm .glbar i{background:#e8a23a}.gluse.hot .glbar i{background:#e0517f}.glcap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.glcap label{display:flex;flex-direction:column;font-size:11px;color:var(--sub);gap:2px}.glcap input{font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;width:100%;box-sizing:border-box}
+details.myth.myai{display:block !important;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:8px}.myai summary{display:flex;gap:8px;align-items:center;cursor:pointer;list-style:none}.myai summary span{display:flex;flex-direction:column}.myai .glog{margin-top:6px;max-height:50vh;overflow:auto}
 .chname{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.chname label{flex:1;display:flex;flex-direction:column;font-size:12px;color:var(--sub)}.chname input{font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit}.chname .postbtn{margin:0}
 .gv2 details.gvmore{border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:10px 0}.gv2 details.gvmore>summary{cursor:pointer;font-weight:700;font-size:14px;padding:8px 0}.gv2 .gvedit{max-height:260px;overflow:auto}.gv2 .gved{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:2px 0}.gv2 .gvedl{background:none;border:0;color:var(--hb);font-size:12px;cursor:pointer;text-align:right}
 .gv2 .gvbulk{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:8px 0}.gv2 .gvbulk p{margin:4px 0;display:flex;flex-direction:column}.gv2 .gvbulk small{color:var(--sub);word-break:break-all}
@@ -1545,7 +1546,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'b34fb2b6f65b';
+  { const HB_BUILD = '4b7516e41ac2';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3230,14 +3231,22 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function confirmDel() { return true; }
   // 11/29 トークの案内役：このトークに付いている愛棒を、トークの上に出す（渡した側：あなたの愛棒が案内中／受けとった側：相手の愛棒が案内中）
   const sgCache = {};
+  /* 12/4 つながった人のトーク：右の「スレッド」に、その人と案内役の愛棒の会話（スレッドの1つ）。「パネル」には、その愛棒の設定と URL */
+  async function dmAiboPanel(key, a) { const j = await api('/grok/myshares', {}).catch(() => ({})), x = (j.shares || []).find(z => z.a === a); if (key !== dmWith || !x) return;
+    x.to = x.to || dmName; const keep = sideMode; giveOpen({ edit: a, share: x }); $('artBody').dataset.room = key; if (keep && keep !== 'panel') try { sideShow(keep); } catch (e) {} }
+  async function dmAiboThread(box, key) { const mine = tbGet()[key]; if (!mine) return; const j = await api('/grok/myshares', {}).catch(() => ({})), x = (j.shares || []).find(z => z.a === mine.a); if (!x) return;
+    const nm = x.name || mine.name || '愛棒', L = x.log || [], d = document.createElement('details'); d.className = 'myth myai'; d.open = true;
+    d.innerHTML = '<summary><i class="pav">🤖</i><span><small>' + esc(dmName) + 'さん と 愛棒</small><b>' + esc(nm) + 'との会話</b><em>' + L.length + '件</em></span></summary><div class="glog">' + (L.length ? L.map(() => '<p><b></b><span></span></p>').join('') : '<p class="note">まだ話していません</p>') + '</div>';
+    [...d.querySelectorAll('.glog p:not(.note)')].forEach((p, i) => { p.className = L[i].w; p.firstChild.textContent = (L[i].w === 'g' ? dmName : nm) + '：'; p.lastChild.textContent = L[i].t; }); box.prepend(d); }
   async function dmGuide() { const g = $('dmGuide'); if (!g || !dmWith) return; const key = dmWith, mine = tbGet()[key], got = tgGet()[key];
     g.onclick = null; if (key.startsWith('g:')) { g.hidden = true; return; }
     if (mine) { g.className = 'dmguide'; g.innerHTML = '<i>' + (mine.main ? mainFace().replace('<img ', '<img style="border-radius:50%" ') : botL(mine)) + '</i><span>あなたの愛棒<b>「' + esc(mine.name) + '」</b>が、' + esc(dmName) + 'さんを案内しています</span><button type="button" id="dgChange">変える</button><button type="button" id="dgOff">外す</button>'; g.hidden = false;
+      dmAiboPanel(key, mine.a);   // 12/4 つながった人のトークを開いたら、右のパネルに、その人と愛棒の会話
       $('dgChange').onclick = () => giveOpen({ withKey: key, to: dmName }); $('dgOff').onclick = () => gvStop(mine.a); return; }
     if (got) { let bt = sgCache[got.a]; if (!bt) { const j = await api('/grok/shareget', { a: got.a }).catch(() => ({})); if (j.bot) bt = sgCache[got.a] = j.bot; }
       if (key !== dmWith) return; if (!bt) { g.hidden = true; return; }
       g.className = 'dmguide'; g.innerHTML = '<i>' + botL(bt) + '</i><span>' + esc(dmName) + 'さんの愛棒<b>「' + esc(bt.name) + '」</b>が案内しています</span><button type="button" id="dgTalk">話す</button>'; g.hidden = false;
-      $('dgTalk').onclick = () => { $('dmSheet').hidden = true; openBot(Object.assign({}, bt, { temp: true })); }; return; }
+      $('dgTalk').onclick = () => { $('dmSheet').hidden = true; openBot(Object.assign({}, bt, { temp: true, ga: got.a })); }; return; }   /* 12/4 話した内容は、送った人に届く */
     g.hidden = true; }   /* 11/29 まだ付けていないときの「案内役を付ける」は、右上の≡のメニューへ（トークの上をすっきり） */
   // 公式アカウント：お知らせ・新しい機能・使い方を、公式の愛棒が話す
   $('offAcc').onclick = () => openBot({ off: 1, name: 'HATHABO 公式', role: 'ハタボ公式アカウント', desc: 'ハタボの公式アカウント。新しい機能・お知らせ・キャンペーン・使い方を、短くわかりやすく案内する。売りこみすぎない。', s: 0, c: 3, voice: 'sal', temp: true });
@@ -3499,6 +3508,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   async function mythOpen() { openSheet('mythSheet'); return mythRender($('mythBody')); }
   async function mythRender(box, only) { box.innerHTML = '<p class="note">読みこみ中…</p>'; const j = await api('/grok/mythreads', {}).catch(() => ({})), L = (j.threads || []).filter(t => !only || t.with === only);   /* 11/30 トークを開いているときは、そのトークのスレッドだけ */
     box.innerHTML = L.length ? L.map((t, i) => '<button type="button" class="myth" data-mi="' + i + '"><i class="pav">' + esc(String(t.name || '?').slice(0, 1)) + '</i><span><small>' + (t.group ? '👥 ' : '') + esc(t.name || '') + '</small><b>' + esc(t.text) + '</b><em>返信 ' + t.n + '件・' + esc(t.last) + '</em></span></button>').join('') : '<div class="asempty"><b>まだスレッドはありません</b><span>人のトークやグループで、メッセージを長押し →「スレッドで返信」で作れます。</span></div>';
+    if (only) { const ae = box.querySelector('.asempty'); if (tbGet()[only] && ae) ae.remove(); await dmAiboThread(box, only).catch(() => {}); }   // 12/4 その人と愛棒の会話も、スレッドの1つとして上に
     box.querySelectorAll('[data-mi]').forEach(b => b.onclick = () => { const t = L[+b.dataset.mi]; document.querySelectorAll('.sheet').forEach(x => { if (x.id !== 'dmSheet') x.hidden = true; }); go('talk'); openDm(t.with, t.name); setTimeout(() => { try { dmThOpen(t.at); } catch (e) {} }, 900); }); }
   ['cTabs', 'sideTabs'].forEach(id => $(id) && $(id).addEventListener('click', e => { const b = e.target.closest('[data-cs="threads"]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); if (wide()) sideShow('threads'); else go('thr'); }, true));
   document.addEventListener('click', e => { const b = e.target.closest('[data-qa]'); if (!b) return; const a = b.dataset.qa; if (a === 'community') { try { phomeToggle(false); } catch (x) {} return commOpen(); } if (a === 'aisai') { try { phomeToggle(false); } catch (x) {} return aisaiOpen(); } if (a === 'rank') { try { phomeToggle(false); } catch (x) {} return rankOpen(); }
