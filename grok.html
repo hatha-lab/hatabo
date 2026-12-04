@@ -1593,7 +1593,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '83c6ddffb2df';
+  { const HB_BUILD = '901c9cb3a17e';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1626,7 +1626,8 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     if (Object.keys(au).length) s.audio = au; return { type: 'session.update', session: s }; };
   const OAI_V = { ara: 'marin', eve: 'coral', luna: 'shimmer', liora: 'sage', carina: 'ballad', rex: 'cedar', sal: 'ash', leo: 'echo', orion: 'verse', atlas: 'alloy' }; let oaiSpoke = false, oaiBusy = false, oaiPend = null, oaiLast = null;
   // 12/4 OpenAI は、返事の途中に次の response.create を送ると断る（xAI は受ける）。途中なら、終わってから送る
-  const send = o => { try { if (/^openai/.test(curEng) && o && o.type === 'response.create') { if (oaiBusy) { if (!oaiPend || (o.response && o.response.instructions) || !(oaiPend.response && oaiPend.response.instructions)) oaiPend = o; return; } oaiBusy = true; oaiLast = o; } o = oaiSess(o); if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) {} };
+  const send = o => { try { if (/^openai/.test(curEng) && o && o.type === 'response.cancel' && !oaiBusy) return;   // 12/4 返事がないときに止めると、OpenAI は「Cancellation failed」を返す
+    if (/^openai/.test(curEng) && o && o.type === 'response.create') { if (oaiBusy) { if (!oaiPend || (o.response && o.response.instructions) || !(oaiPend.response && oaiPend.response.instructions)) oaiPend = o; return; } oaiBusy = true; oaiLast = o; } o = oaiSess(o); if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) {} };
   // 声：Float32 → 24kHz の PCM16 → base64
   function toB64(f32, inRate) {
     const n = inRate === RATE ? f32.length : Math.floor(f32.length * RATE / inRate);
@@ -1732,6 +1733,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     if (t === 'input_audio_buffer.speech_started') { hush(); HB('listen', 0); return; }
     if (/speech_started|speech_stopped|audio\.delta|audio_transcript\.delta|output_text\.delta|function_call|transcription\.completed|response\.done/.test(t)) micIdle();   // 12/3 話している・答えているあいだは切らない
     if (t === 'input_audio_buffer.speech_stopped') { HB('idle', 0); return; }
+    if (t === 'conversation.item.input_audio_transcription.completed' && /出てくる言葉[:：]|WEコーポレーション、ハタボーイ、ハタボ|ハタボ エース、HATHABO、HATHA LAB/.test(ev.transcript || '')) { console.warn('prompt echo', (ev.transcript || '').slice(0, 60)); return; }   // 12/4 聞きとりの手がかりが、そのまま言ったことになって出た（「黙ってて」が入っていて、勝手に静かになった）
     if (t === 'conversation.item.input_audio_transcription.completed') { const tx = ev.transcript || ''; say('あなた', tx);
       // 11/28「黙ってて」「名前を呼ばれるまで話さないで」：道具を待たずに、ここで止める。ひとことだけ言ってから黙る（Claude と同じ）
       const nm = [aiboName, curBot && curBot.name].filter(Boolean).map(x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), called = new RegExp('ハタボ|はたぼ|ハトボ|はとぼ' + (nm ? '|' + nm : '') + '|まとめて|議事録(おわ|終わ)').test(tx);
@@ -1747,6 +1749,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     if (t === 'response.function_call_arguments.done') { if (ev.name === 'ask_brain') brain(ev.call_id, ev.arguments); else if (ev.name === 'review_talks') reviewTalks(ev.call_id, ev.arguments); else if (ev.name === 'remember') remember(ev.call_id, ev.arguments); else if (ev.name === 'quiet') hold(ev.call_id, 'quiet'); else if (ev.name === 'set_name') rename(ev.call_id, ev.arguments); else if (ev.name === 'feedback') feedback(ev.call_id, ev.arguments); else if (ev.name === 'minutes') minutes(ev.call_id, ev.arguments); else if (ev.name === 'connect_card') connectCard(ev.call_id, ev.arguments); else if (ev.name === 'ui' || ev.name === 'navi') uiAct(ev.call_id, ev.arguments); return; }
     if (t === 'session.updated') { ready = true; state('話しかけてください'); micIdle(); if (MICOFF() === 'name' && !nameOnly) { nameOnly = true; quiet = true; note('（名前を呼ばれたときだけ答えます。「' + aiboName + '」と呼んでください）'); } try { if (!$('dmSheet').hidden && wide()) { dcVoiced = ''; dcVoice(); } } catch (e) {} if (!uiAdded) { uiAdded = true; send({ type: 'session.update', session: { tools: baseTools.concat(UI_TOOL) } }); }   /* 11/28 ナビの道具は、声の設定が通ったあとに別で足す（断られても声は止まらない）。決まった言い方はページでも聞きとる（naviVoice） */
       if (curBot || myHogen() || mainSp() !== 1) sendRole(); return; }
+    if (t === 'error' && /Cancellation failed|no active response/i.test((ev.error && ev.error.message) || '')) return;   // 12/4 止める返事がなかっただけ（困ることはない）
     if (t === 'error' && /active response in progress/i.test((ev.error && ev.error.message) || '')) { console.warn('oai busy', ev.error.message); oaiBusy = true; if (!oaiPend && oaiLast) oaiPend = oaiLast; return; }   // 12/4 返事の途中の重なりは、画面にエラーを出さない（終わってから送りなおす）
     if (t === 'error') { const em = (ev.error && ev.error.message) || ev.message || ''; lastErr = em.slice(0, 160);
       if (!uiOff && /tool|function/i.test(em) && /schema|param|enum|invalid/i.test(em))   /* 12/4 道具のことだけ（OpenAI はほかのエラーにも invalid と書くので、画面の道具まで外れていた） */ { uiOff = true; send({ type: 'session.update', session: { tools: baseTools } }); console.warn('ui tool off', em); return; }   // 11/28 画面を動かす道具が受けつけられなかったら、道具なしで話しつづける
@@ -1781,7 +1784,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
         if (fb) { engOver.eng = 'gemini'; engOver.until = Date.now() + 10 * 60000; noteOnce('プレミアムの声につながらないので、10分のあいだスタンダードの声で話します'); let tries = 0; const go2 = () => { if (ws) return; if (starting && ++tries < 30) return setTimeout(go2, 500); starting = true; start().finally(() => { starting = false; }); }; setTimeout(go2, 800); } };   // 12/3 1006 で何度押してもつながらない、をくり返さない   // 11/28 なぜ切れたかを出す
       ws.onerror = () => { rtDown = !ready; noteOnce(ready ? 'つながりが切れました。もう一度「話しはじめる」を押すと、つなぎなおします' : '声の係につながりませんでした。少しして、もう一度押してください。文字なら、このまま書いて送れます'); };
       await new Promise((ok, ng) => { ws.onopen = ok; openNg = ng; setTimeout(() => ng(new Error('声の係（' + (curEng === 'gemini' ? 'スタンダード' : curEng === 'openai' ? 'OpenAI mini（竹テスト）' : curEng === 'openai2' ? 'OpenAI 2.1（松テスト）' : 'プレミアム') + '）につながりませんでした')), 10000); });
-      if (/^openai/.test(curEng)) send({ type: 'session.update', session: { type: 'realtime', instructions: j.instructions, tools: (baseTools = j.tools || []), audio: { input: { format: { type: 'audio/pcm', rate: RATE }, transcription: { model: 'gpt-4o-mini-transcribe', language: 'ja', ...(j.transcription && j.transcription.keyterms && j.transcription.keyterms.length ? { prompt: '出てくる言葉：' + j.transcription.keyterms.join('、').slice(0, 800) } : {}) }, turn_detection: { type: 'server_vad' } }, output: { format: { type: 'audio/pcm', rate: RATE }, voice: j.ovoice || 'marin' } } } });   // 12/4 OpenAI の形（声と話の区切りは audio の中）
+      if (/^openai/.test(curEng)) send({ type: 'session.update', session: { type: 'realtime', instructions: j.instructions, tools: (baseTools = j.tools || []), audio: { input: { format: { type: 'audio/pcm', rate: RATE }, transcription: { model: 'gpt-4o-mini-transcribe', language: 'ja' }, turn_detection: { type: 'server_vad' } }, output: { format: { type: 'audio/pcm', rate: RATE }, voice: j.ovoice || 'marin' } } } });   // 12/4 OpenAI の形（声と話の区切りは audio の中）
       else send({ type: 'session.update', session: { instructions: j.instructions, voice: j.voice, turn_detection: { type: 'server_vad' }, tools: (baseTools = j.tools || []),  ...(j.reasoning ? { reasoning: j.reasoning } : {}),
         audio: { input: { format: { type: 'audio/pcm', rate: RATE }, ...(j.transcription ? { transcription: j.transcription } : {}) }, output: { format: { type: 'audio/pcm', rate: RATE } } } } });
       // マイク → 小分けにして送る
