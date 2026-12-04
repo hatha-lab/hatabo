@@ -1593,7 +1593,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'e62b0fd6c8db';
+  { const HB_BUILD = '83c6ddffb2df';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -3242,8 +3242,9 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   function wsLoad() { api('/grok/ws', {}).then(r => { if (r.error || r.status === 403) { $('wsBox').innerHTML = '<small class="note">Google でログインすると使えます</small>'; return; } WS = { groups: r.groups || [], people: r.people || [] }; wsDraw(); }).catch(() => { $('wsBox').innerHTML = '<small class="note">Google でログインすると使えます</small>'; }); }
   /* 12/4 Googleカレンダー（見るだけ）：つなぐ・共有する・外す */
   function gcDraw(r) { const B = $('gcBox'); if (!r || r.status === 403) { B.innerHTML = '<small class="note">Google でログインすると使えます</small>'; return; } if (r.status === 503) { B.innerHTML = '<small class="note">' + esc(r.error) + '</small>'; return; }
-    B.innerHTML = r.on ? '<div class="wsp"><b>つないでいます</b><small>' + esc(r.email || '') + '（カレンダー・スプレッドシートを見るだけ。12/4 より前につないだ人は、スプレッドシートのため「外す」→ つなぎ直してください）</small><label class="wsck"><input type="checkbox" id="gcSh"' + (r.share ? ' checked' : '') + '>リーダーの愛棒と共有する（みんなの予定をまとめて答える）</label><button type="button" class="brbgb" id="gcOff">外す</button></div>'
+    B.innerHTML = r.on ? '<div class="wsp"><b>つないでいます</b><small>' + esc(r.email || '') + '（カレンダー・スプレッドシートを見るだけ。12/4 より前につないだ人は、スプレッドシートのため「外す」→ つなぎ直してください）</small><label class="wsck"><input type="checkbox" id="gcSh"' + (r.share ? ' checked' : '') + '>リーダーの愛棒と共有する（みんなの予定をまとめて答える）</label>' + (r.cw ? '<small>予定を入れられます（愛棒が「入れて」の OK をもらってから）</small>' : '<button type="button" class="postbtn" id="gcCw" style="margin:4px 0">予定も書けるようにする（つなぎ直し）</button>') + '<button type="button" class="brbgb" id="gcOff">外す</button></div>'
       : '<div class="wsp"><label class="wsck"><input type="checkbox" id="gcSh0" checked>リーダーの愛棒と共有する</label><button type="button" class="postbtn" id="gcGo" style="margin:4px 0 0">Google をつなぐ（カレンダー・スプレッドシート）</button><small>テスト中は、事務局が登録したメールだけつなげます</small></div>';
+    if (r.on && $('gcCw')) $('gcCw').onclick = async () => { const j = await api('/grok/gcal', { op: 'start', cw: 1, w: 1, share: r.share ? 1 : 0 }).catch(() => ({})); if (j.url) { const ww = window.open(j.url, '_blank'); if (!ww) location.href = j.url; tip('Google の画面で、カレンダーの「予定の編集」も許可してください'); } };   // 12/4 愛棒が予定を入れられるように
     if (r.on) { $('gcSh').onchange = async () => { gcDraw(await api('/grok/gcal', { op: 'share', share: $('gcSh').checked ? 1 : 0 }).catch(() => null)); tip('変えました'); };
       $('gcOff').onclick = async () => { const b = $('gcOff'); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'もう一度で外す'; return; } gcDraw(await api('/grok/gcal', { op: 'off' }).catch(() => null)); tip('外しました'); }; }
     else { $('gcGo').onclick = async () => { const w = window.open('', '_blank'); const j = await api('/grok/gcal', { op: 'start', share: $('gcSh0').checked ? 1 : 0 }).catch(() => ({})); if (!j.url) { if (w) w.close(); return tip(j.error || 'つなげませんでした'); } if (w) w.location = j.url; else location.href = j.url; tip('Google の画面で許可してから、ここにもどってください'); }; } }
@@ -3701,7 +3702,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     prepOpen(); speak(msg, voice, () => {}); }
   async function attach(files) {
     files = [...files].filter(f => !/^\./.test(f.name)).slice(0, 20); if (!files.length) return;
-    const pdfs = files.filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)); if (pdfs.length) { files = files.filter(f => !pdfs.includes(f)); await chatDeck(pdfs); if (!files.length) return; }   // 11/28 PDF は、愛棒が枚数を見て原稿を作り、プレゼンの準備へ
+    const pdfs = files.filter(f => f.type === 'application/pdf' || /\.pdf$/i.test(f.name)); if (pdfs.length && /プレゼン|スライド|発表|資料を話/.test($('txt').value)) { files = files.filter(f => !pdfs.includes(f)); await chatDeck(pdfs); if (!files.length) return; }   // 11/28 PDF でプレゼン。12/4「プレゼンして」などのときだけ。ふだんは中身を読む   // 11/28 PDF は、愛棒が枚数を見て原稿を作り、プレゼンの準備へ
     const notes = [];
     for (const f of files) {
       const nm = f.webkitRelativePath || f.name;
@@ -3711,10 +3712,14 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
         meRow('<img class="att" alt="" src="' + d + '">');
         const j = await api('/grok/see', { img: d, note: $('txt').value.trim() }).catch(() => ({}));
         notes.push(j.said ? '（写真「' + nm + '」を送りました。写っているもの：' + j.said + '）' : '（写真「' + nm + '」を送りましたが、見られませんでした）');
+      } else if ((f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) && f.size < 4400000) {   // 12/4 書類（PDF）の中身を読んで、愛棒が答えられるように
+        meRow('<span class="fchip">' + esc(nm) + '（読んでいます…）</span>'); const d = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^data:[^;]*;/, 'data:application/pdf;')); r.onerror = () => ok(''); r.readAsDataURL(f); });
+        const j = d ? await api('/grok/see', { img: d, note: $('txt').value.trim() }).catch(() => ({})) : {};
+        notes.push(j.said ? '（書類「' + nm + '」を送りました。中身：\n' + j.said + '\n）' : '（書類「' + nm + '」を送りましたが、読めませんでした' + (j.error ? '：' + j.error : '') + '）');
       } else if (TEXT_RE.test(f.name) && f.size < 300000) {
         const t = await f.text().catch(() => ''); meRow('<span class="fchip">' + esc(nm) + '</span>');
         notes.push('（ファイル「' + nm + '」を送りました。中身' + (t.length > 6000 ? 'のはじめ' : '') + '：\n' + t.slice(0, 6000) + '\n）');
-      } else { meRow('<span class="fchip">' + esc(nm) + '</span>'); notes.push('（ファイル「' + nm + '」を送りました。この検証ページでは、写真と文字のファイルの中身だけ読めます）'); }
+      } else { meRow('<span class="fchip">' + esc(nm) + '</span>'); notes.push('（ファイル「' + nm + '」を送りました。読めるのは、写真・PDF・文字のファイルです）'); }
     }
     const ask = $('txt').value.trim(); $('txt').value = ''; $('sendF').classList.remove('typing');
     if (ask) say('あなた', ask);
