@@ -1561,7 +1561,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '4f7a95cb79a4';
+  { const HB_BUILD = '24cbebfbbf18';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1903,7 +1903,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
      もう一度押すと育てる。左上のロゴ（ホーム）は、しぼりこみなし・右はフィード。フィードはホームだけ */
   let AX = ''; const axName = () => AX === 'main' ? (aiboName || 'ハタボーイ') : AX;
   function axSet(v) { if (AX === v) return; AX = v; setTimeout(() => { try { mStrip(); } catch (e) {} }, 0); document.body.classList.toggle('axhome', !AX); try { $('tlAxis').hidden = !AX; $('tlAxisN').textContent = axName() + ' の分だけ'; } catch (e) {}
-    try { giftsAt = 0; giftsDraw(true); } catch (e) {} try { peopleRows(); } catch (e) {} if (AX && sideMode === 'feed' && wide()) try { sideShow('aibo'); } catch (e) {} try { if ($('artBody').dataset.id === 'folder') { const keep = sideMode; artFolder(); if (keep !== 'panel') sideShow(keep); } } catch (e) {} }
+    try { giftsAt = 0; giftsDraw(true); } catch (e) {} try { peopleRows(); } catch (e) {} if (AX && sideMode === 'feed' && wide()) try { sideShow('aibo'); } catch (e) {} }
   document.addEventListener('click', e => { const r = e.target.closest('#rail [data-rk]'); if (!r) return; const k = r.dataset.rk; if (k === 'hb') axSet('main'); else if (k.startsWith('bot:')) axSet(k.slice(4)); }, true);
   setTimeout(() => { try { $('tlAxisX').onclick = () => homeReset(); } catch (e) {} document.body.classList.add('axhome'); }, 0);
   /* 12/4 スマホ：Discord のように、左に細い縦の列（ホーム・愛棒・＋）。ホームの画面とトーク一覧で出す。押すとその愛棒に切りかえ */
@@ -2964,7 +2964,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     const set = [...Q.querySelectorAll('.qset')]; set.forEach(b => { b.hidden = !!ok(b.dataset.qa); }); const none = set.every(b => b.hidden); Q.querySelectorAll('.qlbl,.qsep').forEach(e => { e.hidden = none; }); }
   setTimeout(qsetSync, 0);
   const ART_K = { minutes: ['📄', '議事録'], stamp: ['🎨', 'スタンプ'], draft: ['✍️', '下書き'], memo: ['📝', 'メモ'] };
-  function artSave(o) { const A = LS.g('hbArts', []), x = Object.assign({ id: 'a' + Date.now().toString(36), at: Date.now(), bot: curBot && !curBot.off && !curBot.temp ? curBot.name : '' }, o);   /* 12/4 どの愛棒と作ったか（パネルを愛棒ごとに） */ A.unshift(x); LS.s('hbArts', A.slice(0, 50)); return x; }
+  function artSave(o) { const A = LS.g('hbArts', []), x = Object.assign({ id: 'a' + Date.now().toString(36), at: Date.now() }, o); A.unshift(x); LS.s('hbArts', A.slice(0, 50)); return x; }
   function artGet(id) { return LS.g('hbArts', []).find(x => x.id === id); }
   function artOpen(id) { const x = artGet(id); if (!x) return; $('artT').textContent = x.title; const b = $('artBody'); let h = '<p class="note">' + new Date(x.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + (x.src ? '・' + esc(x.src) : '') + '</p>';
     if (x.imgs) h += '<div class="stg">' + x.imgs.map(u => '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img alt="" src="' + esc(u) + '"></a>').join('') + '</div><p class="note">長押しで保存できます（30日で消えます）</p>';
@@ -2978,9 +2978,8 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     $('artDel').onclick = () => { LS.s('hbArts', LS.g('hbArts', []).filter(z => z.id !== id)); artFolder(); }; }
   /* 12/3 右の列のパネルに出したもの（送った愛棒の記録・スレッドなど）は、開いたときのトークのもの。トークを変えたら、ほかのトークの中身を残さない */
   try { new MutationObserver(() => { const b = $('artBody'); if (b.dataset.id && b.dataset.id !== 'folder' && !b.dataset.room) b.dataset.room = (() => { try { return document.body.classList.contains('dmon') && dmWith ? dmWith : 'aibo'; } catch (e) { return 'aibo'; } })(); }).observe($('artBody'), { attributes: true, attributeFilter: ['data-id'] }); } catch (e) {}
-  function artFolder() { const A0 = LS.g('hbArts', []), A = !AX ? A0 : A0.filter(x => AX === 'main' ? !x.bot : x.bot === AX); $('artT').textContent = AX ? axName() + 'のフォルダ' : 'フォルダ愛棒';   /* 12/4 愛棒を選んでいるときは、その愛棒と作ったものだけ（前に作ったものはマスターの分）。ホームは全部 */
-    try { const im = $('sidePanel').querySelector('.sh > img'), Bx = AX && AX !== 'main' ? LS.g('hbBots', []).find(y => y.name === AX) : null, ML = LS.g('hbMainLook', null); if (im) im.src = Bx && Bx.img ? Bx.img : AX === 'main' && ML && ML.img ? ML.img : 'hataboy-face.webp'; } catch (e) {} const b = $('artBody'); b.dataset.id = ''; b.dataset.room = '';
-    b.innerHTML = '<p class="note pfintro">' + (A.length ? (AX ? axName() : '愛棒') + 'と作ったものが、ここにたまります（この端末の中）。' : '') + '</p>' + (A.length ? Object.keys(ART_K).map(k => { const L = A.filter(x => x.kind === k); return L.length ? '<p class="h">' + ART_K[k][0] + ' ' + ART_K[k][1] + '</p>' + L.map(x => '<button type="button" class="artrow" data-art="' + x.id + '"><span>' + esc(x.title) + '</span><small>' + new Date(x.at).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) + '</small></button>').join('') : ''; }).join('') : '<div class="pfempty"><b>パネルは、ハタボーイと作ったものの置き場所です</b><p>議事録・スタンプ・返信の下書き・資料など、会話の中で作ったものがここにたまって、あとから開けます。</p><div class="pfbtns"><button type="button" data-pf="minutes">🎙 議事録をとる</button><button type="button" data-pf="stamp">🎨 スタンプを作る</button><button type="button" data-pf="draft">📝 返信の下書き</button></div></div>');   /* 11/30 何もないときは、何が入るかと、作るボタン */
+  function artFolder() { const A = LS.g('hbArts', []); $('artT').textContent = 'フォルダ愛棒'; const b = $('artBody'); b.dataset.id = ''; b.dataset.room = '';
+    b.innerHTML = '<p class="note pfintro">' + (A.length ? 'ハタボーイと作ったものが、ここにたまります（この端末の中）。' : '') + '</p>' + (A.length ? Object.keys(ART_K).map(k => { const L = A.filter(x => x.kind === k); return L.length ? '<p class="h">' + ART_K[k][0] + ' ' + ART_K[k][1] + '</p>' + L.map(x => '<button type="button" class="artrow" data-art="' + x.id + '"><span>' + esc(x.title) + '</span><small>' + new Date(x.at).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }) + '</small></button>').join('') : ''; }).join('') : '<div class="pfempty"><b>パネルは、ハタボーイと作ったものの置き場所です</b><p>議事録・スタンプ・返信の下書き・資料など、会話の中で作ったものがここにたまって、あとから開けます。</p><div class="pfbtns"><button type="button" data-pf="minutes">🎙 議事録をとる</button><button type="button" data-pf="stamp">🎨 スタンプを作る</button><button type="button" data-pf="draft">📝 返信の下書き</button></div></div>');   /* 11/30 何もないときは、何が入るかと、作るボタン */
     b.querySelectorAll('[data-pf]').forEach(x => x.onclick = () => { const a = x.dataset.pf; if (a === 'draft') { go('talk'); note('返信したい人のトークを開いて、右上の ✦ から「返信の下書き」をたのめます'); return; } const q = document.querySelector('[data-qa="' + a + '"]'); if (q) q.click(); });
     b.dataset.id = 'folder'; sideShow('panel'); }
   $('artBody').addEventListener('click', e => { const r = e.target.closest('[data-art]'); if (r) artOpen(r.dataset.art); });
