@@ -1591,7 +1591,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'a527e53b4044';
+  { const HB_BUILD = '7b2b11302e39';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1617,7 +1617,13 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     rows[k].lastChild.textContent += t; turns[turns.length - 1].text += t; if (k === 'hb') { $('cap').textContent = rows[k].lastChild.textContent; $('tlLast').textContent = rows[k].lastChild.textContent.slice(0, 60); } $('log').scrollTop = 1e9;
   }
   function note(t) { const d = document.createElement('div'); d.className = 'row brain'; d.textContent = t; $('log').appendChild(d); rows = { me: null, hb: null }; $('log').scrollTop = 1e9; }
-  const send = o => { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) {} };
+  // 12/4 OpenAI は session.update に type: 'realtime' が要り、声と話の区切りは audio の中に入れる（xAI と同じ形で送ると断られ、愛棒の名前や道具が入らない）
+  const oaiSess = o => { if (curEng !== 'openai' || !o || o.type !== 'session.update' || !o.session || o.session.type) return o; const s = Object.assign({ type: 'realtime' }, o.session), au = s.audio || {};
+    if (s.voice) { if (!oaiSpoke) au.output = Object.assign({}, au.output, { voice: OAI_V[s.voice] || s.voice }); delete s.voice; }   // 話しはじめたあとは声を変えられないので、送らない
+    if (s.turn_detection) { au.input = Object.assign({}, au.input, { turn_detection: s.turn_detection }); delete s.turn_detection; } delete s.reasoning;
+    if (Object.keys(au).length) s.audio = au; return { type: 'session.update', session: s }; };
+  const OAI_V = { ara: 'marin', eve: 'coral', luna: 'shimmer', liora: 'sage', carina: 'ballad', rex: 'cedar', sal: 'ash', leo: 'echo', orion: 'verse', atlas: 'alloy' }; let oaiSpoke = false;
+  const send = o => { try { o = oaiSess(o); if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } catch (e) {} };
   // 声：Float32 → 24kHz の PCM16 → base64
   function toB64(f32, inRate) {
     const n = inRate === RATE ? f32.length : Math.floor(f32.length * RATE / inRate);
@@ -1713,7 +1719,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     if (t === 'response.created' && quiet) { send({ type: 'response.cancel' }); hush(); return; }   // 黙っている間は、返事を止める
     if (t === 'response.done' && quietAfter && !(ev.response && ev.response.status === 'cancelled') && --quietAfter === 0) { quiet = true; grow(); return; }   // 止めた返事は数えない   // 道具を呼んだ返事と、そのあとの一言が終わってから黙る
     if (quiet && /^response\.(output_audio|audio|output_audio_transcript|audio_transcript|output_text)\./.test(t)) return;
-    if (t === 'response.output_audio.delta' || t === 'response.audio.delta') { lastAct = Date.now(); if (ev.delta) play(ev.delta); return; }
+    if (t === 'response.output_audio.delta' || t === 'response.audio.delta') { lastAct = Date.now(); oaiSpoke = true; if (ev.delta) play(ev.delta); return; }
     if (t === 'input_audio_buffer.speech_started') { hush(); HB('listen', 0); return; }
     if (/speech_started|speech_stopped|audio\.delta|audio_transcript\.delta|output_text\.delta|function_call|transcription\.completed|response\.done/.test(t)) micIdle();   // 12/3 話している・答えているあいだは切らない
     if (t === 'input_audio_buffer.speech_stopped') { HB('idle', 0); return; }
@@ -1751,7 +1757,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       try { dest = ctx.createMediaStreamDestination(); spk = spk || Object.assign(document.createElement('audio'), { autoplay: true, playsInline: true }); spk.setAttribute('playsinline', ''); spk.srcObject = dest.stream; spk.play().catch(() => {}); } catch (e) { dest = null; }
       await ctx.resume();
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); mic.getAudioTracks().forEach(t => t.enabled = !muted);
-      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign((() => { try { const w = JSON.parse(localStorage.getItem('hbWs')); return w && w.ws ? { ws: w.ws } : {}; } catch (e) { return {}; } })(), { k: key, t: tok, wt: WT, ga: gg ? GA : undefined, sub: subName(), cal: calFlag(), tier: TIER(), brain: THINK() === 'N' ? 'off' : '', eng: (engOver.until > Date.now() && ENG() === 'xai' ? engOver.eng : '') || ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || mainVoice(), name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' })) });
+      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign((() => { try { const w = JSON.parse(localStorage.getItem('hbWs')); return w && w.ws ? { ws: w.ws } : {}; } catch (e) { return {}; } })(), { k: key, t: tok, wt: WT, ga: gg ? GA : undefined, sub: subName(), cal: calFlag(), tier: TIER(), bot: (() => { try { const x = curBot; return x && !x.temp && !x.off ? { name: x.name, role: x.role, desc: x.desc || '', gyo: x.gyo || '', call: x.call || '' } : undefined; } catch (e) { return undefined; } })(),   /* 12/4 えらんでいる愛棒の名前と役割は、つなぐときから入れる（どの声でも、はじめから名のれるように） */ brain: THINK() === 'N' ? 'off' : '', eng: (engOver.until > Date.now() && ENG() === 'xai' ? engOver.eng : '') || ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || mainVoice(), name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' })) });
       const j = await r.json().catch(() => ({}));
       if (j.save) { note(j.error || '節約の声で話します'); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); setTimeout(() => saveStart(), 50); return; }   // 11/29 X か、今日の分を使い切ったら節約の声へ
       if (!r.ok || !j.token) throw new Error(j.error || ('つなげませんでした（' + r.status + '）'));
@@ -1759,7 +1765,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       if (j.memo) { memo = j.memo; grow(); }
       aiboName = j.aibo || 'ハタボーイ'; nameSync();
       if (j.preset) $('preset').textContent = 'このページの設定：' + j.preset;
-      curEng = j.eng || 'xai'; ws = curEng === 'gemini' ? gemSock(j) : curEng === 'openai' ? new WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model || 'gpt-realtime-2.1-mini'), ['realtime', 'openai-insecure-api-key.' + j.token]) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);   // 12/4 OpenAI（テスト）は使い捨ての鍵でつなぐ
+      curEng = j.eng || 'xai'; oaiSpoke = false; ws = curEng === 'gemini' ? gemSock(j) : curEng === 'openai' ? new WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model || 'gpt-realtime-2.1-mini'), ['realtime', 'openai-insecure-api-key.' + j.token]) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);   // 12/4 OpenAI（テスト）は使い捨ての鍵でつなぐ
       ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } onEvent(ev); };
       ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（' + (curEng === 'gemini' ? 'スタンダード' : curEng === 'openai' ? 'OpenAI（テスト）' : 'プレミアム') + '）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn(curEng + ' close', e && e.code, e && e.reason, lastErr); const fb = curEng === 'xai' && !ready && !GA && engOver.until < Date.now(); stop(why); if (fb && openNg) { const er = new Error('fb'); er.fb = 1; openNg(er); } openNg = null;
         if (fb) { engOver.eng = 'gemini'; engOver.until = Date.now() + 10 * 60000; noteOnce('プレミアムの声につながらないので、10分のあいだスタンダードの声で話します'); let tries = 0; const go2 = () => { if (ws) return; if (starting && ++tries < 30) return setTimeout(go2, 500); starting = true; start().finally(() => { starting = false; }); }; setTimeout(go2, 800); } };   // 12/3 1006 で何度押してもつながらない、をくり返さない   // 11/28 なぜ切れたかを出す
