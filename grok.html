@@ -1224,7 +1224,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="wave" id="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="state" id="state">ボタンを押すと、マイクを使います</div>
     <div class="ring"><div id="stage" aria-label="ハタボーイ"></div></div>
-    <div class="aname" id="aname">マイ愛棒（ハタボーイ）</div>
+    <div class="aname" id="aname">ハタボーイ</div>
     <p class="cap" id="cap">はじめまして。話しかけてください。</p>
     <p class="disc">AIはまちがえることがあります</p>
     <div class="grow" id="preset"></div>
@@ -1590,7 +1590,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '4f6f4c12e85c';
+  { const HB_BUILD = 'dc1a62db1144';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1955,7 +1955,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     document.querySelectorAll('.sheet:not([hidden])').forEach(x => x.hidden = true); try { clearInterval(dmTimer); } catch (e) {} dmWith = ''; dmName = '';
     try { subSet('aibo'); } catch (e) {} try { tlCurSync(); } catch (e) {} try { axSet(''); } catch (e) {} try { if (curBot) { logSwap(null); curBot = null; setPartner(mainFace(), ''); sendRole(); } } catch (e) {}   /* 12/4 ホームから Chat にすべったら、マスター（自分の愛棒）。前に選んでいた分身などのままにしない */ try { if (wide()) sideShow('feed'); } catch (e) {} try { tab('talk'); } catch (e) {} }   // 12/4 ホームは、しぼりこみなし・右はフィード
   setTimeout(helloSync, 0);
-  function nameSync() { try { helloSync(); } catch (e) {} try { const rv = document.querySelector('#rail [data-r="voice"]'); if (rv && rv.lastChild && rv.lastChild.nodeType === 3) rv.lastChild.nodeValue = aiboName; } catch (e) {}   /* 11/30 左の列の名前も自分の愛棒の名前 */ try { if (!curBot) { $('hTitleN').textContent = aiboName; $('tHeadN').textContent = aiboName; } } catch (e) {}   /* 11/30 名前が変わったら上の名前も（コムギなど） */ if (!(() => { try { return !!curBot; } catch (e) { return false; } })()) $('aname').textContent = 'マイ愛棒（' + aiboName + '）';   /* 11/29 送られた愛棒の画面では「マイ愛棒」にしない */ $('aname2').textContent = aiboName; try { if (!curBot) $('tHeadN').textContent = aiboName; } catch (e) {} }
+  function nameSync() { try { helloSync(); } catch (e) {} try { const rv = document.querySelector('#rail [data-r="voice"]'); if (rv && rv.lastChild && rv.lastChild.nodeType === 3) rv.lastChild.nodeValue = aiboName; } catch (e) {}   /* 11/30 左の列の名前も自分の愛棒の名前 */ try { if (!curBot) { $('hTitleN').textContent = aiboName; $('tHeadN').textContent = aiboName; } } catch (e) {}   /* 11/30 名前が変わったら上の名前も（コムギなど） */ if (!(() => { try { return !!curBot; } catch (e) { return false; } })()) $('aname').textContent = aiboName;   /* 11/29 送られた愛棒の画面では「マイ愛棒」にしない */ $('aname2').textContent = aiboName; try { if (!curBot) $('tHeadN').textContent = aiboName; } catch (e) {} }
   function who() { const n = $('name').value.trim(); $('who').textContent = n ? n + 'さん' : 'あなた'; $('meDot').textContent = $('avTop').textContent = n ? n.slice(0, 1) : 'あ'; $('avTop').classList.toggle('on', !!n); }
   $('name').addEventListener('input', who); who();
   // 画面の並び：トーク ← Chat → Feed。スマホは横にスワイプ（指を右へ＝トーク、左へ＝Feed）、パソコンは3列で全部見える
@@ -2643,7 +2643,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   $('gmonX').onclick = gmonOff;
   function setPartner(html, label) { try { gmonOff(); } catch (e) {} try { brPvOff(); } catch (e) {} try { ringSync(html); } catch (e) {} document.body.classList.toggle('offi', label === 'HATHABO 公式'); document.querySelectorAll('.csub [data-cs="aibo"]').forEach(b => { b.textContent = label === 'HATHABO 公式' ? '受付' : '愛棒'; });   /* 11/30 公式を選んだときは、自分の愛棒ではなく公式の「受付」 */
     { const sv = /^\s*<svg/.test(html || '') && label !== 'HATHABO 公式'; document.body.classList.toggle('cbot', sv); if (sv) { let x = html; if (!/xmlns=/.test(x)) x = x.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'); document.body.style.setProperty('--hbav', 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x).replace(/'/g, '%27') + '")'); } else document.body.style.removeProperty('--hbav'); const im = !sv && label !== 'HATHABO 公式' && /<img[^>]+src="([^"]+)"/.exec(html || ''); if (im && curBot) document.body.style.setProperty('--hbface', 'url("' + im[1] + '")'); else document.body.style.removeProperty('--hbface'); }   // 12/3 写真の愛棒（ヒロの分身など）も、返事の横はその顔（ハタボーイの顔にしない）   // 11/29 作った愛棒の顔を、会話の返事の横にも   // 公式アカウントのときは、白いエンブレム（ハタボーイの顔は出さない）
- $('cAvI').innerHTML = html; $('tHeadAv').innerHTML = html; $('tHeadN').textContent = label || aiboName; try { $('hTitleAv').innerHTML = html; $('hTitleN').textContent = label || aiboName; } catch (e) {} try { $('tHeadS').textContent = curBot ? '愛棒（' + (curBot.role || '') + '）' : 'あなたの愛棒'; } catch (e) {} $('cAv').title = label || ''; $('txt').placeholder = (label ? label + 'に' : '') + '文字でも話せます'; try { helloSync(); } catch (e) {} try { if (!(GA && curBot && curBot.temp)) $('aname').textContent = curBot ? curBot.name : 'マイ愛棒（' + aiboName + '）'; } catch (e) {} }   // 12/3 右の列の名前も、いま開いている愛棒に合わせる
+ $('cAvI').innerHTML = html; $('tHeadAv').innerHTML = html; $('tHeadN').textContent = label || aiboName; try { $('hTitleAv').innerHTML = html; $('hTitleN').textContent = label || aiboName; } catch (e) {} try { $('tHeadS').textContent = curBot ? '愛棒（' + (curBot.role || '') + '）' : 'あなたの愛棒'; } catch (e) {} $('cAv').title = label || ''; $('txt').placeholder = (label ? label + 'に' : '') + '文字でも話せます'; try { helloSync(); } catch (e) {} try { if (!(GA && curBot && curBot.temp)) $('aname').textContent = curBot ? curBot.name : aiboName; } catch (e) {} }   // 12/3 右の列の名前も、いま開いている愛棒に合わせる
   function plugGuide(role, name) {
     const ks = ROLEP[role] || []; go('chat');
     const d = document.createElement('div'); d.className = 'pcard';
