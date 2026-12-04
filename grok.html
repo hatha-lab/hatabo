@@ -1316,7 +1316,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       
       </div>
     <p class="sgh">愛棒</p>
-    <div class="sgrp"><button type="button" class="srow" data-st="vmode"><em>🎙️</em><span class="st"><b>声のしくみ</b><small id="stVmodeSub">最上位：リアルタイムで聞いて話す（1分 約12円）</small></span><span class="sv" id="stVmode">最上位</span></button><button type="button" class="srow" data-st="micoff"><em>⏱️</em><span class="st"><b>マイクを切る</b><small id="stMicSub">15秒なにも話さなければ、自動で切ります</small></span><span class="sv" id="stMic">15秒</span></button><button type="button" class="srow" data-st="myvoice"><em>🗣️</em><span class="st"><b>自分の声</b><small>愛棒の読み上げを、自分の声に（ElevenLabs）</small></span><span class="sv" id="stMyv">なし</span></button><button type="button" class="srow" data-st="tier"><em>🧠</em><span class="st"><b>AIのかしこさ</b><small>押すたびに X・G・Z</small></span><span class="sv" id="stTier">Z</span></button>
+    <div class="sgrp"><button type="button" class="srow" data-st="vmode"><em>🎙️</em><span class="st"><b>声のしくみ</b><small id="stVmodeSub">最上位：リアルタイムで聞いて話す（1分 約12円）</small></span><span class="sv" id="stVmode">最上位</span></button><button type="button" class="srow" data-st="week" id="stWeekRow" hidden><em>📅</em><span class="st"><b>今週の残り</b><small id="stWeekSub">月曜の0時にもどります</small></span><span class="sv" id="stWeek">—</span></button><button type="button" class="srow" data-st="micoff"><em>⏱️</em><span class="st"><b>マイクを切る</b><small id="stMicSub">15秒なにも話さなければ、自動で切ります</small></span><span class="sv" id="stMic">15秒</span></button><button type="button" class="srow" data-st="myvoice"><em>🗣️</em><span class="st"><b>自分の声</b><small>愛棒の読み上げを、自分の声に（ElevenLabs）</small></span><span class="sv" id="stMyv">なし</span></button><button type="button" class="srow" data-st="tier"><em>🧠</em><span class="st"><b>AIのかしこさ</b><small>押すたびに X・G・Z</small></span><span class="sv" id="stTier">Z</span></button>
       <button type="button" class="srow" data-st="area"><em>🗾</em><span class="st"><b>地域・話し方（方言）</b></span><span class="sv" id="stArea">標準語</span><i>›</i></button>
       <button type="button" class="srow" data-st="guide"><em>🗣</em><span class="st"><b>声の案内</b><small>見ているところに合わせて、愛棒が声で案内</small></span><span class="tog" id="stGuide"></span></button>
       <button type="button" class="srow" data-st="android"><em>📱</em><span class="st"><b>Android の声の案内</b><small>ほかのアプリも、愛棒が案内（テスト版）</small></span><i>›</i></button>
@@ -1591,7 +1591,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'fe36458ce9f4';
+  { const HB_BUILD = 'b9eda0b3fb6c';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1755,7 +1755,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       const j = await r.json().catch(() => ({}));
       if (j.save) { note(j.error || '節約の声で話します'); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); setTimeout(() => saveStart(), 50); return; }   // 11/29 X か、今日の分を使い切ったら節約の声へ
       if (!r.ok || !j.token) throw new Error(j.error || ('つなげませんでした（' + r.status + '）'));
-      clearTimeout(capT); if (j.left) capT = setTimeout(() => { if (!ws) return; note('今日の最上位の声の時間を使い切りました。ここからは節約の声になります'); stop(); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); }, j.left * 1000);
+      clearTimeout(capT); if (j.left) capT = setTimeout(() => { if (!ws) return; if (j.leftWhy === 'week') { note('今週の分を使い切りました。月曜の0時にもどります（設定の「今週の残り」で見られます）'); stop(); return; } note('今日の最上位の声の時間を使い切りました。ここからは節約の声になります'); stop(); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); }, j.left * 1000);   // 12/4 週の枠で止まったときは、節約にも切りかえない（節約も同じ枠から減るので）
       if (j.memo) { memo = j.memo; grow(); }
       aiboName = j.aibo || 'ハタボーイ'; nameSync();
       if (j.preset) $('preset').textContent = 'このページの設定：' + j.preset;
@@ -3563,13 +3563,18 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     let m = $('insModal'); if (m) m.remove(); m = document.createElement('div'); m.id = 'insModal'; m.className = 'insmodal'; m.innerHTML = '<div class="insc"><b>' + (LS.g('hbInsDone', 0) ? 'さいごに、アプリにする' : 'アプリにする') + '</b>' + (ios && !inApp && LS.g('hbInsDone', 0) ? '<p class="note">ホーム画面のアプリで開いたら、もう一度 Google でログインしてください（iPhone は、Safari とアプリが別あつかいです。愛棒や友だちはそのままです）</p>' : '') + '<ol>' + steps + '</ol><button type="button" class="postbtn" id="insOk">わかった</button></div>'; document.body.appendChild(m);   /* 11/30 iPhone は自動で入れられないので、押したら手順をまん中に出す（下に小さく出ていて、押せないように見えていた） */
     m.onclick = e => { if (e.target === m || e.target.id === 'insOk') { m.remove(); if (m.dataset.after === 'ob') setTimeout(obStart, 300); } }; return m; }   // 自分の愛棒を作る → ログイン（ログインのあとは同じURLにもどり、友だちになって案内役が付く）
   document.addEventListener('pointerdown', e => { if (wide() && !$('setSheet').hidden && !e.target.closest('#setSheet,#avTop,#railProf')) $('setSheet').hidden = true; });   // PC：外を押したら閉じる
+  // 12/4 週の上限：設定に、今週の残り（％）と、もどる日を出す。事務局は「上限なし」
+  function weekFill(w) { const r = $('stWeekRow'); if (!r) return; r.hidden = !w; if (!w) return;
+    if (w.unlimited) { $('stWeek').textContent = '上限なし'; $('stWeekSub').textContent = w.name + '：週の上限はありません'; return; }
+    const d = new Date(w.reset || 0); $('stWeek').textContent = (w.pct || 0) + '%'; $('stWeekSub').textContent = w.name + '：声・考える・読み上げで減ります。' + (d.getMonth() + 1) + '/' + d.getDate() + '（月）0時にもどります'; }
   function setOpen() { setFill(); $('stMsg').textContent = ''; openSheet('setSheet');
-    api('/grok/me', {}).then(j => { if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; if (!$('name').value.trim()) whoPick(j); }
+    api('/grok/me', {}).then(j => { weekFill(j.week); if (j.login) { $('pEmail').textContent = j.email + ' でログイン中'; if (!$('name').value.trim()) whoPick(j); }
       else if (j.status === 401 || j.status === 403 || j.need) $('pEmail').textContent = ''; setFill(); $('stLogin').hidden = !!j.login; }).catch(() => {}); }   // 11/28 開くたびに、ログインのようすを確かめなおす
   $('setSheet').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; const a = b.dataset.st, close = () => { $('setSheet').hidden = true; };
     if (a === 'me') { close(); openSheet('prof'); } else if (a === 'biz') { close(); bizOpen(); } else if (a === 'wssw') { close(); wsSwOpen(); } else if (a === 'plan') { close(); openSheet('planSheet'); } else if (a === 'plug') { close(); openSheet('plugSheet'); } else if (a === 'qr') { close(); openSheet('qrSheet'); }
     else if (a === 'help') { close(); if (!guideOn) $('rHelp').onclick(); }
     else if (a === 'android') { close(); helpOpen(); if (a === 'android') setTimeout(() => { const g = $('andG'); if (g) g.scrollIntoView({ block: 'start' }); }, 300); }
+    else if (a === 'week') { $('stMsg').textContent = '週の上限は、プランごとに1つの枠です。どの声でも使えて、高い声（プレミアム）ほど早く減ります。足りないときは、プランを上げるかトッピングで足せます'; }
     else if (a === 'micoff') { const L = ['15', 'name', 'off'], n = L[(L.indexOf(MICOFF()) + 1) % 3]; try { localStorage.setItem('hbMicOff', n); } catch (x) {} micFill(); $('stMsg').textContent = MICDESC[n] + (ws ? '（次に話しはじめたときから）' : ''); }
     else if (a === 'vmode') { const n = VMODE() === 'save' ? 'live' : 'save'; if (ws) stop(); if (svOn) saveStop(); try { localStorage.setItem('hbVmode', n); } catch (x) {} vmodeFill(); $('stMsg').textContent = n === 'save' ? '節約にしました。端末で聞きとって、答えを読み上げます（1往復 約1〜3円）。最上位より少し待ちます' : '最上位にしました。リアルタイムで聞いて話します（1分 約12円）'; }
     else if (a === 'myvoice') { const b = $('myvBox'); b.hidden = !b.hidden; if (!b.hidden) api('/grok/myvoice', { get: 1 }).then(j => { $('myvId').value = j.id || ''; myvFill(); if (j.error) $('stMsg').textContent = j.error; }).catch(() => {}); }
