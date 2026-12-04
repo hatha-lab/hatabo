@@ -208,7 +208,7 @@ main{max-width:520px;margin:0 auto;padding:0 16px 32px;min-height:100vh;display:
 .setup.hide{display:none}
 label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);font-size:15px}
-.ctrls{display:flex;justify-content:center;gap:18px;margin:16px 0 6px}
+.ctrls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 16px;margin:14px 0 6px;max-width:100%}.ctrls .cb{flex:0 0 auto;min-width:0}.ctrls .cb .c{width:46px;height:46px}.ctrls #talk{order:9;flex:0 0 100%;margin-top:4px}.ctrls #talk .c{width:68px;height:68px}.cb .cbsub{font-style:normal;font-size:9.5px;opacity:.7;margin-top:-3px}
 .cb{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:var(--sub);font-size:11px;cursor:pointer;padding:0}
 .cb .c{width:52px;height:52px;border-radius:50%;background:#f2f4fa;color:#111;display:grid;place-items:center}
 .cb .c svg{width:22px;height:22px}
@@ -1232,7 +1232,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     <div class="ctrls">
       <button class="cb" id="mute" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span id="muteL">マイク</span></button>
       <button class="cb" id="spkBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><span id="spkL">スピーカー</span></button>
-      <button class="cb" id="spBtn" type="button" title="話す速さ（押すたびに切りかえ）"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg></span><span id="spL">ふつう</span></button>
+      <button class="cb" id="spBtn" type="button" title="話す速さ（押すたびに切りかえ）"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg></span><span id="spL">ふつう</span><i class="cbsub">速さ</i></button>
       <button class="cb" id="capBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/></svg></span>字幕</button>
       <button class="cb" id="toTalk" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>記録</button>
       <button class="cb" id="talk" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span><span id="talkL">話しはじめる</span></button>
@@ -1591,7 +1591,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'b2ac65e37b9a';
+  { const HB_BUILD = '0edf3ca06fef';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2356,16 +2356,16 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   let mkG = '';
   const mkGrp = () => mkG || ROLES[mk.r][2];
   const GYO = ['えらばない', '飲食', '宿・民泊', '美容・サロン', '小売・EC', '不動産', '建設・リフォーム', '医療・介護', '教育・習いごと', '士業・コンサル', 'イベント・エンタメ', 'IT・制作', '家庭・子育て'];
-  const HOGEN = ['標準語', '関西弁', '博多弁', '広島弁', '名古屋弁', '東北弁', '北海道弁', '沖縄ことば', '土佐弁'], SPEED = ['ゆっくり', 'ふつう', 'はやめ'];
+  const HOGEN = ['標準語', '関西弁', '博多弁', '広島弁', '名古屋弁', '東北弁', '北海道弁', '沖縄ことば', '土佐弁'], SPEED = ['ゆっくり', 'ふつう', 'はやめ', 'とても速く'];
   const AREAS = [['北海道', 6], ['東北', 5], ['関東', 0], ['中部・北陸', 4], ['関西', 1], ['中国', 3], ['四国', 8], ['九州', 2], ['沖縄', 7]];   // 住んでいる地域 → はじめの方言
   const myHogen = () => { const a = LS.g('hbArea', ''); const f = AREAS.find(x => x[0] === a); return LS.g('hbHogen', f ? f[1] : 0); };
-  const mainSp = () => { const v = LS.g('hbMainSp', 1); return v === 0 || v === 2 ? v : 1; };   /* 12/4 話す速さ：ゆっくり0・ふつう1・はやめ2（リーダーは hbMainSp、メンバーは sp） */
+  const mainSp = () => { const v = LS.g('hbMainSp', 1); return v === 0 || v === 2 || v === 3 ? v : 1; };   /* 12/4 話す速さ：ゆっくり0・ふつう1・はやめ2（リーダーは hbMainSp、メンバーは sp） */
   function spCur() { return curBot ? (curBot.sp == null ? 1 : curBot.sp) : mainSp(); }
   function spDraw() { try { $('spL').textContent = SPEED[spCur()]; } catch (e) {} }
-  function spNext() { const v = [1, 2, 0][spCur()]; if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.sp = v; LS.s('hbBots', B); } curBot.sp = v; } else LS.s('hbMainSp', v); spDraw();
-    if (ws && ready) send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: 'ここから、話す速さを「' + SPEED[v] + '」にする。' + (v === 0 ? 'ゆっくり、区切って話す。' : v === 2 ? 'テンポよく、はやめに話す。間を短く、前おきを言わない。' : 'ふつうの速さで話す。') }] } });
+  function spNext() { const v = [1, 2, 3, 0][spCur()]; if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.sp = v; LS.s('hbBots', B); } curBot.sp = v; } else LS.s('hbMainSp', v); spDraw();
+    if (ws && ready) send({ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: 'ここから、話す速さを「' + SPEED[v] + '」にする。' + (v === 0 ? 'ゆっくり、区切って話す。' : v === 3 ? 'とても速いテンポで話す。早口で、間をほとんどあけず、文を短く切る。前おき・くり返しはしない。' : v === 2 ? 'テンポよく、はやめに話す。間を短く、前おきを言わない。' : 'ふつうの速さで話す。') }] } });
     tip('話す速さ：' + SPEED[v]); }
-  const hogenLine = (ho, sp) => (ho ? '話すときは「' + HOGEN[ho] + '」で、あたたかく自然に（大げさにしない。聞き取りやすく）。' : '') + (sp === 0 ? 'ゆっくり、区切って話す。' : sp === 2 ? 'テンポよく、はやめに話す。間を短く、前おきを言わない。' : '');
+  const hogenLine = (ho, sp) => (ho ? '話すときは「' + HOGEN[ho] + '」で、あたたかく自然に（大げさにしない。聞き取りやすく）。' : '') + (sp === 0 ? 'ゆっくり、区切って話す。' : sp === 3 ? 'とても速いテンポで話す。早口で、間をほとんどあけず、文を短く切る。前おき・くり返しはしない。' : sp === 2 ? 'テンポよく、はやめに話す。間を短く、前おきを言わない。' : '');
   const mk = { s: 0, c: 4, r: 0, g: 0, v: 1, sp: 1, ho: 0 };   // 声はふだん ara（いちばんはじめの声）。えらべば変えられる
   const CO_VOICE = ['luna', 'atlas', 'orion', 'sal', 'rex', 'eve', 'carina', 'leo', 'eve', 'ara', 'liora', 'orion', 'carina'];   // 11/28 色に合わせた声（色を選ぶと、声もその色の声に）
   const VOICES = [['eve', '元気・明るい'], ['ara', 'あたたかい（ハタボーイ）'], ['rex', 'はきはき・仕事向き'], ['sal', 'なめらか・落ちつき'], ['leo', '力強い'], ['liora', 'おだやか・やさしい'], ['carina', 'やわらかい'], ['orion', '深い・落ちつき'], ['luna', 'ふんわり'], ['atlas', 'どっしり']];
