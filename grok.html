@@ -1570,7 +1570,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '71f014dba407';
+  { const HB_BUILD = '1a47f762e937';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1730,7 +1730,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       try { dest = ctx.createMediaStreamDestination(); spk = spk || Object.assign(document.createElement('audio'), { autoplay: true, playsInline: true }); spk.setAttribute('playsinline', ''); spk.srcObject = dest.stream; spk.play().catch(() => {}); } catch (e) { dest = null; }
       await ctx.resume();
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); mic.getAudioTracks().forEach(t => t.enabled = !muted);
-      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, ga: gg ? GA : undefined, tier: TIER(), brain: THINK() === 'N' ? 'off' : '', eng: (engOver.until > Date.now() && ENG() === 'xai' ? engOver.eng : '') || ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || mainVoice(), name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' }) });
+      const r = await fetch(base + '/grok/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, ga: gg ? GA : undefined, sub: subName(), tier: TIER(), brain: THINK() === 'N' ? 'off' : '', eng: (engOver.until > Date.now() && ENG() === 'xai' ? engOver.eng : '') || ENG(), voice: (curBot && (curBot.voice || CO_VOICE[curBot.c])) || mainVoice(), name: $('name').value.trim(), gyo: P.get('gyo') || '', scene: P.get('scene') || '', tone: P.get('tone') || '', msg: P.get('msg') || '' }) });
       const j = await r.json().catch(() => ({}));
       if (j.save) { note(j.error || '節約の声で話します'); try { localStorage.setItem('hbVmode', 'save'); } catch (x) {} vmodeFill(); setTimeout(() => saveStart(), 50); return; }   // 11/29 X か、今日の分を使い切ったら節約の声へ
       if (!r.ok || !j.token) throw new Error(j.error || ('つなげませんでした（' + r.status + '）'));
@@ -1849,12 +1849,12 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       svBusy = true; state('考えています…'); await saveTurn(got); svBusy = false; window.__svLast = Date.now(); if (svOn) { state('節約モードで聞いています'); saveListen(); } };
     try { r.start(); } catch (e) { setTimeout(saveListen, 500); } }
   function saveTurn(t) { return new Promise(async ok => { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null };
-    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t + (ENG() === 'custom' ? '\n（声で話しています。返事を読み上げているあいだは相手が話せないので、1〜2文・40字くらいまでの短い返事にする。言いっぱなしにせず、最後は短い問いかけで相手に話してもらう。シナリオがあるときは、カード1枚分だけ話す。話しことばで）' : '\n（声で話しています。2〜3文で短く、話しことばで）'), talk }).catch(() => ({}));
+    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { sub: subName(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t + (ENG() === 'custom' ? '\n（声で話しています。返事を読み上げているあいだは相手が話せないので、1〜2文・40字くらいまでの短い返事にする。言いっぱなしにせず、最後は短い問いかけで相手に話してもらう。シナリオがあるときは、カード1枚分だけ話す。話しことばで）' : '\n（声で話しています。2〜3文で短く、話しことばで）'), talk }).catch(() => ({}));
     const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
     say(spkName(), a); rows = { me: null, hb: null }; state('話しています…'); speak(a.slice(0, 240), (ENG() === 'custom' || (!curBot && MYV())) ? 'me' : (curBot && curBot.voice) || CO_VOICE[(curBot && curBot.c) || 0] || 'ara', () => ok()); setTimeout(ok, 45000); }); }
 
   async function brainReply(t) { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null }; t = t + await urlCtx(t);
-    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t + (ENG() === 'custom' ? '\n（この返事は声で読み上げる。2文くらいで短く、最後は相手に問いかける）' : ''), talk }).catch(() => ({}));
+    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { sub: subName(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '')) + '）\n' : '') + t + (ENG() === 'custom' ? '\n（この返事は声で読み上げる。2文くらいで短く、最後は相手に問いかける）' : ''), talk }).catch(() => ({}));
     const a = String(j.answer || '').trim(); if (!a) return noteOnce('いま答えられませんでした。少しして、もう一度送ってください');
     say(spkName(), a); rows = { me: null, hb: null }; if (j.sources && j.sources.length) links(j.sources); if (ENG() !== 'text') speak(a.slice(0, 200), (ENG() === 'custom' || (!curBot && MYV())) ? 'me' : (curBot && curBot.voice) || 'ara', () => {}); }
   function noteOnce(t) { const K = [...$('log').children].slice(-4); if (K.some(L => L.classList.contains('brain') && L.textContent === t)) return; note(t); }   // 12/3 2つの知らせが交互に何度も並ばないように、直近の4つを見る
@@ -1910,6 +1910,8 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   /* 11/30 左上のハタボ：どれも選んでいない最初の状態にもどす（開いている人・グループ・シート・パネルを閉じる） */
   /* 12/4 愛棒軸：左の列で愛棒を1回押すと、トーク一覧の「送った愛棒」と、その愛棒を送ってつながった人を、その愛棒の分にしぼる（もとからの友だち・グループはいつも出す）。
      もう一度押すと育てる。左上のロゴ（ホーム）は、しぼりこみなし・右はフィード。フィードはホームだけ */
+  /* 12/4 マスター（社長）はトーク一覧を全部。部下の愛棒は、その部下の分だけ。部下のまとめも部下ごと（マスターには全部） */
+  const subName = () => { try { return curBot && !curBot.off && !curBot.temp ? curBot.name : ''; } catch (e) { return ''; } };
   let AX = ''; const axName = () => AX === 'main' ? (aiboName || 'ハタボーイ') : AX;
   function axSet(v) { if (AX === v) return; AX = v; setTimeout(() => { try { mStrip(); } catch (e) {} }, 0); document.body.classList.toggle('axhome', !AX); try { $('tlAxis').hidden = !AX; $('tlAxisN').textContent = axName() + ' の分だけ'; } catch (e) {}
     try { giftsAt = 0; giftsDraw(true); } catch (e) {} try { peopleRows(); } catch (e) {} if (AX && sideMode === 'feed' && wide()) try { sideShow('aibo'); } catch (e) {} try { if ($('artBody').dataset.id === 'folder') { const keep = sideMode; artFolder(); if (keep !== 'panel') sideShow(keep); } } catch (e) {} }
@@ -1925,7 +1927,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
       if (AX === v) e.click(); else { axSet(v); try { tab('talk'); } catch (x) {} } setTimeout(mStrip, 50); });
     document.body.classList.add('hasms'); }
   setTimeout(mStrip, 700); addEventListener('resize', () => { try { mStrip(); } catch (e) {} }); try { new MutationObserver(() => { try { mStrip(); } catch (e) {} }).observe($('railBots'), { childList: true }); } catch (e) {}
-  const axOk = nm => !AX || String(nm || '') === axName();
+  const axOk = nm => !AX || AX === 'main' || String(nm || '') === axName();
   function homeReset() { try { if (document.body.classList.contains('pnlov')) $('artClose').click(); } catch (e) {}
     document.querySelectorAll('.sheet:not([hidden])').forEach(x => x.hidden = true); try { clearInterval(dmTimer); } catch (e) {} dmWith = ''; dmName = '';
     try { subSet('aibo'); } catch (e) {} try { tlCurSync(); } catch (e) {} try { axSet(''); } catch (e) {} try { if (curBot) { logSwap(null); curBot = null; setPartner(mainFace(), ''); sendRole(); } } catch (e) {}   /* 12/4 ホームから Chat にすべったら、マスター（自分の愛棒）。前に選んでいた分身などのままにしない */ try { if (wide()) sideShow('feed'); } catch (e) {} try { tab('talk'); } catch (e) {} }   // 12/4 ホームは、しぼりこみなし・右はフィード
@@ -2988,7 +2990,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
     const tx = $('artTx'); if (tx) tx.oninput = () => { const A = LS.g('hbArts', []), y = A.find(z => z.id === id); if (y) { y.text = tx.value; LS.s('hbArts', A); } };
     if ($('artCopy')) $('artCopy').onclick = () => { try { navigator.clipboard.writeText($('artTx').value); $('artCopy').textContent = 'コピーしました'; } catch (e) {} };
     if ($('artSend')) $('artSend').onclick = () => { const t = $('artTx').value.trim(); if (!t) return; if (dmWith !== x.to) openDm(x.to, x.toName || ''); setTimeout(() => dmLoad(t, true), dmWith === x.to ? 0 : 600); sideShow('aibo'); };
-    if ($('artToHb')) $('artToHb').onclick = () => { const t = $('artTx').value.trim(); if (!t) return; toHataboy(); setTimeout(() => { meRow('<span class="fchip">📝 ' + esc(x.title) + '</span>'); const q = '（' + x.src + 'のメモです。覚えておいて、あとで聞かれたら使って。ひとことだけ「受けとりました」と言って）\n' + t; if (ws && ready) tellAibo(q); else api('/grok/brain', { question: q, talk: '' }).then(j => { if (j && j.answer) { say(spkName(), String(j.answer).trim()); rows = { me: null, hb: null }; } }).catch(() => {}); }, 100); };
+    if ($('artToHb')) $('artToHb').onclick = () => { const t = $('artTx').value.trim(); if (!t) return; toHataboy(); setTimeout(() => { meRow('<span class="fchip">📝 ' + esc(x.title) + '</span>'); const q = '（' + x.src + 'のメモです。覚えておいて、あとで聞かれたら使って。ひとことだけ「受けとりました」と言って）\n' + t; if (ws && ready) tellAibo(q); else api('/grok/brain', { sub: subName(), question: q, talk: '' }).then(j => { if (j && j.answer) { say(spkName(), String(j.answer).trim()); rows = { me: null, hb: null }; } }).catch(() => {}); }, 100); };
     $('artDel').onclick = () => { LS.s('hbArts', LS.g('hbArts', []).filter(z => z.id !== id)); artFolder(); }; }
   /* 12/3 右の列のパネルに出したもの（送った愛棒の記録・スレッドなど）は、開いたときのトークのもの。トークを変えたら、ほかのトークの中身を残さない */
   try { new MutationObserver(() => { const b = $('artBody'); if (b.dataset.id && b.dataset.id !== 'folder' && !b.dataset.room) b.dataset.room = (() => { try { return document.body.classList.contains('dmon') && dmWith ? dmWith : 'aibo'; } catch (e) { return 'aibo'; } })(); }).observe($('artBody'), { attributes: true, attributeFilter: ['data-id'] }); } catch (e) {}
@@ -3006,7 +3008,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   // トークの返信の下書き：右に開いて、直してから送る（前の「下書き」タブの代わり）
   $('dmDraftBtn').onclick = async () => { const B = $('dmDraftBtn'); B.classList.add('on'); B.disabled = true;
     const talk = dmMsgs.slice(-20).map(m => (m.mine ? 'わたし' : dmName + 'さん') + '：' + m.text).join('\n');
-    const j = await api('/grok/brain', { question: dmName + 'さんへの返信の下書きを1つ。トークで送る短い文面だけを書く（説明や前おきはなし）', talk }).catch(() => ({}));
+    const j = await api('/grok/brain', { sub: subName(), question: dmName + 'さんへの返信の下書きを1つ。トークで送る短い文面だけを書く（説明や前おきはなし）', talk }).catch(() => ({}));
     B.classList.remove('on'); B.disabled = false; if (!j.answer) { note2('下書きを作れませんでした'); return; }
     const x = artSave({ kind: 'draft', title: dmName + 'さんへの返信', text: j.answer, to: dmWith, toName: dmName, src: dmName + 'さんとのトーク' }); artCard(x, $('dmLog')); };
   $('pOut').onclick = outOpen; $('outGo').onclick = outNow;
@@ -3827,7 +3829,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   new MutationObserver(dcSync).observe($('dmSheet'), { attributes: true, attributeFilter: ['hidden'] }); addEventListener('resize', dcSync);
   async function dcAsk(q, label) { const L = $('dcLog'), key = dcKey(), ap = dcRow(label || q, '考えています…'); L.scrollTop = L.scrollHeight;
     const talk = dmMsgs.slice(-20).map(m => (m.mine ? 'わたし' : dmName + 'さん') + '：' + m.text).join('\n');
-    const j = await api('/grok/brain', { question: '（' + dmName + 'さんとのトークを見ながら、わたしが自分の愛棒に相談している。相手には見えない）' + q, talk }).catch(() => ({}));
+    const j = await api('/grok/brain', { sub: subName(), question: '（' + dmName + 'さんとのトークを見ながら、わたしが自分の愛棒に相談している。相手には見えない）' + q, talk }).catch(() => ({}));
     const a = j.answer || '答えられませんでした。'; if (key !== dcKey()) { LS.s(key, LS.g(key, []).concat({ q: label || q, a, at: Date.now() }).slice(-40)); return; }   // とちゅうでトークをかえたら、元の人のスレッドに残す
     ap.remove(); L.lastChild && L.lastChild.className === 'q' && L.lastChild.remove(); dcRow(label || q, a); if (j.answer) LS.s(key, LS.g(key, []).concat({ q: label || q, a, at: Date.now() }).slice(-40));   // その人のスレッドとして、この端末に残す（40こまで）
     L.scrollTop = L.scrollHeight; }
@@ -3836,7 +3838,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   $('dmMake').onclick = async () => {
     $('dmMake').disabled = true; $('dmDraftTxt').value = '愛棒が考えています…';
     const talk = dmMsgs.slice(-20).map(m => (m.mine ? 'わたし' : dmName + 'さん') + '：' + m.text).join('\n');
-    const j = await api('/grok/brain', { question: dmName + 'さんへの返信の下書きを1つ。トークで送る短い文面だけを書く（説明や前おきはなし）', talk }).catch(() => ({}));
+    const j = await api('/grok/brain', { sub: subName(), question: dmName + 'さんへの返信の下書きを1つ。トークで送る短い文面だけを書く（説明や前おきはなし）', talk }).catch(() => ({}));
     $('dmMake').disabled = false; $('dmDraftTxt').value = j.answer || '下書きを作れませんでした。';
   };
   $('dmDraftSend').onclick = () => { const t = $('dmDraftTxt').value.trim(); if (!t) return; $('dmDraftTxt').value = ''; dmTab('talk'); dmLoad(t, true); };
