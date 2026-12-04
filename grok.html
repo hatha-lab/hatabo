@@ -1572,7 +1572,7 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '1db3db1c9c54';
+  { const HB_BUILD = '203a823793db';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2253,7 +2253,15 @@ body.dmgroup #dmSeg .dsaibot{display:none !important}
 
   // 右上の電話：愛棒と声で話す（話しはじめる／終わる と同じ）
   // ガチャ（検証用・1日1回・課金なし）
-  const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
+  const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); if (k === 'hbBots' && !botsSync.pull) botsSync.push(); return true; } catch (e) { return false; } } };
+  /* 12/4 リーダー・メンバーの愛棒をサーバーにも：変えたら少しおいて送る。開いたら、新しいほうに合わせる（どの端末でも同じ並び） */
+  const botsSync = { pull: false, t: 0,
+    push() { try { localStorage.setItem('hbBotsAt', JSON.stringify(Date.now())); } catch (e) {} clearTimeout(this.t); this.t = setTimeout(() => { api('/grok/bots', { bots: LS.g('hbBots', []) }).then(r => { if (r && r.at) try { localStorage.setItem('hbBotsAt', JSON.stringify(r.at)); localStorage.setItem('hbBotsSv', '1'); } catch (e) {} }).catch(() => {}); }, 1500); },
+    async load() { const r = await api('/grok/bots', {}).catch(() => null); if (!r || !Array.isArray(r.bots)) return; const L = LS.g('hbBots', []), lat = LS.g('hbBotsAt', 0), sv = LS.g('hbBotsSv', 0);
+      if (r.at && (r.at > lat || !sv)) { let N = r.bots; if (!sv) { const seen = new Set(N.map(b => b.name)); N = N.concat(L.filter(b => !seen.has(b.name))); }   /* はじめてこの端末でそろえるときは、この端末だけの愛棒も足す */
+        this.pull = true; LS.s('hbBots', N); this.pull = false; try { localStorage.setItem('hbBotsAt', JSON.stringify(r.at)); localStorage.setItem('hbBotsSv', '1'); } catch (e) {} if (N.length !== r.bots.length) this.push(); try { railBots(); mStrip(); } catch (e) {} }
+      else if (L.length && (!r.at || lat > r.at)) this.push(); } };
+  setTimeout(() => { botsSync.load(); }, 1800); document.addEventListener('visibilitychange', () => { if (!document.hidden) botsSync.load(); });
   const today = () => new Date().toLocaleDateString('ja-JP');
   const GP = [['キャラ', 5, ['金のマント', '星の王冠', '夜空のスカーフ']], ['限定スタンプ', 25, ['ありがとう', 'よろしく', 'ナイス']], ['ありがとうポイント', 70, ['5pt', '10pt', '20pt']]];
   // はじけるしかけ（はじめのガチャ）：光のつぶが外へ飛ぶ
