@@ -1632,7 +1632,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'ab227102cebc';
+  { const HB_BUILD = '67c26d34d4d2';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1805,7 +1805,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
       note('エラー：' + em); return; }
   }
   let openNg = null; const engOver = { eng: '', until: 0 };   // 12/3 プレミアム（xAI）につながらないときは、10分だけスタンダード（Gemini）で話す
-  async function start() {
+  async function start() { if (svOn) saveStop();   // 12/5 ライトで聞いているまま、プレミアムなどを始めると、両方が話していた
     const gg = !!GA && !WT;   // 11/29 送られた愛棒（ログインなし）：ログインも呼び名もいらない（サーバーが別の呼び名をつける）
     key = tok || WT ? '' : $('key').value.trim(); if (!key && !tok && !WT && !gg) { state('先にGoogleでログインしてください'); return; }
     if (!gg && !$('name').value.trim()) { state('先に、名前を決めてください'); try { LS.g('hbCallName', '') ? $('pEdit').click() : obStart(); } catch (e) {} return; }   // 名前の欄はかくれているので、スレッドで愛棒が聞く
@@ -1935,20 +1935,25 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   setTimeout(vmodeFill, 0);
   let svOn = false, svRec = null, svBusy = false;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  function saveStart() { if (!SR) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
+  function saveStart() { if (ws) { try { stop(); } catch (e) {} } if (!SR) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
     if (!(GA && !WT) && !$('name').value.trim()) { state('先に、名前を決めてください'); try { LS.g('hbCallName', '') ? $('pEdit').click() : obStart(); } catch (e) {} return; }
     svOn = true; window.__svLast = Date.now(); sayUnlock(); $('talk').classList.add('on'); try { $('talkL').textContent = 'おわる'; } catch (e) {} state('聞いています'); orbSync(); saveListen(); }
   function saveStop() { try { svCutBtn(0); } catch (e) {} if (minFrom >= 0 && svOn) setTimeout(svMinutesDone, 0); svOn = false; svBusy = false; svGen++; try { svRec && svRec.abort(); } catch (e) {} svRec = null; sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); }
-  function saveListen() { if (!svOn || svBusy) return; const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1; let got = '';
-    r.onresult = e => { got = Array.from(e.results).map(x => x[0].transcript).join('').trim(); };
+  function saveListen() { if (!svOn || svBusy) return; const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = true; r.maxAlternatives = 1; let got = '';   // 12/5 ずっと開けたまま聞く（話がないたびに開け直すと、スマホが「ピコッ」と鳴っていた）
+    r.onresult = e => { got = Array.from(e.results).filter(x => x.isFinal).map(x => x[0].transcript).join('').trim(); if (got) { try { r.stop(); } catch (x) {} } };
     r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { noteOnce('マイクが使えません。ブラウザの設定でマイクを許可してください'); saveStop(); } };
-    r.onend = async () => { svRec = null; if (!svOn) return; if (!got) { if (minFrom < 0 && MICOFF() === '15' && Date.now() - (window.__svLast || 0) > 15000) { saveStop(); return tip('15秒なにも話がなかったので、マイクを切りました'); } return setTimeout(saveListen, 250); } window.__svLast = Date.now();   // 12/3 節約モードも、15秒なにも話さなければ切る
+    r.onend = async () => { svRec = null; if (!svOn) return; if (!got) { if (minFrom < 0 && MICOFF() === '15' && Date.now() - (window.__svLast || 0) > 15000) { saveStop(); return tip('15秒なにも話がなかったので、マイクを切りました'); } return setTimeout(saveListen, 600); } window.__svLast = Date.now();   // 12/3 節約モードも、15秒なにも話さなければ切る
       if (minFrom < 0 && SV_MIN_ON.test(got)) { minFrom = all.length; note('（議事録をとっています。答えずに聞きつづけます。「まとめて」か「おわる」で議事録にします）'); try { grow(); } catch (e) {} return setTimeout(saveListen, 150); }
       if (minFrom >= 0) { if (SV_MIN_OFF.test(got)) { svBusy = true; await svMinutesDone(); svBusy = false; return svOn && setTimeout(saveListen, 150); } rows = { me: null, hb: null }; say('会議', got); rows = { me: null, hb: null }; return setTimeout(saveListen, 150); }   // 12/5 議事録のあいだは、答えずに記録だけ
       svBusy = true; state('考えています…'); let nx = await saveTurn(got); while (nx && svOn) { window.__svLast = Date.now(); state('考えています…'); nx = await saveTurn(nx); } svBusy = false; /* 12/5 割りこまれたら、その言葉にそのまま答える */ window.__svLast = Date.now(); if (svOn) { state('聞いています'); saveListen(); } };
     try { r.start(); } catch (e) { setTimeout(saveListen, 500); } }
   /* 12/5 ライトの読み上げの声：毎回いまの設定から選ぶので、話している途中に「育てる」で声を変えても、次の返事からその声になる。ハタボーイは選んだ声（前は色の声 luna のままだった） */
   function svVoice() { return (ENG() === 'custom' || (!curBot && MYV())) ? 'me' : curBot ? (curBot.voice || CO_VOICE[curBot.c || 0] || 'ara') : mainVoice(); }
+  /* 12/5 話している途中にプランを変えたとき：ライト⇔リアルタイムをまたぐなら、いまのほうを止めて、新しいほうで話しはじめる */
+  function planRestart() { const sv = VMODE() === 'save';
+    if (svOn && !sv) { saveStop(); if (!starting && ENG() !== 'text') { starting = true; start().finally(() => { starting = false; }); } return; }
+    if (ws && sv) { try { stop(); } catch (e) {} setTimeout(() => { if (!svOn) saveStart(); }, 400); return; }
+    liveReapply(); }
   let svGen = 0;   // 12/4 節約の会話の回。おわったあとに届いた答えは、読み上げない（「切れたのに、まだ話している」をなくす）
   function saveTurn(t) { const g = svGen; return new Promise(async ok => { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null };
     const vv = svVoice();
@@ -1968,14 +1973,14 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   // 12/5 ライトでも割りこめる：読み上げのあいだも聞いておき、人の声が入ったら読み上げを止めて、その言葉を次の問いにする。
   //   愛棒が自分の声を拾っても、読み上げている文と同じ言葉なら「自分の声」として消す（svEcho）
   function svEcho(t, a) { const n = x => String(x || '').replace(/[\s、。，．,.!?！？「」『』（）()…ー〜・:：]/g, '').toLowerCase(); t = n(t); a = n(a); if (t.length < 3) return true; let h = 0, k = 0; for (let i = 0; i < t.length - 1; i++) { k++; if (a.includes(t.slice(i, i + 2))) h++; } return h / Math.max(k, 1) >= 0.5; }
-  function svBarge(a, g, end) { if (!SR || LS.g('hbBarge', 1) === 0) return null; const o = { cut: false, heard: '', dead: false, r: null, abort() { this.dead = true; try { this.r && this.r.abort(); } catch (e) {} } };
+  function svBarge(a, g, end) { if (!SR || LS.g('hbBarge', 1) === 0) return null; const o = { cut: false, heard: '', dead: false, n: 0, r: null, abort() { this.dead = true; try { this.r && this.r.abort(); } catch (e) {} } };
     const go = () => { if (o.dead || g !== svGen || !svOn) return; const r = new SR(); o.r = r; r.lang = 'ja-JP'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
       r.onresult = e => { let all = '', fx = ''; for (const x of e.results) { all += x[0].transcript; if (x.isFinal) fx += x[0].transcript; }
         const stopW = SV_STOP.test(all) && !SV_STOP.test(a);   // 止める言葉は、読み上げと似ていても必ず止める
         if (!o.cut && (stopW || !svEcho(all, a))) { o.cut = true; sayStop(); svCutBtn(0); state('聞いています'); }
         if (o.cut && fx.trim() && (SV_STOP.test(fx) || !svEcho(fx, a))) { o.heard = SV_STOP_ONLY.test(fx.replace(/[\s、。,.!?！？]/g, '')) ? '' : fx.trim(); try { r.stop(); } catch (x) {} } };
       r.onerror = () => {};
-      r.onend = () => { o.r = null; if (o.dead) return; if (o.cut) return end(o.heard); setTimeout(go, 200); };
+      r.onend = () => { o.r = null; if (o.dead) return; if (o.cut) return end(o.heard); if (++o.n <= 1) setTimeout(go, 300); };   // 読み上げ中に開け直すのは1回まで（ピコピコ鳴らないように）
       try { r.start(); } catch (e) { setTimeout(go, 400); } };
     svCutBtn(1, () => { o.cut = true; sayStop(); svCutBtn(0); end(''); }); setTimeout(go, 400); return o; }
   // 12/5 止める言葉（「待って」「ストップ」「違う違う」など）。これだけなら答えずに聞きなおす。iPhone などで声の割りこみが効かないときのために、押せば止まるボタンも出す
@@ -3797,7 +3802,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
     const R = px ? '<div class="mmR"><button type="button" class="mmB" data-back="1">‹ プラン</button><p><b>' + u[0] + '</b> の声<small>' + u[2] + '</small></p><div class="mmVs">' + VOICES.map(v => '<button type="button" class="mmV' + (v[0] === vc ? ' on' : '') + '" data-vo="' + v[0] + '"><b>' + v[0].charAt(0).toUpperCase() + v[0].slice(1) + '</b><i>' + esc(v[1].replace(/（.*?）/, '')) + '</i></button>').join('') + '</div>'
       + '</div>' : '';
     m.innerHTML = '<div class="mm2">' + L + R + '</div>'; m.classList.toggle('mmSub', !wideM && !!mmSel); m.classList.toggle('mmWide', wideM);
-    const mmApply = (k, v) => { const x = PLANS.find(y => y[0] === k); if (!x) return; try { cfgSet('hbVoiceEng', x[3]); cfgSet('hbVmode', x[4]); cfgSet('grokTier', x[5]); } catch (y) {} if (v) voiceSet(v); try { tierFill(); engFill(); vmodeFill(); } catch (y) {} mChipFill(); mMenuDraw(m); try { gvDraw(); } catch (y) {} liveReapply();
+    const mmApply = (k, v) => { const x = PLANS.find(y => y[0] === k); if (!x) return; try { cfgSet('hbVoiceEng', x[3]); cfgSet('hbVmode', x[4]); cfgSet('grokTier', x[5]); } catch (y) {} if (v) voiceSet(v); try { tierFill(); engFill(); vmodeFill(); } catch (y) {} mChipFill(); mMenuDraw(m); try { gvDraw(); } catch (y) {} planRestart();
       if (v) speak(GV_SAMPLE, v, () => {}, '', x[3] === 'openai' ? 'openai' : 'xai');
       tip((PLAN_UI[k] || [x[1]])[0] + (v ? '・' + v.charAt(0).toUpperCase() + v.slice(1) : '') + ' にしました'); };
     requestAnimationFrame(() => { try { if (!m.isConnected) return; const r = m.getBoundingClientRect(); if (r.left < 8) { m.style.right = 'auto'; m.style.left = '8px'; } else if (r.right > innerWidth - 8) { m.style.left = 'auto'; m.style.right = '8px'; } } catch (e) {} });   // はみ出さないように
