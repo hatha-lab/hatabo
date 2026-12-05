@@ -1636,7 +1636,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '8fdcbc9cfb6d';
+  { const HB_BUILD = '9d0cffda72db';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1931,7 +1931,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   /* 12/5 送った愛棒の画面（?a=）では、その愛棒のプランをまだ決めていなければライト（ハタボのいつものプラン）。前は何も決めていないとプレミアムになり、表示もプレミアムだった */
   const GIFT_VIEW = (() => { try { const u = new URLSearchParams(location.search); return !!u.get('a') && !u.get('f'); } catch (e) { return false; } })(), LITE_DEF = { hbVoiceEng: 'xai', hbVmode: 'save', grokTier: 'X' };
   function cfgGet(k) { try { const m = JSON.parse(localStorage.getItem('hbPlanBy') || '{}')[cfgKey()]; if (m && m[k] != null) return m[k]; } catch (e) {} if (GIFT_VIEW && LITE_DEF[k]) return LITE_DEF[k]; return localStorage.getItem(k); }
-  function cfgSet(k, v) { localStorage.setItem(k, v); try { const all = JSON.parse(localStorage.getItem('hbPlanBy') || '{}'), c = cfgKey(); all[c] = Object.assign({}, all[c], { [k]: v }); localStorage.setItem('hbPlanBy', JSON.stringify(all)); } catch (e) {} }
+  function cfgSet(k, v) { localStorage.setItem(k, v); try { const all = JSON.parse(localStorage.getItem('hbPlanBy') || '{}'), c = cfgKey(); all[c] = Object.assign({}, all[c], { [k]: v }); localStorage.setItem('hbPlanBy', JSON.stringify(all)); } catch (e) {} try { botsSync.push(); } catch (e) {} }
   const VMODE = () => { try { if (ENG() === 'custom') return 'save'; return cfgGet('hbVmode') || 'live'; } catch (e) { return 'live'; } };   // カスタム（自分の声）は、端末で聞きとって自分の声で読み上げる形
   /* 12/3 話している途中で、考える（X・G・Z）や声をかえたら、その場でつなぎ直して、すぐにいまの設定にする（前は「次に話しはじめたときから」） */
   let reAt = 0, reKeep = null; function liveReapply() { if (!ws || Date.now() - reAt < 1500) return; reAt = Date.now(); reKeep = turns.slice(-12); try { stop(); } catch (e) {}   /* 12/5 つなぎ直しても、ここまでの会話を持っていく */ if (ENG() === 'text') return tip('文字だけにしました。文字で話せます');
@@ -2454,7 +2454,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
 
   // 右上の電話：愛棒と声で話す（話しはじめる／終わる と同じ）
   // ガチャ（検証用・1日1回・課金なし）
-  const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); if (k === 'hbBots' && !botsSync.pull) botsSync.push(); return true; } catch (e) { return false; } } };
+  const LS = { g(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, s(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); if ((k === 'hbBots' || LEAD_KEYS.includes(k)) && !botsSync.pull) botsSync.push(); return true; } catch (e) { return false; } } };
   /* 12/4 ワークスペースの切りかえ（左下）：自分 ⇄ 招かれているワークスペース。切りかえると、その人が見てよい愛棒だけを左に並べる（自分の愛棒はしまっておいて、もどすと元どおり） */
   const curWs = () => LS.g('hbWs', null);
   function wsSwOpen() { openSheet('wsSheet'); const cw = curWs();
@@ -2495,9 +2495,15 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   const cfgCall = P => String((P && P.you) || '').trim() || '*';
   function cfgReset() { mk.P = null; try { $('mkCfgN').textContent = 'ほかの AI が作った設定ファイルを1つ入れると、名前と話し方が入ります'; } catch (e) {} }
   /* 12/4 リーダー・メンバーの愛棒をサーバーにも：変えたら少しおいて送る。開いたら、新しいほうに合わせる（どの端末でも同じ並び） */
+  /* 12/5 リーダーの見た目・基本設定・声・速さ・プラン（愛棒ごと）も、愛棒の並びといっしょにサーバーへ。どの端末で入っても同じ中身にする */
+  const LEAD_KEYS = ['hbMainLook', 'hbMainGift', 'hbMainPmcp', 'hbMainPgcal', 'hbMainVoice', 'hbMainSp', 'hbMainCall', 'hbPlanBy'];
+  const leadGet = () => { const o = {}; LEAD_KEYS.forEach(k => { const v = localStorage.getItem(k); if (v != null) o[k] = v; }); return o; };
+  /* 写真が大きいと、まとめて送ったときにサーバーに断られて（900KBまで）、ほかの端末にそろわなかった。送る分だけ小さくする */
+  const imgSm = new Map(); async function imgSmall(u) { if (typeof u !== 'string' || !u.startsWith('data:image') || u.length < 90000) return u; if (imgSm.has(u)) return imgSm.get(u); const r = await new Promise(ok => { const im = new Image(); im.onload = () => { try { const k = Math.min(1, 320 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); let q = .82, d = c.toDataURL('image/jpeg', q); while (d.length > 90000 && q > .4) { q -= .12; d = c.toDataURL('image/jpeg', q); } ok(d); } catch (e) { ok(u); } }; im.onerror = () => ok(u); im.src = u; }); imgSm.set(u, r); return r; }
   const botsSync = { pull: false, t: 0,
-    push() { if (LS.g('hbWs', null)) return; try { localStorage.setItem('hbBotsAt', JSON.stringify(Date.now())); } catch (e) {} clearTimeout(this.t); this.t = setTimeout(() => { api('/grok/bots', { bots: LS.g('hbBots', []), leadMcp: LS.g('hbMainPmcp', 0) ? 1 : 0, leadDesc: (() => { try { return (JSON.parse(LS.g('hbMainGift', '') || '{}').desc || '').slice(0, 1200); } catch (e) { return ''; } })() }).then(r => { if (r && r.at) try { localStorage.setItem('hbBotsAt', JSON.stringify(r.at)); localStorage.setItem('hbBotsSv', '1'); } catch (e) {} }).catch(() => {}); }, 1500); },
+    push() { if (LS.g('hbWs', null)) return; try { localStorage.setItem('hbBotsAt', JSON.stringify(Date.now())); } catch (e) {} clearTimeout(this.t); this.t = setTimeout(async () => { const BB = await Promise.all(LS.g('hbBots', []).map(async b => b && b.img ? Object.assign({}, b, { img: await imgSmall(b.img) }) : b)); let LL = leadGet(); try { const lk = JSON.parse(LL.hbMainLook || 'null'); if (lk && lk.img) { lk.img = await imgSmall(lk.img); LL.hbMainLook = JSON.stringify(lk); } } catch (e) {} api('/grok/bots', { bots: BB, lead: LL, leadMcp: LS.g('hbMainPmcp', 0) ? 1 : 0, leadDesc: (() => { try { return (JSON.parse(LS.g('hbMainGift', '') || '{}').desc || '').slice(0, 1200); } catch (e) { return ''; } })() }).then(r => { if (r && r.error) noteOnce('愛棒の設定を、ほかの端末にそろえられませんでした：' + r.error); if (r && r.at) try { localStorage.setItem('hbBotsAt', JSON.stringify(r.at)); localStorage.setItem('hbBotsSv', '1'); } catch (e) {} }).catch(() => {}); }, 1500); },
     async load() { if (LS.g('hbWs', null)) return; const r = await api('/grok/bots', {}).catch(() => null); if (!r || !Array.isArray(r.bots)) return; const L = LS.g('hbBots', []), lat = LS.g('hbBotsAt', 0), sv = LS.g('hbBotsSv', 0);
+      if (r.lead && r.leadAt && (r.leadAt > lat || !sv)) { let ch = false; this.pull = true; for (const [k, v] of Object.entries(r.lead)) { if (!LEAD_KEYS.includes(k) || typeof v !== 'string') continue; if (k === 'hbMainLook') { try { const a = JSON.parse(localStorage.getItem(k) || 'null'), b = JSON.parse(v); if (a && a.img && b && b.img && b.img.length < a.img.length && a.name === b.name) continue; } catch (e) {} } if (localStorage.getItem(k) !== v) { localStorage.setItem(k, v); ch = true; } } this.pull = false; if (ch) { try { if (sv) localStorage.setItem('hbBotsAt', JSON.stringify(r.leadAt)); } catch (e) {} return location.reload(); } }   /* ほかの端末で変えたリーダーの設定を取りこむ（変わったら1回だけ読みなおす） */
       if (r.at && (r.at > lat || !sv)) { let N = r.bots; if (!sv) { const seen = new Set(N.map(b => b.name)); N = N.concat(L.filter(b => !seen.has(b.name))); }   /* はじめてこの端末でそろえるときは、この端末だけの愛棒も足す */
         this.pull = true; LS.s('hbBots', N); this.pull = false; try { localStorage.setItem('hbBotsAt', JSON.stringify(r.at)); localStorage.setItem('hbBotsSv', '1'); } catch (e) {} if (N.length !== r.bots.length) this.push(); try { railBots(); mStrip(); } catch (e) {} }
       else if (L.length && (!r.at || lat > r.at)) this.push(); } };
