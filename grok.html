@@ -127,6 +127,10 @@ body.gonly #hdr .logo,body.gonly #roomBack{visibility:hidden !important;pointer-
 #sideAibo{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow-y:auto}@media (min-width:900px){#pane-pnl{display:none !important}}#sideAibo[hidden],#sidePanel[hidden]{display:none}
 #sidePanel{flex:1;min-height:0;overflow-y:auto}
 #sideAibo .ring{width:min(62vw,240px)}
+@media (max-width:899px){   /* 12/5 スマホの愛棒の画面：下の話すボタンが切れないように、顔の下からボタンまでを詰める */
+  #sideAibo .ring{width:min(62vw,240px,26dvh)} #sideAibo #aname{margin-top:8px} #sideAibo .grow:empty{display:none}
+  #sideAibo .ctrls{margin:8px 0 calc(8px + env(safe-area-inset-bottom));gap:4px 14px} #sideAibo .ctrls #talk{margin-top:0}
+  #talk .c svg{width:34px;height:34px;position:relative;z-index:2;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))} }
 @media (min-width:900px){ #pane-side{border-left:1px solid var(--line)} body.nS #pane-chat #cTabs{display:flex !important;margin:0 auto 8px} body:not(.nC):not(.dmon) #sideTabs [data-cs=thread]{display:none} body.dmon #sideTabs [data-cs=aibo]{display:none} #sideTabs{width:min(240px,80%) !important} }
 @media (min-width:900px){ body.nC #sideTabs{width:min(380px,92%) !important} body.sfeed #pane-side{display:none !important} body:not(.sfeed) #pane-feed{display:none !important} #pane-feed #sideTabs{margin:0 auto 8px;display:flex} #pane-feed{border-left:1px solid var(--line)} }
 @media (max-width:899px){ .csub [data-cs=feed]{display:none} #sideAibo .bnr{display:none} }
@@ -1283,7 +1287,7 @@ html.light #tmap{background:radial-gradient(circle at 50% 50%,rgba(59,108,246,.1
       <button class="cb" id="spBtn" type="button" title="話す速さ（押すたびに切りかえ）"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></svg></span><span id="spL">ふつう</span><i class="cbsub">速さ</i></button>
       <button class="cb" id="capBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/></svg></span>字幕</button>
       <button class="cb" id="toTalk" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>記録</button>
-      <button class="cb" id="talk" type="button" aria-label="話す"><span class="c"><i></i><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span><span id="talkL">話しはじめる</span></button>
+      <button class="cb" id="talk" type="button" aria-label="話す"><span class="c"><i></i><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5"/></svg></span><span id="talkL">話しはじめる</span></button>
     </div>
     <div class="setup" id="setup">
       <p class="wel">HATHABOへようこそ</p>
@@ -1642,7 +1646,7 @@ html.light #tmap{background:radial-gradient(circle at 50% 50%,rgba(59,108,246,.1
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '47e6c13cc292';
+  { const HB_BUILD = '6cf5b72b16c3';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
