@@ -1625,7 +1625,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '0cd5b90632ee';
+  { const HB_BUILD = '9a777608a825';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1949,8 +1949,8 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
     const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { sub: subName(), cal: calFlag(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '') + '。役割の外のことでも、表や覚えたことでわかるなら答える。「ハタボーイ」という名前は出さない。無理なときは「管理者の方に確かめてください」') + '）\n' : '') + t + (ENG() === 'custom' ? '\n（声で話しています。返事を読み上げているあいだは相手が話せないので、1〜2文・40字くらいまでの短い返事にする。言いっぱなしにせず、最後は短い問いかけで相手に話してもらう。シナリオがあるときは、カード1枚分だけ話す。話しことばで）' : '\n（声で話しています。2〜3文で短く、話しことばで。ハキハキ言い切る：結論を先に、前おき・「えっと」・くり返しは言わない、語尾はあいまいにしない。句読点をきちんと打つ：1文は30字くらいまで、意味の切れ目に「、」、文の終わりに「。」。箇条書き・記号・URLは声では読まない）'), talk }).catch(() => ({}));
     clearTimeout(preT);
     const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
-    if (g !== svGen || !svOn) { say(spkName(), a); rows = { me: null, hb: null }; return ok(); }   // 12/4 待っているあいだに「おわる」を押した：答えは文字で残して、声にはしない
-    say(spkName(), a); rows = { me: null, hb: null }; state('話しています…（話しかけると止まります）');
+    if (g !== svGen || !svOn) { say(spkName(), a); rows = { me: null, hb: null }; if (j.sources && j.sources.length) links(j.sources); return ok(); }   // 12/4 待っているあいだに「おわる」を押した：答えは文字で残して、声にはしない
+    say(spkName(), a); rows = { me: null, hb: null }; if (j.sources && j.sources.length) links(j.sources); state('話しています…（話しかけると止まります）');   // 12/5 ライトの声でも、調べたページ・地図のリンクを画面に出す（文字のときだけ出していた）
     let fin = false, br = null; const end = h => { if (fin) return; fin = true; svCutBtn(0); try { br && br.abort(); } catch (e) {} ok(h || ''); };
     speak(a.slice(0, 240), (ENG() === 'custom' || (!curBot && MYV())) ? 'me' : (curBot && curBot.voice) || CO_VOICE[(curBot && curBot.c) || 0] || 'ara', () => { if (!br || !br.cut) end(); }); setTimeout(() => { if (!br || !br.cut) end(); }, 45000); setTimeout(() => end(br && br.heard), 70000);
     br = svBarge(a, g, end); }); }
