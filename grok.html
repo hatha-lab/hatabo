@@ -515,6 +515,9 @@ body.offi #log .row.hb::before{background:#fff url(hathabo-emblem-w.webp) center
 #feed .post .ph small{color:#ddd}
 #feed .post .pt{position:absolute;left:0;right:64px;bottom:14px;z-index:2;margin:0;padding:0 14px !important;color:#fff;font-size:14px;line-height:1.55;max-height:3.1em;overflow:hidden;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #feed .post .pa{position:absolute;right:8px;bottom:70px;z-index:3;flex-direction:column;gap:18px;padding:0}
+@media (max-width:899px){   /* 12/5 スマホのフィード：下に白い帯が出て切れて見えていた（Safari の下のバーのぶん）。動画を画面のいちばん下まで広げ、ボタンと文字はバーにかからない高さに */
+  html:has(body.onfeed),body.onfeed{background:#000;overflow:hidden} body.onfeed main{height:100lvh}
+  body.onfeed #feed .post .pa{bottom:calc(70px + 100lvh - 100dvh + env(safe-area-inset-bottom))} body.onfeed #feed .post .ph{bottom:calc(64px + 100lvh - 100dvh + env(safe-area-inset-bottom))} body.onfeed #feed .post .pt{bottom:calc(14px + 100lvh - 100dvh + env(safe-area-inset-bottom))} }
 #feed .post .pa button{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;font-size:12px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 #feed .post .pa button::before{content:"";width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14) center/24px no-repeat;backdrop-filter:blur(4px)}
 #feed .post .pa button[data-like]::before,#feed .post .pa button[data-slike]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z'/%3E%3C/svg%3E")}
@@ -1657,7 +1660,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '010fd4e1ea99';
+  { const HB_BUILD = '9546ab056742';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
