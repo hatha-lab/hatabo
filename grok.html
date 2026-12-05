@@ -428,6 +428,7 @@ body.offi #log .row.hb::before{background:#fff url(hathabo-emblem-w.webp) center
 #mMenu .mmR p{margin:6px 8px 8px !important;font-size:13px !important;color:var(--ink) !important}#mMenu .mmR p small{display:block;font-size:11px;color:var(--sub);margin-top:2px}#mMenu .mmB{width:auto !important;font-size:13px !important;color:var(--sub) !important;padding:6px 8px !important}
 #mMenu .mmVs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 4px}#mMenu .mmV{flex-direction:column !important;align-items:flex-start !important;gap:1px !important;padding:9px 10px !important;border:1px solid var(--line) !important;border-radius:12px !important}#mMenu .mmV b{font-size:14px}#mMenu .mmV i{font-style:normal;font-size:11px;color:var(--sub)}#mMenu .mmV.on{border-color:#3b6cf6 !important;background:color-mix(in srgb,#3b6cf6 14%,transparent) !important}
 #mMenu .mmGo{margin:10px 4px 4px;width:calc(100% - 8px) !important;justify-content:center !important;background:#3b6cf6 !important;color:#fff !important;font-weight:700;font-size:13px !important;border-radius:99px !important;padding:10px !important}
+#cPlus svg,#cPlus{transition:transform .2s}#cPlus.xopen{transform:rotate(45deg)}
 #mMenu{position:fixed;z-index:60;min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.35)}#mMenu p{margin:4px 8px 6px;font-size:11px;color:var(--sub)}#mMenu button{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left}#mMenu button:hover{background:color-mix(in srgb,var(--line) 60%,transparent)}#mMenu button small{color:var(--sub);font-size:11px}#mMenu button.on{font-weight:800}#mMenu button.on::after{content:'✓';margin-left:6px}
 .cbar input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:16px;padding:8px 4px}
 .cplus{width:38px;height:38px;border-radius:50%;border:0;background:#1d2130;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;flex:0 0 38px}
@@ -1634,7 +1635,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '8e8cf388986b';
+  { const HB_BUILD = 'f891353e2b4c';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1937,18 +1938,50 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   setTimeout(vmodeFill, 0);
   let svOn = false, svRec = null, svBusy = false;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  function saveStart() { if (ws) { try { stop(); } catch (e) {} } if (!SR) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
+  /* 12/5 ライトの聞きとりを、端末の聞きとり（スマホが開けるたびに「ピコッ」と鳴る）から、マイクの音を自分で区切ってサーバーで文字にするしくみへ。
+     マイクは話しはじめにいちど開けたまま（鳴らない）。電話と同じ「自分の出した音を消す」（エコー消し）をオンにするので、読み上げを自分の声とまちがえにくい。
+     声が大きくなったら録りはじめ、0.75秒しずかになったら区切って送る。だめな端末は前のしくみにもどる */
+  const SRV = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) && LS.g('hbSttSrv', 1) !== 0;
+  let vad = null;
+  async function vadOpen() { if (vad) return vad;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); try { await ctx.resume(); } catch (e) {}
+    vad = { stream, ctx, an, buf: new Float32Array(an.fftSize), floor: 0.008, speaking: false, rec: null, chunks: [], t0: 0, lastLoud: 0, loudSince: 0, cb: null }; vadLoop(); return vad; }
+  function vadClose() { const v = vad; vad = null; if (!v) return; v.cb = null; try { v.rec && v.rec.state !== 'inactive' && v.rec.stop(); } catch (e) {} try { v.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { v.ctx.close(); } catch (e) {} }
+  function vadLoop() { const v = vad; if (!v) return; v.an.getFloatTimeDomainData(v.buf); let q = 0; for (let i = 0; i < v.buf.length; i++) q += v.buf[i] * v.buf[i]; const rms = Math.sqrt(q / v.buf.length), now = performance.now();
+    if (!v.speaking) v.floor = v.floor * 0.99 + Math.min(rms, 0.05) * 0.01;
+    let playing = false; try { playing = !sayEl.paused && !sayEl.ended; } catch (e) {}
+    const th = Math.max(0.012, v.floor * 3) * (playing ? 2.2 : 1);   // 読み上げ中は、少し大きな声だけ拾う
+    if (rms > th) { if (!v.loudSince) v.loudSince = now; v.lastLoud = now; if (!v.speaking && v.cb && now - v.loudSince > 90) vadBegin(v); } else v.loudSince = 0;
+    if (v.speaking && (now - v.lastLoud > 750 || now - v.t0 > 15000)) vadEnd(v);
+    setTimeout(vadLoop, 30); }
+  function vadBegin(v) { v.speaking = true; v.t0 = performance.now(); v.chunks = []; try { v.play = !sayEl.paused && !sayEl.ended; } catch (e) { v.play = false; } const mt = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+    try { v.rec = mt ? new MediaRecorder(v.stream, { mimeType: mt }) : new MediaRecorder(v.stream); } catch (e) { v.speaking = false; return; }
+    const rec = v.rec; rec.ondataavailable = e => { if (e.data && e.data.size) v.chunks.push(e.data); }; try { rec.start(); } catch (e) { v.speaking = false; } }
+  function vadEnd(v) { v.speaking = false; const rec = v.rec, dur = performance.now() - v.t0, chunks = v.chunks, play = v.play; v.rec = null; if (!rec) return;
+    rec.onstop = async () => { if (!v.cb || dur < 450) return; const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); if (blob.size < 1200) return;
+      const b64 = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
+      const j = await api('/grok/stt', { audio: b64, mime: blob.type, sec: dur / 1000 }).catch(() => ({})); const t = String(j.text || '').trim();
+      if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); LS.s('hbSttSrv', 0); }
+      if (!t) return; if (play && svEcho(t, window.__svSaid || '') && !(SV_STOP.test(t) && !SV_STOP.test(window.__svSaid || ''))) return;   // 読み上げ中に録った音が、読み上げた文と同じなら自分の声なので捨てる
+      const c2 = v.cb; if (c2) c2(t); };
+    try { rec.stop(); } catch (e) {} }
+  function vadNext(ms) { return new Promise(ok => { if (!vad) return ok(''); let done = false; const fin = t => { if (done) return; done = true; clearTimeout(tm); if (vad && vad.cb === fin) vad.cb = null; ok(t); }; const tm = setTimeout(() => fin(''), ms || 15000); vad.cb = fin; }); }
+  function saveStart() { if (ws) { try { stop(); } catch (e) {} } if (!SR && !SRV()) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
     if (!(GA && !WT) && !$('name').value.trim()) { state('先に、名前を決めてください'); try { LS.g('hbCallName', '') ? $('pEdit').click() : obStart(); } catch (e) {} return; }
     svOn = true; window.__svLast = Date.now(); sayUnlock(); $('talk').classList.add('on'); try { $('talkL').textContent = 'おわる'; } catch (e) {} state('聞いています'); orbSync(); saveListen(); }
-  function saveStop() { try { svCutBtn(0); } catch (e) {} if (minFrom >= 0 && svOn) setTimeout(svMinutesDone, 0); svOn = false; svBusy = false; svGen++; try { svRec && svRec.abort(); } catch (e) {} svRec = null; sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); }
-  function saveListen() { if (!svOn || svBusy) return; const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = true; r.maxAlternatives = 1; let got = '';   // 12/5 ずっと開けたまま聞く（話がないたびに開け直すと、スマホが「ピコッ」と鳴っていた）
+  function saveStop() { try { svCutBtn(0); } catch (e) {} if (minFrom >= 0 && svOn) setTimeout(svMinutesDone, 0); svOn = false; svBusy = false; svGen++; try { svRec && svRec.abort(); } catch (e) {} svRec = null; vadClose(); sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); }
+  async function srvListen() { if (!svOn || svBusy) return; try { await vadOpen(); } catch (e) { noteOnce('マイクが使えません。ブラウザの設定でマイクを許可してください'); return saveStop(); }
+    svBusy = true; const got = await vadNext(15000); svBusy = false; if (!svOn) return; return svGot(got); }
+  function saveListen() { if (!svOn || svBusy) return; if (SRV()) return srvListen(); const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = true; r.maxAlternatives = 1; let got = '';   // 12/5 ずっと開けたまま聞く（話がないたびに開け直すと、スマホが「ピコッ」と鳴っていた）
     r.onresult = e => { got = Array.from(e.results).filter(x => x.isFinal).map(x => x[0].transcript).join('').trim(); if (got) { try { r.stop(); } catch (x) {} } };
     r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { noteOnce('マイクが使えません。ブラウザの設定でマイクを許可してください'); saveStop(); } };
-    r.onend = async () => { svRec = null; if (!svOn) return; if (!got) { if (minFrom < 0 && MICOFF() === '15' && Date.now() - (window.__svLast || 0) > 15000) { saveStop(); return tip('15秒なにも話がなかったので、マイクを切りました'); } return setTimeout(saveListen, 600); } window.__svLast = Date.now();   // 12/3 節約モードも、15秒なにも話さなければ切る
+    r.onend = async () => { svRec = null; if (!svOn) return; return svGot(got); };
+    try { r.start(); } catch (e) { setTimeout(saveListen, 500); } }
+  async function svGot(got) { if (!svOn) return; if (!got) { if (minFrom < 0 && MICOFF() === '15' && Date.now() - (window.__svLast || 0) > 15000) { saveStop(); return tip('15秒なにも話がなかったので、マイクを切りました'); } return setTimeout(saveListen, 600); } window.__svLast = Date.now();   // 12/3 節約モードも、15秒なにも話さなければ切る
       if (minFrom < 0 && SV_MIN_ON.test(got)) { minFrom = all.length; note('（議事録をとっています。答えずに聞きつづけます。「まとめて」か「おわる」で議事録にします）'); try { grow(); } catch (e) {} return setTimeout(saveListen, 150); }
       if (minFrom >= 0) { if (SV_MIN_OFF.test(got)) { svBusy = true; await svMinutesDone(); svBusy = false; return svOn && setTimeout(saveListen, 150); } rows = { me: null, hb: null }; say('会議', got); rows = { me: null, hb: null }; return setTimeout(saveListen, 150); }   // 12/5 議事録のあいだは、答えずに記録だけ
-      svBusy = true; state('考えています…'); let nx = await saveTurn(got); while (nx && svOn) { window.__svLast = Date.now(); state('考えています…'); nx = await saveTurn(nx); } svBusy = false; /* 12/5 割りこまれたら、その言葉にそのまま答える */ window.__svLast = Date.now(); if (svOn) { state('聞いています'); saveListen(); } };
-    try { r.start(); } catch (e) { setTimeout(saveListen, 500); } }
+      svBusy = true; state('考えています…'); let nx = await saveTurn(got); while (nx && svOn) { window.__svLast = Date.now(); state('考えています…'); nx = await saveTurn(nx); } svBusy = false; /* 12/5 割りこまれたら、その言葉にそのまま答える */ window.__svLast = Date.now(); if (svOn) { state('聞いています'); saveListen(); } }
   /* 12/5 ライトの読み上げの声：毎回いまの設定から選ぶので、話している途中に「育てる」で声を変えても、次の返事からその声になる。ハタボーイは選んだ声（前は色の声 luna のままだった） */
   function svVoice() { return (ENG() === 'custom' || (!curBot && MYV())) ? 'me' : curBot ? (curBot.voice || CO_VOICE[curBot.c || 0] || 'ara') : mainVoice(); }
   /* 12/5 話している途中にプランを変えたとき：ライト⇔リアルタイムをまたぐなら、いまのほうを止めて、新しいほうで話しはじめる */
@@ -1966,7 +1999,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
     clearTimeout(preT);
     const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
     if (g !== svGen || !svOn) { say(spkName(), a); rows = { me: null, hb: null }; if (j.sources && j.sources.length) links(j.sources); return ok(); }   // 12/4 待っているあいだに「おわる」を押した：答えは文字で残して、声にはしない
-    say(spkName(), a); rows = { me: null, hb: null }; if (j.sources && j.sources.length) links(j.sources); state('話しています…（話しかけると止まります）');   // 12/5 ライトの声でも、調べたページ・地図のリンクを画面に出す（文字のときだけ出していた）
+    say(spkName(), a); rows = { me: null, hb: null }; window.__svSaid = a; if (j.sources && j.sources.length) links(j.sources); state('話しています…（話しかけると止まります）');   // 12/5 ライトの声でも、調べたページ・地図のリンクを画面に出す（文字のときだけ出していた）
     let fin = false, br = null; const end = h => { if (fin) return; fin = true; svCutBtn(0); try { br && br.abort(); } catch (e) {} ok(h || ''); };
     speak(a.slice(0, 240), svVoice(), () => { if (!br || !br.cut) end(); }); setTimeout(() => { if (!br || !br.cut) end(); }, 45000); setTimeout(() => end(br && br.heard), 70000);
     br = svBarge(a, g, end); }); }
@@ -1975,7 +2008,11 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   // 12/5 ライトでも割りこめる：読み上げのあいだも聞いておき、人の声が入ったら読み上げを止めて、その言葉を次の問いにする。
   //   愛棒が自分の声を拾っても、読み上げている文と同じ言葉なら「自分の声」として消す（svEcho）
   function svEcho(t, a) { const n = x => String(x || '').replace(/[\s、。，．,.!?！？「」『』（）()…ー〜・:：]/g, '').toLowerCase(); t = n(t); a = n(a); if (t.length < 3) return true; let h = 0, k = 0; for (let i = 0; i < t.length - 1; i++) { k++; if (a.includes(t.slice(i, i + 2))) h++; } return h / Math.max(k, 1) >= 0.5; }
-  function svBarge(a, g, end) { if (!SR || LS.g('hbBarge', 1) === 0) return null; const o = { cut: false, heard: '', dead: false, n: 0, r: null, abort() { this.dead = true; try { this.r && this.r.abort(); } catch (e) {} } };
+  function svBarge(a, g, end) { if (LS.g('hbBarge', 1) === 0) return null;
+    if (SRV() && vad) { const o = { cut: false, heard: '', dead: false, abort() { this.dead = true; if (vad && vad.cb === hit) vad.cb = null; } };   // 12/5 サーバーの聞きとりのときの割りこみ：開け直しなし（鳴らない）
+      const hit = t => { if (o.dead || o.cut || g !== svGen) return; const stopW = SV_STOP.test(t) && !SV_STOP.test(a); if (!stopW && svEcho(t, a)) return; o.cut = true; sayStop(); svCutBtn(0); o.heard = SV_STOP_ONLY.test(t.replace(/[\s、。,.!?！？]/g, '')) ? '' : t; end(o.heard); };
+      vad.cb = hit; svCutBtn(1, () => { o.cut = true; sayStop(); svCutBtn(0); end(''); }); return o; }
+    if (!SR) return null; const o = { cut: false, heard: '', dead: false, n: 0, r: null, abort() { this.dead = true; try { this.r && this.r.abort(); } catch (e) {} } };
     const go = () => { if (o.dead || g !== svGen || !svOn) return; const r = new SR(); o.r = r; r.lang = 'ja-JP'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
       r.onresult = e => { let all = '', fx = ''; for (const x of e.results) { all += x[0].transcript; if (x.isFinal) fx += x[0].transcript; }
         const stopW = SV_STOP.test(all) && !SV_STOP.test(a);   // 止める言葉は、読み上げと似ていても必ず止める
@@ -4399,7 +4436,9 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
     pendT = t; $('txt').value = ''; $('sendF').classList.remove('typing'); say('あなた', t); $('talk').click();   // まだつないでいないときは、つないでから送る
     let n = 0; const iv = setInterval(() => { if (ws && ready && pendT) { const x = pendT; pendT = ''; clearInterval(iv); rows = { me: null, hb: null }; send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: x }] } }); send({ type: 'response.create' }); } else if (++n > 60) clearInterval(iv); }, 300); };
   $('txt').addEventListener('input', () => $('sendF').classList.toggle('typing', !!$('txt').value.trim()));
-  $('cPlus').onclick = () => { $('cMenu').hidden = !$('cMenu').hidden; };
+  $('cPlus').onclick = e => { e.stopPropagation(); $('cMenu').hidden = !$('cMenu').hidden; $('cPlus').classList.toggle('xopen', !$('cMenu').hidden); };
+  try { new MutationObserver(() => $('cPlus').classList.toggle('xopen', !$('cMenu').hidden)).observe($('cMenu'), { attributes: true, attributeFilter: ['hidden'] }); } catch (e) {}
+  document.addEventListener('click', e => { const m = $('cMenu'); if (m && !m.hidden && !e.target.closest('#cMenu,#cPlus')) { m.hidden = true; $('cPlus').classList.remove('xopen'); } });   // 12/5 ＋の中（写真・ファイルなど）は、外を押すか、もう一度＋（×）を押すと閉じる
   $('cMenu').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-pl')) { $('cMenu').hidden = true; return openSheet('plugSheet'); } $('txt').value = b.dataset.in; $('txt').focus(); $('sendF').classList.add('typing'); $('cMenu').hidden = true; });
   [['家庭教師をしてほしい', '家庭教師'], ['今週の予定を整理したい', '予定の整理'], ['議事録をとってほしい', '議事録'], ['営業のロープレをしたい', '営業ロープレ'], ['英語で話す練習がしたい', '英語の練習'], ['お店の受付のデモを見せて', '受付のデモ'], ['電話のお留守番のデモを見せて', 'お留守番のデモ'], ['ハタボで何ができるか教えて', '何ができる？']].forEach(([t, l]) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.onclick = () => { if (sendText(t)) { $('prof').hidden = true; go('chat'); } }; $('scenes').appendChild(b);
