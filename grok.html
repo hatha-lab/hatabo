@@ -1633,7 +1633,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '74f3da1a62c9';
+  { const HB_BUILD = '9cfa3e550307';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1914,7 +1914,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
     state(why || 'おわりました');
   }
   let starting = false, rtDown = false;   // 11/28 つなぎ中に何度も押されても、1回だけつなぐ。つながらなかったら、文字は「頭」で答える
-  $('talk').onclick = () => { if (ENG() === 'text') { tip('いまは「文字だけ」です。入力欄の右下で声をえらぶと話せます'); $('txt').focus(); return; } if (VMODE() === 'save') return svOn ? saveStop() : saveStart(); if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
+  $('talk').onclick = () => { if (ENG() === 'text') { tip('いまは「文字だけ」です。入力欄の右下で声をえらぶと話せます'); $('txt').focus(); return; } if (VMODE() === 'save') return svCutFn ? svCutFn() : svOn ? saveStop() : saveStart();   /* 読み上げ中は、まず読み上げだけ止める */ if (ws) return stop(); if (starting) return; starting = true; start().finally(() => { starting = false; }); };
   // 11/29 声のしくみ：最上位（xAI のリアルタイムの声。1分 約12円）と、節約（端末で聞きとる → 答えを作る → 読み上げる。1往復 約1〜3円）を、設定で切りかえて比べられる
   /* 12/3 マイクの切り方（みんなのデフォルト：15秒なにも話さなければ切る）。name＝名前を呼ばれたときだけ答える／off＝切らない（15分まで） */
   try { if (!localStorage.getItem('hbMicOffV2')) { localStorage.setItem('hbMicOffV2', '1'); if (localStorage.getItem('hbMicOff') === '15') localStorage.removeItem('hbMicOff'); } } catch (e) {}   // 12/4 前のふつう（15秒で切る）を、いちど「切らない」にもどす
@@ -1986,7 +1986,9 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
     svCutBtn(1, () => { o.cut = true; sayStop(); svCutBtn(0); end(''); }); setTimeout(go, 400); return o; }
   // 12/5 止める言葉（「待って」「ストップ」「違う違う」など）。これだけなら答えずに聞きなおす。iPhone などで声の割りこみが効かないときのために、押せば止まるボタンも出す
   const SV_STOP = /待って|まって|ストップ|すとっぷ|止まって|とまって|止めて|とめて|やめて|違う|ちがう|ちょっと|もういい|あ、?いや|ごめん|すみません|すいません|ねえ|ねぇ|stop|wait/i, SV_STOP_ONLY = /^(?:あ|待って|まって|ちょっと|ストップ|すとっぷ|止まって|とまって|止めて|とめて|やめて|違う|ちがう|もういい|いや|ごめん|ごめんね|すみません|すいません|ねえ|ねぇ|stop|wait|ください|下さい)+$/i;
-  function svCutBtn(on, fn) { let b = $('svCut'); if (!b) { b = document.createElement('button'); b.id = 'svCut'; b.type = 'button'; b.textContent = '話をとめる'; b.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:14px 28px;border-radius:999px;border:0;background:rgba(20,24,34,.82);color:#fff;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none'; document.body.appendChild(b); } b.onclick = on && fn ? fn : null; b.style.display = on ? 'block' : 'none'; }
+  /* 12/5 読み上げを止めるボタン：画面のまん中に大きく出していたのをやめて、話している丸のすぐ上に小さく。丸や話すボタンを押しても止まる */
+  let svCutFn = null;
+  function svCutBtn(on, fn) { svCutFn = on && fn ? fn : null; let b = $('svCut'); if (!b) { b = document.createElement('button'); b.id = 'svCut'; b.type = 'button'; b.textContent = '■ 止める'; b.style.cssText = 'position:fixed;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(20,24,34,.88);color:#fff;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none'; document.body.appendChild(b); } b.onclick = svCutFn; b.style.display = svCutFn ? 'block' : 'none'; if (svCutFn) { const o = $('orb'), r = o && !o.hidden ? o.getBoundingClientRect() : null; if (r && r.width) { b.style.right = 'auto'; b.style.left = (r.left + r.width / 2) + 'px'; b.style.transform = 'translateX(-50%)'; b.style.bottom = (innerHeight - r.top + 6) + 'px'; } else { b.style.left = 'auto'; b.style.transform = ''; b.style.right = '16px'; b.style.bottom = 'calc(104px + env(safe-area-inset-bottom))'; } }   /* 話している丸のすぐ上に小さく */ try { $('talkL').textContent = svCutFn ? '止める' : (svOn ? 'おわる' : '話しはじめる'); } catch (e) {} }
 
   async function brainReply(t) { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null }; t = t + await urlCtx(t);
     const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { sub: subName(), cal: calFlag(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '') + '。役割の外のことでも、表や覚えたことでわかるなら答える。「ハタボーイ」という名前は出さない。無理なときは「管理者の方に確かめてください」') + '）\n' : '') + t + (ENG() === 'custom' ? '\n（この返事は声で読み上げる。2文くらいで短く、最後は相手に問いかける）' : ''), talk }).catch(() => ({}));
@@ -4020,7 +4022,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
     else if (a === 'aibo') $('mkBot').click(); });
   function note2t(t) { const d = document.createElement('div'); d.className = 'pcard'; d.textContent = t; $('tlPeople').prepend(d); setTimeout(() => d.remove(), 6000); }
   // 光る表示：声で話しているあいだ、どの面にいても右下についてくる。押すと Chat へ
-  $('orb').onclick = () => { if (ws) tab('aibo'); else { const t = $('talk'); if (t && !t.disabled) t.click(); } };
+  $('orb').onclick = () => { if (svCutFn) return svCutFn(); if (ws) tab('aibo'); else { const t = $('talk'); if (t && !t.disabled) t.click(); } };
   setTimeout(orbSync, 0);
   $('hMic').onclick = () => $('mute').click();
   $('hSpk').onclick = () => { spkMuted = !spkMuted; $('hSpk').classList.toggle('off', spkMuted); $('spkBtn').classList.toggle('off', spkMuted); $('spkL').textContent = spkMuted ? '音を消し中' : 'スピーカー'; if (spkMuted) hush(); };
