@@ -1640,7 +1640,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '4e6506821c72';
+  { const HB_BUILD = '47d3688f1801';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2121,6 +2121,7 @@ body.gonly.brlight #log .row.hb::before{background-color:#fff !important;backgro
     document.querySelectorAll('.sheet:not([hidden])').forEach(x => x.hidden = true); try { clearInterval(dmTimer); } catch (e) {} dmWith = ''; dmName = '';
     try { subSet('aibo'); } catch (e) {} try { tlCurSync(); } catch (e) {} try { axSet(''); } catch (e) {} try { if (curBot && !ws) { logSwap(null); curBot = null; setPartner(mainFace(), ''); sendRole(); } } catch (e) {}   /* 12/4 通話中は、ホームを押しても通話の相手は変えない ／ ホームから Chat にすべったら、マスター（自分の愛棒）。前に選んでいた分身などのままにしない */ try { if (wide()) sideShow('feed'); } catch (e) {} try { tab('talk'); } catch (e) {} }   // 12/4 ホームは、しぼりこみなし・右はフィード
   setTimeout(helloSync, 0);
+  setTimeout(() => { try { nameSync(); } catch (e) {} }, 0);   /* 12/5 前の名前から始めたときも、画面の名前（左上の列など）を1回ぬりなおす。前はサーバーの名前と同じだと、ぬりなおさず「ハタボーイ」のままだった */
   function nameSync() { try { if (aiboName) localStorage.setItem('hbAiboName', JSON.stringify(aiboName)); } catch (e) {} try { helloSync(); } catch (e) {} try { const rv = document.querySelector('#rail [data-r="voice"]'); if (rv && rv.lastChild && rv.lastChild.nodeType === 3) rv.lastChild.nodeValue = aiboName; } catch (e) {}   /* 11/30 左の列の名前も自分の愛棒の名前 */ try { if (!curBot) { $('hTitleN').textContent = aiboName; $('tHeadN').textContent = aiboName; } } catch (e) {}   /* 11/30 名前が変わったら上の名前も（コムギなど） */ if (!(() => { try { return !!curBot; } catch (e) { return false; } })()) $('aname').textContent = aiboName;   /* 11/29 送られた愛棒の画面では「マイ愛棒」にしない */ $('aname2').textContent = aiboName; try { if (!curBot) $('tHeadN').textContent = aiboName; } catch (e) {} }
   function who() { const n = $('name').value.trim(); $('who').textContent = n ? n + 'さん' : 'あなた'; $('meDot').textContent = $('avTop').textContent = n ? n.slice(0, 1) : 'あ'; $('avTop').classList.toggle('on', !!n); }
   $('name').addEventListener('input', who); who();
