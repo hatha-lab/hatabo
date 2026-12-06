@@ -1599,7 +1599,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       <p class="h">料金・お支払い</p><div class="paylinks"><button type="button" class="pl1" data-sheet="planSheet"><b>料金・お支払い</b><small>Free・Pro・Max・エース</small></button><button type="button" class="pl1" data-sheet="planSheet"><b>トッピング</b><small>返事・声・使い放題</small></button></div>
       <p class="h">設定</p>
       <div class="tierset"><span>AIのかしこさ</span><div id="tierBtns"><button type="button" data-tier="X">X<small>速い</small></button><button type="button" data-tier="G">G<small>バランス</small></button></div></div>
-      <div class="tierset"><span>声</span><div id="engBtns" style="flex-wrap:wrap;justify-content:flex-end"><button type="button" data-eng="text">文字だけ<small>声なし</small></button><button type="button" data-eng="xai">xAI<small>ライト・プレミアム</small></button><button type="button" data-eng="openai">OpenAI mini<small>スタンダード</small></button><button type="button" data-eng="custom">カスタム<small>自分の声</small></button></div></div>
+      <div class="tierset"><span>声</span><div id="engBtns" style="flex-wrap:wrap;justify-content:flex-end"><button type="button" data-eng="text">文字だけ<small>声なし</small></button><button type="button" data-eng="xai">xAI<small>ライト・プレミアム</small></button><button type="button" data-eng="openai">OpenAI mini<small>スタンダード</small></button><button type="button" data-eng="qwen">Qwen<small>テスト</small></button><button type="button" data-eng="custom">カスタム<small>自分の声</small></button></div></div>
       <div class="setl"><button type="button" data-set="voice">声（話すときの声・端末の声に切りかえ）</button><button type="button" data-set="notice">通知</button><button type="button" data-set="fauto" id="setFAuto">フィードを自動でめくる：オフ</button><button type="button" data-set="brand">ワークスペースの設定（相手の画面の見た目・外の口・鍵）</button><button type="button" data-set="privacy">プライバシー（覚えたことを見る・消す）</button><button type="button" data-set="help">使い方</button></div>
       <p class="note" id="setMsg"></p>
     </div>
@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '4fe268a2730e';
+  { const HB_BUILD = '9c2117d508ed';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1869,12 +1869,12 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (j.memo) { memo = j.memo; grow(); }
       aiboName = j.aibo || 'ハタボーイ'; nameSync();
       if (j.preset) $('preset').textContent = 'このページの設定：' + j.preset;
-      curEng = j.eng || 'xai'; oaiSpoke = false; oaiBusy = false; oaiPend = null; ws = curEng === 'gemini' ? gemSock(j) : /^openai/.test(curEng) ? new WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model || 'gpt-realtime-2.1-mini'), ['realtime', 'openai-insecure-api-key.' + j.token]) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);   // 12/4 OpenAI（テスト）は使い捨ての鍵でつなぐ
+      curEng = j.eng || 'xai'; oaiSpoke = false; oaiBusy = false; oaiPend = null; ws = curEng === 'gemini' ? gemSock(j) : curEng === 'qwen' ? qwenSock(j) : /^openai/.test(curEng) ? new WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model || 'gpt-realtime-2.1-mini'), ['realtime', 'openai-insecure-api-key.' + j.token]) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);   // 12/4 OpenAI（テスト）は使い捨ての鍵でつなぐ
       ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } onEvent(ev); };
-      ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（' + (curEng === 'gemini' ? 'スタンダード' : curEng === 'openai' ? 'スタンダード（OpenAI mini）' : curEng === 'openai2' ? 'OpenAI 2.1（松テスト）' : 'プレミアム') + '）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn(curEng + ' close', e && e.code, e && e.reason, lastErr); const fb = curEng === 'xai' && !ready && !GA && engOver.until < Date.now(); stop(why); if (fb && openNg) { const er = new Error('fb'); er.fb = 1; openNg(er); } openNg = null;
+      ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（' + (curEng === 'gemini' ? 'スタンダード' : curEng === 'openai' ? 'スタンダード（OpenAI mini）' : curEng === 'openai2' ? 'OpenAI 2.1（松テスト）' : curEng === 'qwen' ? 'Qwen（テスト）' : 'プレミアム') + '）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn(curEng + ' close', e && e.code, e && e.reason, lastErr); const fb = curEng === 'xai' && !ready && !GA && engOver.until < Date.now(); stop(why); if (fb && openNg) { const er = new Error('fb'); er.fb = 1; openNg(er); } openNg = null;
         if (fb) { engOver.eng = 'gemini'; engOver.until = Date.now() + 10 * 60000; noteOnce('プレミアムの声につながらないので、10分のあいだスタンダードの声で話します'); let tries = 0; const go2 = () => { if (ws) return; if (starting && ++tries < 30) return setTimeout(go2, 500); starting = true; start().finally(() => { starting = false; }); }; setTimeout(go2, 800); } };   // 12/3 1006 で何度押してもつながらない、をくり返さない   // 11/28 なぜ切れたかを出す
       ws.onerror = () => { rtDown = !ready; noteOnce(ready ? 'つながりが切れました。もう一度「話しはじめる」を押すと、つなぎなおします' : '声の係につながりませんでした。少しして、もう一度押してください。文字なら、このまま書いて送れます'); };
-      await new Promise((ok, ng) => { ws.onopen = ok; openNg = ng; setTimeout(() => ng(new Error('声の係（' + (curEng === 'gemini' ? 'スタンダード' : curEng === 'openai' ? 'スタンダード（OpenAI mini）' : curEng === 'openai2' ? 'OpenAI 2.1（松テスト）' : 'プレミアム') + '）につながりませんでした')), 10000); });
+      await new Promise((ok, ng) => { ws.onopen = ok; openNg = ng; setTimeout(() => ng(new Error('声の係（' + (curEng === 'gemini' ? 'スタンダード' : curEng === 'openai' ? 'スタンダード（OpenAI mini）' : curEng === 'openai2' ? 'OpenAI 2.1（松テスト）' : curEng === 'qwen' ? 'Qwen（テスト）' : 'プレミアム') + '）につながりませんでした')), 10000); });
       if (/^openai/.test(curEng)) send({ type: 'session.update', session: { type: 'realtime', instructions: j.instructions, tools: (baseTools = j.tools || []), audio: { input: { format: { type: 'audio/pcm', rate: RATE }, transcription: { model: 'gpt-4o-mini-transcribe', language: 'ja' }, turn_detection: { type: 'server_vad' } }, output: { format: { type: 'audio/pcm', rate: RATE }, voice: j.ovoice || 'marin' } } } });   // 12/4 OpenAI の形（声と話の区切りは audio の中）
       else send({ type: 'session.update', session: { instructions: j.instructions, voice: j.voice, turn_detection: { type: 'server_vad' }, tools: (baseTools = j.tools || []),  ...(j.reasoning ? { reasoning: j.reasoning } : {}),
         audio: { input: { format: { type: 'audio/pcm', rate: RATE }, ...(j.transcription ? { transcription: j.transcription } : {}) }, output: { format: { type: 'audio/pcm', rate: RATE } } } } });
@@ -1907,6 +1907,31 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   myvFill();
 
   // 11/29 Gemini Live を、xAI と同じ形の出来事に直して使う（声のしくみの残りはそのまま）
+  /* 12/6 Qwen Omni Realtime（テスト）：サーバーが取りつぐ（鍵はサーバーだけ）。形は OpenAI の前の形とほぼ同じ。聞く音は 16kHz にして送る */
+  function qwenSock(j) {
+    const g = new WebSocket((local ? 'ws://' : 'wss://') + host + '/qwen?t=' + encodeURIComponent(j.token));
+    const S = { readyState: 0, onopen: null, onmessage: null, onclose: null, onerror: null }, names = {};
+    const gs = o => { try { if (g.readyState === 1) g.send(JSON.stringify(o)); } catch (e) {} };
+    const to16 = b64 => { const bin = atob(b64), n = bin.length >> 1, a = new Int16Array(n); for (let i = 0; i < n; i++) { const v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); a[i] = v > 32767 ? v - 65536 : v; }
+      const m = Math.floor(n * 16000 / RATE), o = new Int16Array(m); for (let i = 0; i < m; i++) o[i] = a[Math.min(n - 1, Math.floor(i * RATE / 16000))];
+      const u = new Uint8Array(o.buffer); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(t); };
+    g.onopen = () => { S.readyState = 1; S.onopen && S.onopen(); };
+    g.onerror = e => { S.onerror && S.onerror(e); };
+    g.onclose = e => { S.readyState = 3; S.onclose && S.onclose(e); };
+    g.onmessage = async e => { let m; try { m = JSON.parse(typeof e.data === 'string' ? e.data : await e.data.text()); } catch (x) { return; }
+      if (m.type === 'response.output_item.added' && m.item && m.item.type === 'function_call') names[m.item.call_id] = m.item.name;
+      if (m.type === 'response.function_call_arguments.done' && !m.name) m.name = names[m.call_id] || '';
+      if (m.type === 'error' && /cancel/i.test(JSON.stringify(m.error || ''))) return;   // 返事がないときの止める、は気にしない
+      try { S.onmessage && S.onmessage({ data: JSON.stringify(m) }); } catch (x) {} };
+    S.send = str => { let o; try { o = JSON.parse(str); } catch (e) { return; } const t = o.type;
+      if (t === 'session.update') { const ss = o.session || {}, T = (ss.tools || []).filter(x => x.type === 'function');
+        return gs({ type: 'session.update', session: Object.assign({ modalities: ['text', 'audio'], voice: j.qvoice || 'Tina', input_audio_format: 'pcm', output_audio_format: 'pcm', turn_detection: { type: 'server_vad', silence_duration_ms: 700 } },
+          ss.instructions != null ? { instructions: String(ss.instructions) + '\n\n【ことば】いつも日本語だけで話す。中国語・英語に自分から切りかえない。' } : {}, ss.tools ? { tools: T } : {}) }); }
+      if (t === 'input_audio_buffer.append') return gs({ type: t, audio: to16(o.audio) });
+      if (t === 'conversation.item.create' && o.item && o.item.role === 'system') { const tx = (o.item.content || []).map(x => x.text || '').join(''); if (!tx) return; return gs({ type: t, item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: '（ページからの設定。返事はしない）' + tx }] } }); }
+      gs(o); };
+    S.close = () => { try { g.close(); } catch (e) {} };
+    return S; }
   function gemSock(j) {
     const g = new WebSocket('wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=' + encodeURIComponent(j.token));
     const S = { readyState: 0, onopen: null, onmessage: null, onclose: null, onerror: null }, emit = o => { try { S.onmessage && S.onmessage({ data: JSON.stringify(o) }); } catch (e) {} };
@@ -1974,7 +1999,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   /* 12/3 話している途中で、考える（X・G・Z）や声をかえたら、その場でつなぎ直して、すぐにいまの設定にする（前は「次に話しはじめたときから」） */
   let reAt = 0, reKeep = null; function liveReapply() { if (!ws || Date.now() - reAt < 1500) return; reAt = Date.now(); reKeep = turns.slice(-12); try { stop(); } catch (e) {}   /* 12/5 つなぎ直しても、ここまでの会話を持っていく */ if (ENG() === 'text') return tip('文字だけにしました。文字で話せます');
     setTimeout(() => { if (ws || starting) return; starting = true; start().finally(() => { starting = false; }); tip('いまの設定でつなぎ直しました'); }, 700); }
-  const ENG = () => { try { if (typeof curBot !== 'undefined' && curBot && curBot.voice === 'me') return 'custom'; } catch (e) {} try { const v = cfgGet('hbVoiceEng');   /* 12/3 自分の声の愛棒（ヒロの分身）は、いつも「カスタム」（考える AI の答えを、自分の声で読む） */ return ['text', 'xai', 'openai', 'custom'].includes(v) ? v : 'xai';   /* 12/4 OpenAI 2.1 と Gemini はやめた（えらんでいた人は xAI に） */ } catch (e) { return 'xai'; } };   // 11/29 声：文字だけ・スタンダード（Gemini）・プレミアム（xAI）・カスタム（自分の声）   // 11/29 声の係：xAI か Gemini（×かしこさ X・G・Z で6プラン）
+  const ENG = () => { try { if (typeof curBot !== 'undefined' && curBot && curBot.voice === 'me') return 'custom'; } catch (e) {} try { const v = cfgGet('hbVoiceEng');   /* 12/3 自分の声の愛棒（ヒロの分身）は、いつも「カスタム」（考える AI の答えを、自分の声で読む） */ return ['text', 'xai', 'openai', 'qwen', 'custom'].includes(v) ? v : 'xai';   /* 12/6 Qwen Omni Realtime（テスト） */   /* 12/4 OpenAI 2.1 と Gemini はやめた（えらんでいた人は xAI に） */ } catch (e) { return 'xai'; } };   // 11/29 声：文字だけ・スタンダード（Gemini）・プレミアム（xAI）・カスタム（自分の声）   // 11/29 声の係：xAI か Gemini（×かしこさ X・G・Z で6プラン）
   function vmodeFill() { const sv = VMODE() === 'save'; if ($('stVmode')) $('stVmode').textContent = sv ? 'ライト' : 'リアルタイム'; if ($('stVmodeSub')) $('stVmodeSub').textContent = sv ? 'ライト：端末で聞きとって、答えを読み上げる' : 'リアルタイム：聞きながら話す'; }
   setTimeout(vmodeFill, 0);
   let svOn = false, svRec = null, svBusy = false;
@@ -4026,9 +4051,9 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   document.querySelectorAll('#engBtns button').forEach(b => b.onclick = () => { try { cfgSet('hbVoiceEng', b.dataset.eng); } catch (e) {} engFill(); $('setMsg').textContent = VDESC[b.dataset.eng] || ''; if (b.dataset.eng === 'custom') myvCheck(); liveReapply(); });
   engFill();
   // 11/29 入力欄の右下：いまの AI と声（例「Opus 5.5・プレミアム」）。押すと「考える」3つ×「声」4つから選ぶ。減るクレジット（1クレジット＝原価1円）つき
-  const MNAME = { N: '声だけ', X: 'X', G: 'G', Z: 'Z' }, MSUB = { N: '声のAIだけで話す', X: '速い・軽い', G: 'バランス', Z: 'いちばん賢い' }, VNAME = { text: '文字だけ', gemini: 'Gemini', xai: 'xAI', openai: 'OpenAI mini', openai2: 'OpenAI 2.1（松テスト）', custom: 'カスタム' };
-  const THINK_C = { N: 0, X: 0.1, G: 2, Z: 4 }, VOICE_M = { gemini: 5, xai: 12, openai: 5, openai2: 12 };
-  const VDESC = { text: '文字だけ：声を使わず、文字でやりとり。減るのは考える分だけ（いちばん長く使えます）', gemini: 'スタンダード：リアルタイムで話す・割りこめる。つないでいる1分で5クレジット', xai: 'プレミアム：いちばん自然な声。つないでいる1分で12クレジット', openai: 'OpenAI mini（竹テスト）：リアルタイムで話す・割りこめる。竹（スタンダード）の候補。つないでいる1分で5クレジット', openai2: 'OpenAI 2.1（松テスト）：OpenAI の高いほう。声と日本語がいちばん良いと言われる。松（プレミアム）の候補。つないでいる1分で12クレジット', custom: 'カスタム：自分の声で読み上げ。端末で聞きとるので割りこめず、少し待ちます。返事1回で約0.75＋考える分' };
+  const MNAME = { N: '声だけ', X: 'X', G: 'G', Z: 'Z' }, MSUB = { N: '声のAIだけで話す', X: '速い・軽い', G: 'バランス', Z: 'いちばん賢い' }, VNAME = { text: '文字だけ', gemini: 'Gemini', xai: 'xAI', openai: 'OpenAI mini', openai2: 'OpenAI 2.1（松テスト）', qwen: 'Qwen（テスト）', custom: 'カスタム' };
+  const THINK_C = { N: 0, X: 0.1, G: 2, Z: 4 }, VOICE_M = { gemini: 5, xai: 12, openai: 5, openai2: 12, qwen: 2 };
+  const VDESC = { text: '文字だけ：声を使わず、文字でやりとり。減るのは考える分だけ（いちばん長く使えます）', gemini: 'スタンダード：リアルタイムで話す・割りこめる。つないでいる1分で5クレジット', xai: 'プレミアム：いちばん自然な声。つないでいる1分で12クレジット', openai: 'OpenAI mini（竹テスト）：リアルタイムで話す・割りこめる。竹（スタンダード）の候補。つないでいる1分で5クレジット', openai2: 'OpenAI 2.1（松テスト）：OpenAI の高いほう。声と日本語がいちばん良いと言われる。松（プレミアム）の候補。つないでいる1分で12クレジット', qwen: 'Qwen（テスト）：アリババの Qwen Omni Realtime。リアルタイムで話す・割りこめる。とても安い（シンガポールのサーバー）。つないでいる1分で2クレジット', custom: 'カスタム：自分の声で読み上げ。端末で聞きとるので割りこめず、少し待ちます。返事1回で約0.75＋考える分' };
   const rateOf = (v, t) => v === 'text' ? THINK_C[t] + '／回' : v === 'custom' ? (1.5 + THINK_C[t] * 2).toFixed(1).replace(/\.0$/, '') + '／分' : (VOICE_M[v] + THINK_C[t] / 2).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + '／分';
   function mChipFill() { const c = $('mChip'); const pp = ['text', 'custom'].includes(ENG()) ? null : PLANS.find(x => x[0] === PLAN()); if (c) c.innerHTML = pp ? esc(pp[1]) + ' ▾' : esc(MNAME[THINK()] || 'G') + '<em>・' + VNAME[ENG()] + '</em> ▾'; const v = $('vSel'); if (v) { v.dataset.eng = ENG(); $('vSelN').textContent = pp ? pp[1] : VNAME[ENG()]; }   /* 12/5 愛棒の画面の上の札も、声のしくみ（xAI＝プレミアム）ではなくプランの名前を出す（ライトなのに「プレミアム（xAI）」と出ていた） */ }
   function mMenuClose() { const m = $('mMenu'); if (m) m.remove(); }
