@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '9c2117d508ed';
+  { const HB_BUILD = '326ed8a7f201';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -4059,10 +4059,10 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function mMenuClose() { const m = $('mMenu'); if (m) m.remove(); }
   async function myvCheck() { const j = await api('/grok/myvoice', { get: 1 }).catch(() => ({})); if (!j.id) tip('カスタムの声がまだありません。設定の「自分の声」で、ElevenLabs の Voice ID を登録してください（それまではふだんの声で読みます）'); }
   /* 12/4 えらぶのは5つのプランだけ（声のしくみ × 考える力の組み合わせを、松竹梅にまとめた）。中の設定は前と同じ（hbVoiceEng・hbVmode・grokTier） */
-  const PLANS = [['lite', 'ライト（xAI 読み上げ）', '早い・安い・賢い。xAI の読み上げ＋Claude Haiku（調べもの・URL・表・計算のときだけ Sonnet と検索）。聞くのは端末（話しかけると読み上げが止まる）', 'xai', 'save', 'X', '1分 約7円'], ['std', 'スタンダード（OpenAI mini）', 'OpenAI mini＋Claude Haiku。リアルタイムで話せて、割りこめる', 'openai', 'live', 'X', '1分 約20円'], ['premium', 'プレミアム（xAI）', 'xAI（いちばん自然な声）＋Claude Sonnet', 'xai', 'live', 'G', '1分 約53円']];   // 12/4 プランは3つ：ライト・スタンダード＝Haiku、プレミアム＝Sonnet。金額は1分の売値（原価の高いほう÷0.3＝利益率70%）。外したもの：Gemini（約27円）、OpenAI 2.1（約63円）、Opus（約67円）
+  const PLANS = [['lite', 'ライト（xAI 読み上げ）', '早い・安い・賢い。xAI の読み上げ＋Claude Haiku（調べもの・URL・表・計算のときだけ Sonnet と検索）。聞くのは端末（話しかけると読み上げが止まる）', 'xai', 'save', 'X', '1分 約7円'], ['std', 'スタンダード（OpenAI mini）', 'OpenAI mini＋Claude Haiku。リアルタイムで話せて、割りこめる', 'openai', 'live', 'X', '1分 約20円'], ['premium', 'プレミアム（xAI）', 'xAI（いちばん自然な声）＋Claude Sonnet', 'xai', 'live', 'G', '1分 約53円'], ['qwen', 'Qwen（テスト）', 'アリババの Qwen Omni Realtime（シンガポール）。リアルタイムで話せて、割りこめる。とても安い', 'qwen', 'live', 'X', '1分 約2円（原価）']];   /* 12/6 Qwen（テスト）をプランのメニューにも出す */   // 12/4 プランは3つ：ライト・スタンダード＝Haiku、プレミアム＝Sonnet。金額は1分の売値（原価の高いほう÷0.3＝利益率70%）。外したもの：Gemini（約27円）、OpenAI 2.1（約63円）、Opus（約67円）
   const PLAN = () => { const e = ENG(), v = VMODE(), tt = THINK(); const p = PLANS.find(x => x[3] === e && x[4] === v && x[5] === tt) || PLANS.find(x => x[3] === e && x[4] === v); return p ? p[0] : ''; };
   /* 12/5 プランのメニューをすっきり：左にプラン（名前・ひとこと・1分の値段）、押すと右にそのプランの声。声を押すと、そのプランとその声に一度で切りかわる（スマホは右へすべって出る） */
-  const PLAN_UI = { lite: ['ライト', '早い・安い・賢い', 'xAI の読み上げ＋Claude Haiku。話しかけると止まる', 'xai'], std: ['スタンダード', 'リアルタイムで話せる', 'OpenAI mini＋Claude Haiku。割りこめる', 'openai'], premium: ['プレミアム', 'いちばん自然な声', 'xAI のリアルタイム＋Claude Sonnet', 'xai'] };
+  const PLAN_UI = { lite: ['ライト', '早い・安い・賢い', 'xAI の読み上げ＋Claude Haiku。話しかけると止まる', 'xai'], std: ['スタンダード', 'リアルタイムで話せる', 'OpenAI mini＋Claude Haiku。割りこめる', 'openai'], premium: ['プレミアム', 'いちばん自然な声', 'xAI のリアルタイム＋Claude Sonnet', 'xai'], qwen: ['Qwen（テスト）', 'とても安い・リアルタイム', 'アリババの Qwen Omni Realtime。割りこめる。声はいまは Qwen の Tina だけ（どれを押しても同じ声）', 'qwen'] };
   let mmSel = null;
   function voiceSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.voice = v; LS.s('hbBots', B); } curBot.voice = v; } else LS.s('hbMainVoice', v); }
   function voiceCur() { return curBot ? (curBot.voice || CO_VOICE[curBot.c || 0] || 'ara') : mainVoice(); }
