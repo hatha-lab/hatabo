@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '13f0a0ba4421';
+  { const HB_BUILD = '37c92baddac4';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1810,7 +1810,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     let answer = 'ごめんなさい、いまは答えが見つかりませんでした。';
     try {
       const talk = turns.slice(-14).map(x => x.who + '：' + x.text.trim()).join('\n');
-      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: GA && !WT ? GA : undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
+      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
       const j = await r.json().catch(() => ({})); if (j.answer) answer = j.answer; if (j.why) note('（事務局だけに見える理由：' + j.why + '）');   // 12/4 頭が答えられなかった理由（事務局のアカウントだけ）
       if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。お店・場所・病院などの名前と、大事な数字は声でそのまま伝える。URLは読まない。最後に「画面にリンクも出しました」と一言そえる）'; }
     } catch (e) {}
@@ -1825,7 +1825,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   async function brainForce(q) { if (brainBusy) return; brainBusy = true; try { send({ type: 'response.cancel' }); } catch (e) {} hush();
     note('（頭のClaudeに調べてもらっています）'); HB('think', 0); let answer = '';
     try { const talk = turns.slice(-14).map(x => x.who + '：' + x.text.trim()).join('\n');
-      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: GA && !WT ? GA : undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question: q, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
+      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question: q, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
       const j = await r.json().catch(() => ({})); answer = j.answer || ''; if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。お店・場所・病院などの名前と、大事な数字は声でそのまま伝える。URLは読まない。最後に「画面にリンクも出しました」と一言そえる）'; } } catch (e) {}
     brainBusy = false; if (!ws) return;
     try { send({ type: 'response.cancel' }); } catch (e) {} hush();
