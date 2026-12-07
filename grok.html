@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'e677b1a6f1d6';
+  { const HB_BUILD = '37d365cdc607';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1785,7 +1785,12 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     } catch (e) {}
     reply(callId, said);
   }
+  /* 12/7 リアルタイムの声：「〇〇って覚えて」は、声の係が道具を呼ばずに「覚えました」とだけ言うことがあったので、画面がかならず覚える */
+  let remAt = 0;
+  async function rememberForce(tq) { const f = String(tq).replace(/[、。\s]*(って|と|を)?(覚えて|おぼえて)(おいて|ください|ね|て)?[。！!]*$/, '').trim().replace(/^(私|わたし|僕|ぼく|俺|おれ|自分)(の|は)/, 'この人$2'); if (!f || f.length > 120) return; remAt = Date.now();
+    try { const j = await api('/grok/remember', { fact: '話している人について：' + f, layer: '' }); if ((j.status || 200) < 300 && !j.said) { note('（覚えました：' + f + '）'); memo = { n: j.n, stage: j.stage }; grow(); } } catch (e) {} }
   async function remember(callId, args) {   // 呼び名ごとに覚える
+    if (Date.now() - remAt < 15000) return reply(callId, '覚えました。');   // 12/7 画面がもう覚えたので、二重にしない
     let fact = '', layer = ''; try { const o = JSON.parse(args || '{}'); fact = o.fact || ''; layer = o.layer || ''; } catch (e) {}
     let said = '覚えました。';
     try {
@@ -1839,6 +1844,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (/speech_started|speech_stopped|audio\.delta|audio_transcript\.delta|output_text\.delta|function_call|transcription\.completed|response\.done/.test(t)) micIdle();   // 12/3 話している・答えているあいだは切らない
     if (t === 'input_audio_buffer.speech_stopped') { HB('idle', 0); return; }
     if (t === 'conversation.item.input_audio_transcription.completed' && /出てくる言葉[:：]|WEコーポレーション、ハタボーイ、ハタボ|ハタボ エース、HATHABO、HATHA LAB/.test(ev.transcript || '')) { console.warn('prompt echo', (ev.transcript || '').slice(0, 60)); return; }   // 12/4 聞きとりの手がかりが、そのまま言ったことになって出た（「黙ってて」が入っていて、勝手に静かになった）
+    if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && /(覚えて|おぼえて)/.test(ev.transcript || '') && !/[?？]|何|なに|覚えてる/.test(ev.transcript || '')) setTimeout(() => rememberForce(ev.transcript || ''), 0);
     if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && !Q_LITE() && FORCE_BRAIN.test(ev.transcript || '')) setTimeout(() => brainForce(ev.transcript || ''), 0);
     if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && Q_LITE()) { const tq = ev.transcript || ''; if (qMode === 'search' && /覚えて|おぼえて|予定を入れ|予定に入れ|議事録|メモして/.test(tq)) setTimeout(() => qSwitch('tool', tq), 0); else if (qMode === 'search' && FORCE_BRAIN.test(tq)) setTimeout(() => qForce(tq), 0); else if (qMode === 'tool' && /天気|ニュース|調べて|検索|営業時間|値段|いくら/.test(tq)) setTimeout(() => qSwitch('search', tq), 0); }   /* 12/7 ライトのモードの切りかえ */
     if (t === 'conversation.item.input_audio_transcription.completed') { const tx = ev.transcript || ''; say('あなた', tx);
