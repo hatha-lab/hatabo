@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '756afabf0d79';
+  { const HB_BUILD = 'e1c2c1bf77a1';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1933,7 +1933,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     S.send = str => { let o; try { o = JSON.parse(str); } catch (e) { return; } const t = o.type;
       if (t === 'session.update') { const ss = o.session || {}, T = (ss.tools || []).filter(x => x.type === 'function');
         return gs({ type: 'session.update', session: Object.assign({ modalities: ['text', 'audio'], voice: j.qvoice || 'Tina', input_audio_format: 'pcm', output_audio_format: 'pcm', turn_detection: { type: 'server_vad', silence_duration_ms: 700 } },
-          ss.instructions != null ? { instructions: String(ss.instructions) + '\n\n【ことば】いつも日本語だけで話す。中国語・英語に自分から切りかえない。' } : {}, j.search ? { enable_search: true } : ss.tools ? { tools: T } : {}) }); }   /* 12/7 ライト：声の係が自分で調べる（道具と同時には使えない） */
+          ss.instructions != null ? { instructions: '【いちばん大事】いつも日本語だけで話す。中国語・英語の言葉を、ひとことも入れない（相手が外国語で話したときだけ、その言葉で）。\n\n' + String(ss.instructions) + '\n\n【ことば】日本語だけで話す。' } : {}, j.search ? { enable_search: true, search_options: { enable_source: true } } : ss.tools ? { tools: T } : {}) }); }   /* 12/7 ライト：声の係が自分で調べる（道具と同時には使えない） */
       if (t === 'input_audio_buffer.append') return gs({ type: t, audio: to16(o.audio) });
       if (t === 'conversation.item.create' && o.item && o.item.role === 'system') { const tx = (o.item.content || []).map(x => x.text || '').join(''); if (!tx) return; return gs({ type: t, item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: '（ページからの設定。返事はしない）' + tx }] } }); }
       gs(o); };
@@ -2370,7 +2370,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const VIS = { all: '全体', friends: '友だち', goen: 'ご縁のみ' };
   // AIのかしこさ（X はやい・G かしこい・Z いちばんかしこい）。だれでも変えられる。ふだんは Z
   try { if (!localStorage.getItem('grokTierV2')) { localStorage.setItem('grokTierV2', '1'); if (localStorage.getItem('grokTier') === 'Z') localStorage.removeItem('grokTier'); } } catch (e) {}   // 12/4 前のふつう（Z＝Opus）を、いちど G にもどす
-  const THINK = () => { try { const t = cfgGet('grokTier') || 'G'; return t === 'Z' ? 'G' : t; } catch (e) { return 'G'; } };   // 12/4 Opus（Z）はいったんやめた。えらんでいた人も G（Sonnet）で動く   // 12/4 ふつうは G（Sonnet）。Z（Opus）はトッピングで、えらんだときだけ   // 11/29 N＝考えるなし（声だけ）
+  const THINK = () => { try { return cfgGet('grokTier') || 'G'; } catch (e) { return 'G'; } };   /* 12/7 プレミアム＋（Opus＝Z）をえらべるようにした。前は Z をえらんでも Sonnet（G）で動いていた */   // 12/4 Opus（Z）はいったんやめた。えらんでいた人も G（Sonnet）で動く   // 12/4 ふつうは G（Sonnet）。Z（Opus）はトッピングで、えらんだときだけ   // 11/29 N＝考えるなし（声だけ）
   const TIER = () => THINK() === 'N' ? 'X' : THINK();
   // 11/29 愛棒だけ（URLに友だちのしるし f がない）は、このページだけで話す。アプリにしたときもその愛棒が開くように、端末に覚えておく
   /* 11/30 LINE の中のブラウザで開いたら、Safari・Chrome で開きなおす（LINE の中でログインすると、あとで Safari やアプリで開いたときにログインが残っていない） */
