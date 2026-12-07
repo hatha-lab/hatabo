@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'ed325cb537f7';
+  { const HB_BUILD = '58954da4ef0a';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1812,7 +1812,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       const talk = turns.slice(-14).map(x => x.who + '：' + x.text.trim()).join('\n');
       const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: GA && !WT ? GA : undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
       const j = await r.json().catch(() => ({})); if (j.answer) answer = j.answer; if (j.why) note('（事務局だけに見える理由：' + j.why + '）');   // 12/4 頭が答えられなかった理由（事務局のアカウントだけ）
-      if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。URLは読み上げず、「画面にリンクを出しました」と一言だけ言う）'; }
+      if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。お店・場所・病院などの名前と、大事な数字は声でそのまま伝える。URLは読まない。最後に「画面にリンクも出しました」と一言そえる）'; }
     } catch (e) {}
     send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: callId, output: answer } });
     send({ type: 'response.create' });
@@ -1824,10 +1824,10 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     note('（頭のClaudeに調べてもらっています）'); HB('think', 0); let answer = '';
     try { const talk = turns.slice(-14).map(x => x.who + '：' + x.text.trim()).join('\n');
       const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: GA && !WT ? GA : undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question: q, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
-      const j = await r.json().catch(() => ({})); answer = j.answer || ''; if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。URLは読み上げず、「画面にリンクを出しました」と一言だけ言う）'; } } catch (e) {}
+      const j = await r.json().catch(() => ({})); answer = j.answer || ''; if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。お店・場所・病院などの名前と、大事な数字は声でそのまま伝える。URLは読まない。最後に「画面にリンクも出しました」と一言そえる）'; } } catch (e) {}
     brainBusy = false; if (!ws) return;
     try { send({ type: 'response.cancel' }); } catch (e) {} hush();
-    send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: answer ? '【頭のClaudeが調べた答え。これだけを、自分の言葉で短く伝える。ここにない名前・住所・時間は言わない】\n' + answer : '【頭のClaudeは答えを見つけられなかった。わからなかったと正直に言う】' }] } });
+    send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: answer ? '【頭のClaudeが調べた答え。これだけを、自分の言葉で短く伝える。お店や場所の名前は省かずに言う。ここにない名前・住所・時間は言わない。数字とお金は、まちがえずにはっきり読む（7円＝ななえん、1万500円＝いちまんごひゃくえん）】\n' + answer : '【頭のClaudeは答えを見つけられなかった。わからなかったと正直に言う】' }] } });
     send({ type: 'response.create' }); }
   let respShown = false;   // この返事の文字を、スレッドに出したか（出ていなければ、返事の終わりにまとめて出す）
   function onEvent(ev) {
