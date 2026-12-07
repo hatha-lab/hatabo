@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'df32271545ec';
+  { const HB_BUILD = 'cd3e41825266';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1843,7 +1843,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const needBrain = tq => FORCE_BRAIN.test(tq) || ((sessSheets > 0 || coWords.length || !!(GA || (typeof curBot !== 'undefined' && curBot && curBot.ga))) && (SHEET_RE.test(tq) || coHit(tq)));   /* 12/7 自分の愛棒でも、表があれば、表の質問はかならず頭が読む（事務局長が「表を見ないとわかりません」で止まっていた） */
   let brainBusy = false;
   let brainNext = null;
-  async function brainForce(q) { q = hearFix(q); brainQAt = lastQAt; if (brainBusy) { brainNext = q; return; } brainBusy = true;   /* 12/7 前の質問を調べているあいだに次を聞かれたら、終わってから聞く（前は次の質問を捨てていた） */ try { send({ type: 'response.cancel' }); } catch (e) {} hush();
+  async function brainForce(q) { q = hearFix(q); brainQAt = lastQAt; if (brainBusy) { brainNext = q; return; } brainBusy = true; try { if (rows.hb && rows.hb.lastChild.textContent.trim().length < 8) { rows.hb.remove(); rows.hb = null; } } catch (e) {}   /* 12/7 止めた返事の切れはし（「川」「さ」）を画面に残さない */   /* 12/7 前の質問を調べているあいだに次を聞かれたら、終わってから聞く（前は次の質問を捨てていた） */ try { send({ type: 'response.cancel' }); } catch (e) {} hush();
     note('（頭のClaudeに調べてもらっています）'); HB('think', 0); let answer = '';
     try { const talk = turns.slice(-14).map(x => x.who + '：' + x.text.trim()).join('\n');
       const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, words: coWords.length ? coWords : undefined, question: q, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
@@ -1971,7 +1971,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     const S = { readyState: 0, onopen: null, onmessage: null, onclose: null, onerror: null }, names = {}, outs = {};
     /* 12/7 ライトの2つのモード（検索・覚える）は、つなぎ直さずに session.update で切りかえる（前はつなぎ直していて、iPhone では止まってボタンが押せなくなった）。名のりと日本語は、決まりのいちばん最初に */
     const L = { instr: '', tools: [], mode: j.search ? 'search' : 'tool', force: false };
-    const head = () => '【いちばん大事】あなたの名前は「' + (j.aibo || 'ハタボーイ') + '」。ほかの名前（HATHABO 公式など）を名のらない。いつも日本語だけで話す。中国語・英語の言葉を、ひとことも入れない（相手が外国語で話したときだけ、その言葉で）。「表」は「ひょう」と読む（「おもて」と読まない）。まわりの人どうしの話・テレビ・電話の相手の声など、あなたに向けた言葉でないと強く思うときだけ、返事は「（だまる）」の4文字だけにする（迷ったら、ふつうに答える。「うん」「はい」だけでも、話の続きならふつうに答える）。前と同じ文をくり返さない。「具体的に」「続けて」と言われたら、前とちがう新しい中身を足す。「考えて」と言われたら「一緒に考えましょう」と返さず、自分で考えて中身を話す。\n\n';
+    const head = () => '【いちばん大事】あなたの名前は「' + (j.aibo || 'ハタボーイ') + '」。ほかの名前（HATHABO 公式など）を名のらない。いつも日本語だけで話す。中国語・英語の言葉を、ひとことも入れない（相手が外国語で話したときだけ、その言葉で）。「表」は「ひょう」と読む（「おもて」と読まない）。まわりの人どうしの話・テレビ・電話の相手の声など、あなたに向けた言葉でないと強く思うときだけ、返事は「（だまる）」の4文字だけにする（迷ったら、ふつうに答える。「うん」「はい」だけでも、話の続きならふつうに答える）。調べないとわからないこと（天気・お店・営業時間・値段・ニュース・予定・表の中身）は、自分の知識で答えを作らない。「調べますね」とだけ言って、届いた答えを待つ。自分の出身・体験・好みを作って話さない。前と同じ文をくり返さない。「具体的に」「続けて」と言われたら、前とちがう新しい中身を足す。「考えて」と言われたら「一緒に考えましょう」と返さず、自分で考えて中身を話す。\n\n';
     const modeNote = () => !j.lite ? '' : L.mode === 'search' ? '\n\n【いまは検索モード】いまのこと・場所・お店・病院・天気・ニュースは、かならずインターネットで調べてから答える。調べた結果にない名前・数字は作らない。名前を覚える・予定を入れる・議事録を頼まれたら「覚えるモードにしますね」とだけ言う。' : '\n\n【いまは覚えるモード】名前を覚える・予定を入れる・議事録ができる。天気・ニュース・お店などを聞かれたら、自分で作らず、道具 search_mode を呼ぶ。';
     const sess = (withI, withT) => Object.assign({ modalities: ['text', 'audio'], voice: j.qvoice || 'Tina', input_audio_format: 'pcm', output_audio_format: 'pcm', turn_detection: { type: 'server_vad', silence_duration_ms: 700 } },
       withI || j.lite ? { instructions: head() + L.instr + modeNote() + '\n\n【ことば】日本語だけで話す。' } : {},
@@ -2099,7 +2099,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     let playing = false; try { playing = !sayEl.paused && !sayEl.ended; } catch (e) {}
     const th = Math.max(0.012, v.floor * 3) * (playing ? 2.2 : 1);   // 読み上げ中は、少し大きな声だけ拾う
     if (rms > th) { if (!v.loudSince) v.loudSince = now; v.lastLoud = now; if (!v.speaking && v.cb && now - v.loudSince > 90) vadBegin(v); } else v.loudSince = 0;
-    if (v.speaking && (now - v.lastLoud > 750 || now - v.t0 > 15000)) vadEnd(v);
+    if (v.speaking && (now - v.lastLoud > 1100 || now - v.t0 > 15000)) vadEnd(v);   /* 12/7 0.75秒の間で切っていたので「100のハン」「大きが」のように話の途中で切れていた。1.1秒に */
     setTimeout(vadLoop, 30); }
   function vadBegin(v) { v.speaking = true; v.t0 = performance.now(); v.chunks = []; try { v.play = !sayEl.paused && !sayEl.ended; } catch (e) { v.play = false; } const mt = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
     try { v.rec = mt ? new MediaRecorder(v.stream, { mimeType: mt }) : new MediaRecorder(v.stream); } catch (e) { v.speaking = false; return; }
@@ -2141,7 +2141,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     let said = 0; const pre = w => { if (said || g !== svGen || !svOn) return; said = 1; state(w === '調べますね。' ? '調べています…' : '確かめています…'); speak(w, vv, () => {}); };
     if (SV_LOOK.test(t)) pre('調べますね。');
     const preT = setTimeout(() => pre(['ちょっと待ってね。', 'えっとね。', 'うーん、少し待ってね。'][Math.floor(Math.random() * 3)]), 4500);   /* 12/7 「確かめますね」ばかり言うのをやめた（ヒロさん）。調べものだけ「調べますね」、ほかは4.5秒待っても答えがないときだけ、ひとことを毎回かえて */   // 言われなくても、答えに時間がかかるとき（自分で調べなおしているときなど）は、黙って待たせずに「確かめますね」   // 12/5 調べもの（サーバーで一段上げる問いと同じ言葉）のときは、待たせる前に「調べますね」と先に言う
-    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { sv: 1, sub: subName(), cal: calFlag(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '') + '。役割の外のことでも、表や覚えたことでわかるなら答える。「ハタボーイ」という名前は出さない。無理なときは「管理者の方に確かめてください」') + '）\n' : '') + t + SV_ADDR + (ENG() === 'custom' ? '\n（声で話しています。返事を読み上げているあいだは相手が話せないので、1〜2文・40字くらいまでの短い返事にする。言いっぱなしにせず、最後は短い問いかけで相手に話してもらう。シナリオがあるときは、カード1枚分だけ話す。話しことばで）' : '\n（声で話しています。2〜3文で短く、話しことばで。ハキハキ言い切る：結論を先に、前おき・「えっと」・くり返しは言わない、語尾はあいまいにしない。句読点をきちんと打つ：1文は30字くらいまで、意味の切れ目に「、」、文の終わりに「。」。箇条書き・記号・URLは声では読まない）'), talk }).catch(() => ({}));
+    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { sv: 1, sub: subName(), cal: calFlag(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '') + '。役割の外のことでも、表や覚えたことでわかるなら答える。「ハタボーイ」という名前は出さない。無理なときは「管理者の方に確かめてください」') + '）\n' : '') + t + SV_ADDR + (ENG() === 'custom' ? '\n（声で話しています。返事を読み上げているあいだは相手が話せないので、1〜2文・40字くらいまでの短い返事にする。言いっぱなしにせず、最後は短い問いかけで相手に話してもらう。シナリオがあるときは、カード1枚分だけ話す。話しことばで）' : '\n（声で話しています。2文・80字くらいまでで短く（調べものも、いちばん大事な1〜2件だけ。残りは画面のリンクにまかせる）、話しことばで。ハキハキ言い切る：結論を先に、前おき・「えっと」・くり返しは言わない、語尾はあいまいにしない。句読点をきちんと打つ：1文は30字くらいまで、意味の切れ目に「、」、文の終わりに「。」。箇条書き・記号・URLは声では読まない）'), talk }).catch(() => ({}));
     clearTimeout(preT);
     if (SV_QUIET_RE.test(String(j.answer || '').trim())) { note('（まわりの話のようなので、だまっています）'); return ok(); }   // 12/7 自分に向けた言葉でなければ答えない（この電話の Claude と同じ）
     const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
