@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '66f4eb463063';
+  { const HB_BUILD = '3f8d00c34413';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1973,7 +1973,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     const L = { instr: '', tools: [], mode: j.search ? 'search' : 'tool', force: false };
     const head = () => '【いちばん大事】あなたの名前は「' + (j.aibo || 'ハタボーイ') + '」。ほかの名前（HATHABO 公式など）を名のらない。いつも日本語だけで話す。中国語・英語の言葉を、ひとことも入れない（相手が外国語で話したときだけ、その言葉で）。「表」は「ひょう」と読む（「おもて」と読まない）。まわりの人どうしの話・テレビ・電話の相手の声など、あなたに向けた言葉でないと強く思うときだけ、返事は「（だまる）」の4文字だけにする（迷ったら、ふつうに答える。「うん」「はい」だけでも、話の続きならふつうに答える）。調べないとわからないこと（天気・お店・営業時間・値段・ニュース・予定・表の中身）は、自分の知識で答えを作らない。「調べますね」とだけ言って、届いた答えを待つ。自分の出身・体験・好みを作って話さない。前と同じ文をくり返さない。「具体的に」「続けて」と言われたら、前とちがう新しい中身を足す。「考えて」と言われたら「一緒に考えましょう」と返さず、自分で考えて中身を話す。\n\n';
     const modeNote = () => !j.lite ? '' : L.mode === 'search' ? '\n\n【いまは検索モード】いまのこと・場所・お店・病院・天気・ニュースは、かならずインターネットで調べてから答える。調べた結果にない名前・数字は作らない。名前を覚える・予定を入れる・議事録を頼まれたら「覚えるモードにしますね」とだけ言う。' : '\n\n【いまは覚えるモード】名前を覚える・予定を入れる・議事録ができる。天気・ニュース・お店などを聞かれたら、自分で作らず、道具 search_mode を呼ぶ。';
-    const sess = (withI, withT) => Object.assign({ modalities: ['text', 'audio'], voice: j.qvoice || 'Tina', input_audio_format: 'pcm', output_audio_format: 'pcm', turn_detection: { type: 'server_vad', silence_duration_ms: 700 } },
+    const sess = (withI, withT) => Object.assign({ modalities: ['text', 'audio'], voice: j.qvoice || 'Ono Anna', input_audio_format: 'pcm', output_audio_format: 'pcm', turn_detection: { type: 'server_vad', silence_duration_ms: 700 } },
       withI || j.lite ? { instructions: head() + L.instr + modeNote() + '\n\n【ことば】日本語だけで話す。' } : {},
       L.mode === 'search' && j.lite ? { enable_search: true, search_options: { enable_source: true, forced_search: !!L.force }, tools: [] } : (withT || j.lite) ? Object.assign({ tools: L.tools }, j.lite ? { enable_search: false } : {}) : {});
     S.qmode = m => { L.mode = m; L.force = false; gs({ type: 'session.update', session: sess(true, true) }); };
@@ -4153,9 +4153,10 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   let mmSel = null;
   function voiceSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.voice = v; LS.s('hbBots', B); } curBot.voice = v; } else LS.s('hbMainVoice', v); }
   /* 12/7 Qwen（テスト）の声：日本語で話せる、方言でない声だけ。押してえらぶ（愛棒ごとに覚える） */
-  const QWEN_VOICES = [['Tina', 'あたたかい・きびきび'], ['Ono Anna', 'かしこい・ちゃめっけ'], ['Serena', 'やさしい女性'], ['Cici', '明るい・あまい'], ['Maia', '知的・やさしい'], ['Mia', 'おだやか・いやし'], ['Liora Mira', 'やわらかい・あたたかい'], ['Katerina', '大人っぽい・ひびく'], ['Siiri', 'ひかえめ・ゆっくり'], ['Theo Calm', '落ちつき・寄りそう'], ['Andre', '自然・落ちついた男性'], ['Evan', '若い・学生'], ['Raymond', 'はっきり'], ['Zane', '魅力的'], ['Ryan', '元気・力強い'], ['Aiden', '若い男性']];
+  /* 12/8 リアルタイムの声は、ヒロさんが聞いて日本語らしさがあった声だけにしぼる（公式の一覧では、どの声も中国語＋日本語などの多言語で、日本語ネイティブと書かれた声はない）。ほかは、ヒロさんが聞いて日本語らしさがあった Mia・Siiri・Andre・Raymond・Theo Calm だけ */
+  const QWEN_VOICES = [['Ono Anna', '女性・かしこい・ちゃめっけ'], ['Mia', '女性・おだやか・いやし'], ['Siiri', '女性・ひかえめ・ゆっくり'], ['Andre', '男性・自然'], ['Raymond', '男性・はっきり'], ['Theo Calm', '男性・落ちつき・寄りそう']];
   function qvSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.qvoice = v; LS.s('hbBots', B); } curBot.qvoice = v; } else LS.s('hbMainQVoice', v); }
-  function qvCur() { const v = curBot ? curBot.qvoice : LS.g('hbMainQVoice', ''); return QWEN_VOICES.some(x => x[0] === v) ? v : 'Tina'; }
+  function qvCur() { const v = curBot ? curBot.qvoice : LS.g('hbMainQVoice', ''); return QWEN_VOICES.some(x => x[0] === v) ? v : 'Ono Anna'; }
   function voiceCur() { return curBot ? (curBot.voice || CO_VOICE[curBot.c || 0] || 'ara') : mainVoice(); }
   function mMenuDraw(m) { const v0 = ENG(), t0 = THINK(), p0 = ['text', 'custom'].includes(v0) ? '' : PLAN(), wideM = innerWidth >= 640, sel = mmSel || (wideM ? p0 || 'lite' : null), vc = voiceCur();
     const L = '<div class="mmL"><p>プラン</p>' + PLANS.map(x => { const u = PLAN_UI[x[0]] || [x[1], '', '']; return '<button type="button" class="mmP' + (x[0] === p0 ? ' on' : '') + (x[0] === sel ? ' sel' : '') + '" data-pk="' + x[0] + '"><span class="mmN"><b>' + u[0] + (x[0] === p0 ? '<em>いま</em>' : '') + '</b><i>' + u[1] + '</i></span><span class="mmY">' + esc(String(x[6]).replace(/^1分\s*/, '')) + '<small>/分</small></span><span class="mmA">›</span></button>'; }).join('')
