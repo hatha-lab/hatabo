@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'cd3e41825266';
+  { const HB_BUILD = '66f4eb463063';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2154,7 +2154,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     speak(s1, sv, () => { if (br && br.cut) return; if (s2 && g === svGen && svOn) return speak(s2, sv, () => { if (!br || !br.cut) end(); }); end(); }); setTimeout(() => { if (!br || !br.cut) end(); }, 45000); setTimeout(() => end(br && br.heard), 70000);
     br = svBarge(a, g, end); }); }
   /* 12/7 まわりの声に答えない：毎回、頭（Claude）が「自分に向けた言葉か」も見分ける。ちがえば「（だまる）」だけ返す */
-  const SV_ADDR = '\n（声の聞きとりなので、まわりの人どうしの話・テレビ・電話の相手の声・ひとりごとも入る。あなたに向けた言葉でない、と強く思うときだけ、返事は「（だまる）」の4文字だけにする。迷ったら、ふつうに答える）', SV_QUIET_RE = /^[（(]?だまる[）)]?[。.]?$/;
+  const SV_ADDR = '\n（声の聞きとりなので、まわりの人どうしの話・テレビ・電話の相手の声・ひとりごとも入る。あなたに向けた言葉でない、と強く思うときだけ、返事は「（だまる）」の4文字だけにする。迷ったら、ふつうに答える）\n（調べないとわからないこと（天気・お店・営業時間・値段・ニュース・予定・表の中身）は、自分の知識で答えを作らず、調べてから答える。自分の出身・体験・好みを作って話さない）', SV_QUIET_RE = /^[（(]?だまる[）)]?[。.]?$/;
   const SV_CHECK = /確か|確認|合って|あってる|あってます|本当|ほんと|正しい|間違|入って(?:る|ます)|登録(?:され|でき|して)|残って|大丈夫/;   // 12/5 確かめる問いは「確かめますね」
   const SV_LOOK = /調べ|検索|URL|ＵＲＬ|リンク|公式|サイト|ページ|ホームページ|最新|ニュース|いくら|料金|値段|比較|計算|合計|何件|何人|一覧|表|シート|空き|予約|シフト|スケジュール|地図|道順|行き方|営業時間/i;   // サーバーの GROK_UP_RE と同じ
   // 12/5 ライトでも割りこめる：読み上げのあいだも聞いておき、人の声が入ったら読み上げを止めて、その言葉を次の問いにする。
