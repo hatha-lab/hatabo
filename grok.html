@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '92b54e00aba1';
+  { const HB_BUILD = 'de265093b3fb';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -4084,10 +4084,10 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function mMenuClose() { const m = $('mMenu'); if (m) m.remove(); }
   async function myvCheck() { const j = await api('/grok/myvoice', { get: 1 }).catch(() => ({})); if (!j.id) tip('カスタムの声がまだありません。設定の「自分の声」で、ElevenLabs の Voice ID を登録してください（それまではふだんの声で読みます）'); }
   /* 12/4 えらぶのは5つのプランだけ（声のしくみ × 考える力の組み合わせを、松竹梅にまとめた）。中の設定は前と同じ（hbVoiceEng・hbVmode・grokTier） */
-  const PLANS = [['lite', 'ライト', 'いちばん安い。ふだんは自分で調べる検索モード。覚える・予定・議事録は、頼むと覚えるモードに切りかわる（表は読めない）', 'qwen', 'live', 'N', '1分 約7円'], ['std', 'スタンダード', 'リアルタイムで話せて、割りこめる。むずかしい質問・調べもの・表は Claude Haiku', 'qwen', 'live', 'X', '1分 約8円'], ['premium', 'プレミアム', 'リアルタイムで話せて、割りこめる。むずかしいときは Claude Sonnet', 'qwen', 'live', 'G', '1分 約11円'], ['pplus', 'プレミアム＋', 'リアルタイムで話せて、割りこめる。むずかしいときは Claude Opus（いちばん賢い）', 'qwen', 'live', 'Z', '1分 約16円']];   /* 12/7 4つ：ライト＝声の係だけ・スタンダード＝Haiku・プレミアム＝Sonnet・プレミアム＋＝Opus */   /* 12/7 3つのプランとも声は同じ（安くて割りこめるリアルタイムの声）。ちがうのは、むずかしいときに考える Claude（Haiku・Sonnet・Opus）。売値は原価÷0.3。前のプラン（xAI の読み上げ・OpenAI mini・xAI）は、設定の「声」で予備として使える */
+  const PLANS = [['lite', 'ライト', 'いちばん安い。ふだんは自分で調べる検索モード。覚える・予定・議事録は、頼むと覚えるモードに切りかわる（表は読めない）', 'qwen', 'live', 'N', '1分 約7円'], ['std', 'スタンダード', 'リアルタイムで話せて、割りこめる。むずかしい質問・調べもの・表は Claude Haiku', 'qwen', 'live', 'X', '1分 約8円'], ['premium', 'プレミアム', 'リアルタイムで話せて、割りこめる。むずかしいときは Claude Sonnet', 'qwen', 'live', 'G', '1分 約11円'], ['pplus', 'プレミアム＋ xAI', 'いちばん自然な声（xAI）。ふだんは Claude Sonnet、提案・比較・計画などむずかしい相談は Claude Opus', 'xai', 'live', 'Z', '1分 約45円']];   /* 12/7 4つ：ライト＝声の係だけ・スタンダード＝Haiku・プレミアム＝Sonnet・プレミアム＋＝Opus */   /* 12/7 3つのプランとも声は同じ（安くて割りこめるリアルタイムの声）。ちがうのは、むずかしいときに考える Claude（Haiku・Sonnet・Opus）。売値は原価÷0.3。前のプラン（xAI の読み上げ・OpenAI mini・xAI）は、設定の「声」で予備として使える */
   const PLAN = () => { const e = ENG(), v = VMODE(), tt = THINK(); const p = PLANS.find(x => x[3] === e && x[4] === v && x[5] === tt) || PLANS.find(x => x[3] === e && x[4] === v); return p ? p[0] : ''; };
   /* 12/5 プランのメニューをすっきり：左にプラン（名前・ひとこと・1分の値段）、押すと右にそのプランの声。声を押すと、そのプランとその声に一度で切りかわる（スマホは右へすべって出る） */
-  const PLAN_UI = { lite: ['ライト', 'いちばん安い', 'ふだんは検索モード。覚える・予定・議事録は、頼むと切りかわる。表は読めない', 'qwen'], std: ['スタンダード', '早い・安い', 'リアルタイムで話せる・割りこめる。むずかしいときは Claude Haiku', 'qwen'], premium: ['プレミアム', 'かしこい', 'リアルタイムで話せる・割りこめる。むずかしいときは Claude Sonnet', 'qwen'], pplus: ['プレミアム＋', 'いちばん賢い', 'リアルタイムで話せる・割りこめる。むずかしいときは Claude Opus', 'qwen'] };
+  const PLAN_UI = { lite: ['ライト', 'いちばん安い', 'ふだんは検索モード。覚える・予定・議事録は、頼むと切りかわる。表は読めない', 'qwen'], std: ['スタンダード', '早い・安い', 'リアルタイムで話せる・割りこめる。むずかしいときは Claude Haiku', 'qwen'], premium: ['プレミアム', 'かしこい', 'リアルタイムで話せる・割りこめる。むずかしいときは Claude Sonnet', 'qwen'], pplus: ['プレミアム＋ xAI', 'いちばん自然・賢い', 'いちばん自然な声。ふだんは Claude Sonnet、むずかしい相談は Claude Opus', 'xai'] };
   let mmSel = null;
   function voiceSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.voice = v; LS.s('hbBots', B); } curBot.voice = v; } else LS.s('hbMainVoice', v); }
   /* 12/7 Qwen（テスト）の声：日本語で話せる、方言でない声だけ。押してえらぶ（愛棒ごとに覚える） */
