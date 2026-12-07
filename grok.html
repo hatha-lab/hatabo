@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '260ad125d22b';
+  { const HB_BUILD = 'cd127a4cd3a5';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1711,6 +1711,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   async function vlogFlush(all2) { if (!VLOG() || !vq.length) return; const n = all2 ? vq.length : vq.length - 1; if (n <= 0) return; const R = vq.splice(0, n).map(x => ({ who: String(x.who || '').slice(0, 20), t: String(x.text || '').slice(0, 2000), at: x.at || '' })).filter(x => x.t);
     if (!R.length) return; try { await api('/grok/vlog', { ga: (typeof GA !== 'undefined' && GA) || undefined, rows: R, eng: (() => { try { return ENG(); } catch (e) { return ''; } })(), plan: (() => { try { return PLAN(); } catch (e) { return ''; } })(), bot: (() => { try { return curBot ? curBot.name : ''; } catch (e) { return ''; } })() }); } catch (e) {} }
   setInterval(() => vlogFlush(false), 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') vlogFlush(true); });
+  /* 12/8 日本語の聞きとりは少しおそく届くので、もう話しはじめた愛棒の返事の前に入れる（返事が2つに割れないように） */
+  function sayBefore(t) { try { const d = document.createElement('div'); d.className = 'row me'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = 'あなた'; d.lastChild.textContent = t; rows.hb.parentNode.insertBefore(d, rows.hb); const o = { who: 'あなた', text: t, at: new Date().toTimeString().slice(0, 5) }, i = turns.length - 1; turns.splice(Math.max(0, i), 0, o); all.splice(Math.max(0, all.length - 1), 0, o); if (VLOG()) vq.splice(Math.max(0, vq.length - 1), 0, o); deckVoice(t); naviVoice(t); } catch (e) { say('あなた', t); } }
   function note(t) { if (VLOG()) vq.push({ who: '画面', text: String(t || ''), at: new Date().toTimeString().slice(0, 5) }); const d = document.createElement('div'); d.className = 'row brain'; d.textContent = t; $('log').appendChild(d); rows = { me: null, hb: null }; $('log').scrollTop = 1e9; }
   // 12/4 OpenAI は session.update に type: 'realtime' が要り、声と話の区切りは audio の中に入れる（xAI と同じ形で送ると断られ、愛棒の名前や道具が入らない）
   const oaiSess = o => { if (!/^openai/.test(curEng) || !o || o.type !== 'session.update' || !o.session || o.session.type) return o; const s = Object.assign({ type: 'realtime' }, o.session), au = s.audio || {};
@@ -1853,6 +1855,15 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: answer ? '【頭のClaudeが調べた答え。日本語だけで、これだけを、自分の言葉で短く伝える。数や件数は全部読む。お店や場所の名前は省かずに言う。ここにない名前・住所・時間は言わない。数字とお金は、まちがえずにはっきり読む（7円＝ななえん、1万500円＝いちまんごひゃくえん）】\n' + answer : '【頭のClaudeは答えを見つけられなかった。わからなかったと正直に言う】' }] } });
     send({ type: 'response.create' }); if (brainNext) { const nq = brainNext; brainNext = null; setTimeout(() => brainForce(nq), 1500); } }
   let respShown = false;   // この返事の文字を、スレッドに出したか（出ていなければ、返事の終わりにまとめて出す）
+  /* 12/8 リアルタイム（Qwen）の聞きとりを日本語に：Qwen の中の聞きとりは、ときどき日本語を中国語の文字にする。
+     同じマイクの声を、じっくりと同じ OpenAI の日本語の聞きとりにも送り、画面の文字・頭（Claude）への問い・記録はこちらを使う（1分 約0.45円）。Qwen の返事の速さは変わらない */
+  let jaRun = false;
+  const JA_ON = () => LS.g('hbJaStt', 1) !== 0 && SRV();
+  async function jaStart() { if (jaRun || !JA_ON() || !mic) return; try { await vadOpen(mic); jaRun = true; vad.cb = jaHit; } catch (e) { jaRun = false; } }
+  function jaStop() { if (!jaRun) return; jaRun = false; if (!svOn) vadClose(); }
+  function jaHit(t) { if (!jaRun || !ws || curEng !== 'qwen') return; if (vad) vad.cb = jaHit; t = String(t || '').trim(); if (!t) return;
+    const lastHb = (turns.slice().reverse().find(x => x.who !== 'あなた') || {}).text || ''; if (Date.now() - (window.__outAt || 0) < 1500 && svEcho(t, lastHb)) return;   // 愛棒の声を拾っただけなら捨てる
+    onEvent({ type: 'conversation.item.input_audio_transcription.completed', transcript: t, __ja: 1 }); }
   function onEvent(ev) {
     const t = ev.type || '';
     if (t === 'response.created') { respShown = false; oaiBusy = true; zhAcc = ''; qQuiet = false; if (curEng === 'qwen') { clearTimeout(qBufT); qBufT = 0; qBuf = []; qOk = zhFixed; } if (qCancelAt && Date.now() - qCancelAt < 4000) { qCancelAt = 0; send({ type: 'response.cancel' }); hush(); return; } qCancelAt = 0; }
@@ -1869,11 +1880,12 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (t === 'input_audio_buffer.speech_started') { clearTimeout(qBufT); qBufT = 0; qBuf = []; hush(); HB('listen', 0); return; }
     if (/speech_started|speech_stopped|audio\.delta|audio_transcript\.delta|output_text\.delta|function_call|transcription\.completed|response\.done/.test(t)) micIdle();   // 12/3 話している・答えているあいだは切らない
     if (t === 'input_audio_buffer.speech_stopped') { HB('idle', 0); return; }
+    if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && jaRun && !ev.__ja) return;   // 12/8 Qwen の聞きとりの文字は使わない（日本語の聞きとりのほうを使う）
     if (t === 'conversation.item.input_audio_transcription.completed' && /出てくる言葉[:：]|WEコーポレーション、ハタボーイ、ハタボ|ハタボ エース、HATHABO、HATHA LAB/.test(ev.transcript || '')) { console.warn('prompt echo', (ev.transcript || '').slice(0, 60)); return; }   // 12/4 聞きとりの手がかりが、そのまま言ったことになって出た（「黙ってて」が入っていて、勝手に静かになった）
     if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && /(覚えて|おぼえて)/.test(ev.transcript || '') && !/[?？]|何|なに|覚えてる/.test(ev.transcript || '')) setTimeout(() => rememberForce(ev.transcript || ''), 0);
     if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && !Q_LITE() && needBrain(ev.transcript || '')) setTimeout(() => brainForce(ev.transcript || ''), 0);
     if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && Q_LITE()) { const tq = ev.transcript || ''; if (qMode === 'search' && /覚えて|おぼえて|予定を入れ|予定に入れ|議事録|メモして/.test(tq)) setTimeout(() => qSwitch('tool', tq), 0); else if (needBrain(tq)) setTimeout(() => brainForce(tq), 0);   /* 12/7 ライトの調べもの・計算は、声の係の検索が空になったり計算をまちがえたりしたので、Claude Haiku（検索つき）に聞いて、その答えを読む（1回 約0.5〜2円） */ else if (qMode === 'tool' && /天気|ニュース|調べて|検索|営業時間|値段|いくら/.test(tq)) setTimeout(() => qSwitch('search', tq), 0); }   /* 12/7 ライトのモードの切りかえ */
-    if (t === 'conversation.item.input_audio_transcription.completed') { const tx = ev.transcript || ''; say('あなた', tx); if (tx.trim()) { if (FORCE_BRAIN.test(tx) || SHEET_RE.test(tx) || !lastQ) lastQ = tx; else lastQ = (lastQ + '（続けて：' + tx + '）').slice(-240); lastQAt = Date.now(); zhFixed = false; }
+    if (t === 'conversation.item.input_audio_transcription.completed') { const tx = ev.transcript || ''; if (ev.__ja && rows.hb && tx) sayBefore(tx); else say('あなた', tx); if (tx.trim()) { if (FORCE_BRAIN.test(tx) || SHEET_RE.test(tx) || !lastQ) lastQ = tx; else lastQ = (lastQ + '（続けて：' + tx + '）').slice(-240); lastQAt = Date.now(); zhFixed = false; }
       // 11/28「黙ってて」「名前を呼ばれるまで話さないで」：道具を待たずに、ここで止める。ひとことだけ言ってから黙る（Claude と同じ）
       const nm = [aiboName, curBot && curBot.name].filter(Boolean).map(x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), called = new RegExp('ハタボ|はたぼ|ハトボ|はとぼ' + (nm ? '|' + nm : '') + '|まとめて|議事録(おわ|終わ)').test(tx);
       if (nameOnly && /ふつうに話|いつも(どおり|通り)|モード.{0,4}(終|おわ|やめ|解除)/.test(tx)) { nameOnly = false; quiet = false; grow(); return; }
@@ -1925,7 +1937,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (j.memo) { memo = j.memo; grow(); }
       aiboName = j.aibo || 'ハタボーイ'; nameSync();
       if (j.preset) $('preset').textContent = 'このページの設定：' + j.preset;
-      curEng = j.eng || 'xai'; oaiSpoke = false; oaiBusy = false; oaiPend = null; sessSheets = +j.sheets || 0; coWords = Array.isArray(j.words) ? j.words : []; ws = curEng === 'gemini' ? gemSock(j) : curEng === 'qwen' ? qwenSock(j) : /^openai/.test(curEng) ? new WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model || 'gpt-realtime-2.1-mini'), ['realtime', 'openai-insecure-api-key.' + j.token]) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);   // 12/4 OpenAI（テスト）は使い捨ての鍵でつなぐ
+      curEng = j.eng || 'xai'; oaiSpoke = false; oaiBusy = false; oaiPend = null; sessSheets = +j.sheets || 0; coWords = Array.isArray(j.words) ? j.words : []; if (curEng === 'qwen') setTimeout(jaStart, 1500); ws = curEng === 'gemini' ? gemSock(j) : curEng === 'qwen' ? qwenSock(j) : /^openai/.test(curEng) ? new WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model || 'gpt-realtime-2.1-mini'), ['realtime', 'openai-insecure-api-key.' + j.token]) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);   // 12/4 OpenAI（テスト）は使い捨ての鍵でつなぐ
       ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } onEvent(ev); };
       ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（' + (curEng === 'gemini' ? 'スタンダード' : curEng === 'openai' ? 'スタンダード（OpenAI mini）' : curEng === 'openai2' ? 'OpenAI 2.1（松テスト）' : curEng === 'qwen' ? 'リアルタイム' : 'プレミアム') + '）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn(curEng + ' close', e && e.code, e && e.reason, lastErr); const fb = (curEng === 'xai' || curEng === 'qwen') && !ready && !GA && engOver.until < Date.now();   /* 12/7 ふだんの声（リアルタイム）がつながらないときは、10分だけ予備の声（xAI）で */ stop(why); if (fb && openNg) { const er = new Error('fb'); er.fb = 1; openNg(er); } openNg = null;
         if (fb) { engOver.from = curEng; engOver.eng = curEng === 'qwen' ? 'xai' : 'gemini'; engOver.until = Date.now() + 10 * 60000; noteOnce(curEng === 'qwen' ? '声の係につながらないので、10分のあいだ予備の声で話します' : 'プレミアムの声につながらないので、10分のあいだスタンダードの声で話します'); let tries = 0; const go2 = () => { if (ws) return; if (starting && ++tries < 30) return setTimeout(go2, 500); starting = true; start().finally(() => { starting = false; }); }; setTimeout(go2, 800); } };   // 12/3 1006 で何度押してもつながらない、をくり返さない   // 11/28 なぜ切れたかを出す
@@ -2039,7 +2051,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       /* response.cancel・後からの session.update は、Gemini では使わない（止めるのはページの側で音を消す） */ };
     S.close = () => { try { g.close(); } catch (e) {} };
     return S; }
-  function stop(why) { clearTimeout(capT); try { setTimeout(() => vlogFlush(true), 1500); } catch (e) {}
+  function stop(why) { try { jaStop(); } catch (e) {} clearTimeout(capT); try { setTimeout(() => vlogFlush(true), 1500); } catch (e) {}
     if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
     const w = ws; ws = null; giftHi = 0; clearTimeout(endTimer); clearTimeout(micIdleT); nameOnly = false; try { quiet = false; } catch (e) {}
     try { w && w.close(); } catch (e) {}
@@ -2090,14 +2102,14 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function sttHint() { try { const last = turns.slice(-2).map(x => x.text || '').join(' ').replace(/\s+/g, ' ').slice(-300); return ('ハタボ、ハタボーイ、愛棒' + (curBot ? '、' + curBot.name : '') + '。' + last).slice(0, 400); } catch (e) { return ''; } }
   const SRV = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) && LS.g('hbSttSrv', 1) !== 0;
   let vad = null;
-  async function vadOpen() { if (vad) return vad;
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  async function vadOpen(useStream) { if (vad) return vad;
+    const stream = useStream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });   // 12/8 リアルタイムでは、声の係と同じマイクを使う（2つ目のマイクを開くと、スマホで前のマイクが止まることがある）
     const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an); try { await ctx.resume(); } catch (e) {}
-    vad = { stream, ctx, an, buf: new Float32Array(an.fftSize), floor: 0.008, speaking: false, rec: null, chunks: [], t0: 0, lastLoud: 0, loudSince: 0, cb: null }; vadLoop(); return vad; }
-  function vadClose() { const v = vad; vad = null; if (!v) return; v.cb = null; try { v.rec && v.rec.state !== 'inactive' && v.rec.stop(); } catch (e) {} try { v.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { v.ctx.close(); } catch (e) {} }
+    vad = { stream, shared: !!useStream, ctx, an, buf: new Float32Array(an.fftSize), floor: 0.008, speaking: false, rec: null, chunks: [], t0: 0, lastLoud: 0, loudSince: 0, cb: null }; vadLoop(); return vad; }
+  function vadClose() { const v = vad; vad = null; if (!v) return; v.cb = null; try { v.rec && v.rec.state !== 'inactive' && v.rec.stop(); } catch (e) {} if (!v.shared) try { v.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { v.ctx.close(); } catch (e) {} }
   function vadLoop() { const v = vad; if (!v) return; v.an.getFloatTimeDomainData(v.buf); let q = 0; for (let i = 0; i < v.buf.length; i++) q += v.buf[i] * v.buf[i]; const rms = Math.sqrt(q / v.buf.length), now = performance.now();
     if (!v.speaking) v.floor = v.floor * 0.99 + Math.min(rms, 0.05) * 0.01;
-    let playing = false; try { playing = !sayEl.paused && !sayEl.ended; } catch (e) {}
+    let playing = false; try { playing = (!sayEl.paused && !sayEl.ended) || Date.now() - (window.__outAt || 0) < 400; } catch (e) {}   // 12/8 リアルタイムの声が鳴っているあいだも、大きな声だけ拾う
     const th = Math.max(0.012, v.floor * 3) * (playing ? 2.2 : 1);   // 読み上げ中は、少し大きな声だけ拾う
     if (rms > th) { if (!v.loudSince) v.loudSince = now; v.lastLoud = now; if (!v.speaking && v.cb && now - v.loudSince > 90) vadBegin(v); } else v.loudSince = 0;
     if (v.speaking && (now - v.lastLoud > 1100 || now - v.t0 > 15000)) vadEnd(v);   /* 12/7 0.75秒の間で切っていたので「100のハン」「大きが」のように話の途中で切れていた。1.1秒に */
@@ -2109,7 +2121,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     rec.onstop = async () => { if (!v.cb || dur < 450) return; const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); if (blob.size < 1200) return;
       const b64 = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
       const j = await api('/grok/stt', { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint() }).catch(() => ({})); const t = String(j.text || '').trim();
-      if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); LS.s('hbSttSrv', 0); }
+      if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); LS.s('hbSttSrv', 0); try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
       if (!t) return; if (play && svEcho(t, window.__svSaid || '') && !(SV_STOP.test(t) && !SV_STOP.test(window.__svSaid || ''))) return;   // 読み上げ中に録った音が、読み上げた文と同じなら自分の声なので捨てる
       const c2 = v.cb; if (c2) c2(t); };
     try { rec.stop(); } catch (e) {} }
