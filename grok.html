@@ -1675,12 +1675,13 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '9cac0895a8a0';
+  { const HB_BUILD = '756afabf0d79';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
   if (tok) { $('key').style.display = 'none'; document.querySelector('label[for=key]').style.display = 'none'; }
   $('key').value = P.get('k') || get('liveKey'); $('name').value = get('liveName');
+  const VOLS = [['中', 1], ['大', 1.8], ['特大', 2.6], ['小', 0.5], ['消す', 0]]; let volG = null, volI = (() => { try { const v = +JSON.parse(localStorage.getItem('hbVolI') || '0'); return v >= 0 && v < 5 ? v : 0; } catch (e) { return 0; } })();
   let nameOnly = false; let ws = null, ctx = null, mic = null, node = null, src = null, out = null, endTimer = null, talkT = null, rows = { me: null, hb: null }, spkMuted = false, aiboName = (() => { try { return JSON.parse(localStorage.getItem('hbAiboName')) || 'ハタボーイ'; } catch (e) { return 'ハタボーイ'; } })(),   /* 12/5 読みこみ直後に一瞬「ハタボーイ」に戻らないよう、前の名前から始める */ dest = null, spk = null, turns = [], all = [], key = '', ready = false, quiet = false, quietAfter = 0, minFrom = -1;
   const state = t => { $('state').textContent = t; };
   const bars = [...document.querySelectorAll('#wave i')];
@@ -1886,8 +1887,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })));
       const pcode = 'class P extends AudioWorkletProcessor{constructor(){super();this.q=[];this.b=null;this.i=0;this.f=0;this.step=' + RATE + '/sampleRate;this.n=0;this.e=0;this.port.onmessage=e=>{if(e.data==="clear"){this.q=[];this.b=null;this.i=0;this.f=0}else this.q.push(e.data)}}next(){if(this.b&&this.i<this.b.length)return this.b[this.i];if(this.b&&this.i>=this.b.length){this.i-=this.b.length;this.b=null}while(!this.b&&this.q.length){this.b=this.q.shift();if(this.i>=this.b.length){this.i-=this.b.length;this.b=null}}return this.b?this.b[this.i]:null}process(i,o){const ch=o[0][0];for(let k=0;k<ch.length;k++){const a=this.next();if(a===null){ch[k]=0;continue}let c=a;if(this.b&&this.i+1<this.b.length)c=this.b[this.i+1];else if(this.q.length)c=this.q[0][0];ch[k]=a+(c-a)*this.f;this.f+=this.step;while(this.f>=1){this.f-=1;this.i++}this.e=Math.max(this.e,Math.abs(ch[k]))}if(++this.n>=8){this.port.postMessage(this.e);this.n=0;this.e=0}return true}}registerProcessor("pcm-out",P)';
       await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([pcode], { type: 'text/javascript' })));
-      out = new AudioWorkletNode(ctx, 'pcm-out', { outputChannelCount: [1] }); out.connect(dest || ctx.destination);
-      if (dest && spk) spk.play().catch(() => { try { out.disconnect(); out.connect(ctx.destination); } catch (e) {} });   // <audio> が鳴らせないときは、ふつうに鳴らす
+      out = new AudioWorkletNode(ctx, 'pcm-out', { outputChannelCount: [1] }); volG = ctx.createGain(); volG.gain.value = VOLS[volI][1]; out.connect(volG); volG.connect(dest || ctx.destination);   /* 12/7 iPhone は通話中、本体の音量ボタンが愛棒の声に効かないので、画面のスピーカーのボタンで大きさを変える */
+      if (dest && spk) spk.play().catch(() => { try { volG.disconnect(); volG.connect(ctx.destination); } catch (e) {} });   // <audio> が鳴らせないときは、ふつうに鳴らす
       out.port.onmessage = e => { const lv = Math.min(1, e.data * 1.6); if (lv > 0.03) window.__outAt = Date.now(); if (lv > 0.03) { lastAct = Date.now(); if (Date.now() - (window.__idleKick || 0) > 1000) { window.__idleKick = Date.now(); micIdle(); }   /* 12/4 愛棒が声を出しているあいだは「15秒だまっていたら切る」を数えない（声は先にまとめて届くので、長い返事の途中で切れていた） */ clearTimeout(talkT); HB('talk', lv); talkT = setTimeout(() => HB('idle', 0), 400); } };   // 声の大きさに合わせて、ハタボーイがはずむ
       src = ctx.createMediaStreamSource(mic); node = new AudioWorkletNode(ctx, 'mic-chunks');
       node.port.onmessage = e => { if (ready && !muted) { let ep = 0; { const d = e.data; for (let i = 0; i < d.length; i += 8) { const a = Math.abs(d[i]); if (a > ep) ep = a; } }
@@ -4307,8 +4308,11 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   $('orb').onclick = () => { if (svCutFn) return svCutFn(); if (ws) tab('aibo'); else { const t = $('talk'); if (t && !t.disabled) t.click(); } };
   setTimeout(orbSync, 0);
   $('hMic').onclick = () => $('mute').click();
-  $('hSpk').onclick = () => { spkMuted = !spkMuted; $('hSpk').classList.toggle('off', spkMuted); $('spkBtn').classList.toggle('off', spkMuted); $('spkL').textContent = spkMuted ? '音を消し中' : 'スピーカー'; if (spkMuted) hush(); };
-  $('spkBtn').onclick = () => $('hSpk').onclick();   // 11/28 愛棒の枠の中にもスピーカー（上のボタンと同じ）
+  $('hSpk').onclick = () => { spkMuted = !spkMuted; if (volG) volG.gain.value = spkMuted ? 0 : (VOLS[volI][1] || 1); $('hSpk').classList.toggle('off', spkMuted); $('spkBtn').classList.toggle('off', spkMuted); $('spkL').textContent = spkMuted ? '音を消し中' : 'スピーカー'; if (spkMuted) hush(); };
+  /* 12/7 愛棒の枠の中のスピーカー：押すたびに声の大きさを切りかえる（中→大→特大→小→消す）。iPhone は通話中、本体の音量ボタンが効かないため */
+  function volShow() { const v = VOLS[volI]; spkMuted = v[1] === 0; $('hSpk').classList.toggle('off', spkMuted); $('spkBtn').classList.toggle('off', spkMuted); $('spkL').textContent = spkMuted ? '音を消し中' : '音 ' + v[0]; if (volG) volG.gain.value = v[1]; }
+  $('spkBtn').onclick = () => { volI = (volI + 1) % VOLS.length; LS.s('hbVolI', volI); volShow(); if (spkMuted) hush(); tip('声の大きさ：' + VOLS[volI][0]); };
+  volShow();
   { const hm = $('hMic').onclick; }
   // 人どうしのトーク（おたがいフォロー＝ご縁の人）：トーク｜下書き。右下の相手のアイコンで声を聴く
   let dmWith = '', dmName = '', dmMsgs = [], dmTimer = 0;
