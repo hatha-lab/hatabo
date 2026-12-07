@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '8b05a715a093';
+  { const HB_BUILD = 'a1c4831a4a62';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1827,7 +1827,10 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   let coWords = [];
   const hearFix = tq => { let t = String(tq || ''); coWords.forEach(([f, to]) => { if (f && t.includes(f)) t = t.split(f).join(to); }); return t; };
   const coHit = tq => coWords.some(([f, to]) => String(tq || '').includes(f) || String(tq || '').includes(to));
-  let lastQ = '', lastQAt = 0, brainQAt = -1, zhAcc = '', zhFixed = false;   // 12/7 いちばん新しい問い・頭に聞いた問い・中国語の言い直し
+  let lastQ = '', lastQAt = 0, brainQAt = -1, zhAcc = '', zhFixed = false;
+  /* 12/7 出だしの中国語が聞こえないように：Qwen の返事の声は、はじめの文字が日本語（かな）とわかるまで鳴らさずにためる（長くて0.9秒）。中国語なら捨てて言い直させる */
+  let qBuf = [], qOk = true, qBufT = 0;
+  const qFlush = () => { clearTimeout(qBufT); qBufT = 0; qOk = true; const b = qBuf; qBuf = []; b.forEach(d => { try { play(d); } catch (e) {} }); };   // 12/7 いちばん新しい問い・頭に聞いた問い・中国語の言い直し
   let sessSheets = 0;   // 12/7 いまの愛棒に表があるか（サーバーが教える）   /* 12/7 送った愛棒（表つき）：シフトや部屋の質問は、かならず頭が表を読んで答える（前は「事務局長に確認して」と回していた） */
   const needBrain = tq => FORCE_BRAIN.test(tq) || ((sessSheets > 0 || coWords.length || !!(GA || (typeof curBot !== 'undefined' && curBot && curBot.ga))) && (SHEET_RE.test(tq) || coHit(tq)));   /* 12/7 自分の愛棒でも、表があれば、表の質問はかならず頭が読む（事務局長が「表を見ないとわかりません」で止まっていた） */
   let brainBusy = false;
@@ -1844,7 +1847,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   let respShown = false;   // この返事の文字を、スレッドに出したか（出ていなければ、返事の終わりにまとめて出す）
   function onEvent(ev) {
     const t = ev.type || '';
-    if (t === 'response.created') { respShown = false; oaiBusy = true; zhAcc = ''; if (qCancelAt && Date.now() - qCancelAt < 4000) { qCancelAt = 0; send({ type: 'response.cancel' }); hush(); return; } qCancelAt = 0; }
+    if (t === 'response.created') { respShown = false; oaiBusy = true; zhAcc = ''; if (curEng === 'qwen') { clearTimeout(qBufT); qBufT = 0; qBuf = []; qOk = zhFixed; } if (qCancelAt && Date.now() - qCancelAt < 4000) { qCancelAt = 0; send({ type: 'response.cancel' }); hush(); return; } qCancelAt = 0; }
+    if (t === 'response.done' && curEng === 'qwen' && qBuf.length) qFlush();   // 短い返事は、ためた声をここで鳴らす
     if (t === 'response.done' && RQ()) { oaiBusy = false; clearTimeout(oaiPT); if (oaiPend) { const p = oaiPend; oaiPend = null; setTimeout(() => send(p), 0); } }
     /* 12/7 声の係が「表を確認しますね」と言ったのに、頭に聞いていなかったとき（「確認してよ」など、表の言葉がない問い）は、ここで頭に聞く */
     if (curEng === 'qwen' && (t === 'response.output_audio_transcript.done' || t === 'response.audio_transcript.done') && /表を確認|確認します|お調べします|調べます|確かめます|見てみます/.test(ev.transcript || '') && !brainBusy && brainQAt !== lastQAt && lastQ && Date.now() - lastQAt < 60000) setTimeout(() => brainForce(lastQ), 0);
@@ -1853,8 +1857,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (t === 'response.created' && quiet) { send({ type: 'response.cancel' }); hush(); return; }   // 黙っている間は、返事を止める
     if (t === 'response.done' && quietAfter && !(ev.response && ev.response.status === 'cancelled') && --quietAfter === 0) { quiet = true; grow(); return; }   // 止めた返事は数えない   // 道具を呼んだ返事と、そのあとの一言が終わってから黙る
     if (quiet && /^response\.(output_audio|audio|output_audio_transcript|audio_transcript|output_text)\./.test(t)) return;
-    if (t === 'response.output_audio.delta' || t === 'response.audio.delta') { lastAct = Date.now(); oaiSpoke = true; if (ev.delta) play(ev.delta); return; }
-    if (t === 'input_audio_buffer.speech_started') { hush(); HB('listen', 0); return; }
+    if (t === 'response.output_audio.delta' || t === 'response.audio.delta') { lastAct = Date.now(); oaiSpoke = true; if (ev.delta) { if (curEng === 'qwen' && !qOk) { qBuf.push(ev.delta); if (!qBufT) qBufT = setTimeout(qFlush, 900); } else play(ev.delta); } return; }
+    if (t === 'input_audio_buffer.speech_started') { clearTimeout(qBufT); qBufT = 0; qBuf = []; hush(); HB('listen', 0); return; }
     if (/speech_started|speech_stopped|audio\.delta|audio_transcript\.delta|output_text\.delta|function_call|transcription\.completed|response\.done/.test(t)) micIdle();   // 12/3 話している・答えているあいだは切らない
     if (t === 'input_audio_buffer.speech_stopped') { HB('idle', 0); return; }
     if (t === 'conversation.item.input_audio_transcription.completed' && /出てくる言葉[:：]|WEコーポレーション、ハタボーイ、ハタボ|ハタボ エース、HATHABO、HATHA LAB/.test(ev.transcript || '')) { console.warn('prompt echo', (ev.transcript || '').slice(0, 60)); return; }   // 12/4 聞きとりの手がかりが、そのまま言ったことになって出た（「黙ってて」が入っていて、勝手に静かになった）
@@ -1873,7 +1877,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (quiet && called) { quiet = false; grow(); if (nameOnly) quietAfter = 1; send({ type: 'response.create' }); }   // 名前を呼ばれたら戻る（名前モードなら、答えたらまた黙る）
       return; }
     /* 12/7 Qwen の返事の出だしが中国語になったら、止めて日本語で言い直させる（むずかしい問いのとき、最初のひとことが中国語になっていた） */
-    if (curEng === 'qwen' && /audio_transcript\.delta|output_text\.delta/.test(t) && ev.delta && !zhFixed) { zhAcc += ev.delta; if (zhAcc.length >= 6 && !/[ぁ-んァ-ヶー]/.test(zhAcc) && /[的是了这们您吗呢么还说请问个对谢你我]/.test(zhAcc)) { zhFixed = true; zhAcc = ''; send({ type: 'response.cancel' }); hush(); note('（中国語になったので、日本語で言い直します）'); send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: '【いまの返事が中国語になった。同じ内容を、日本語だけで、はじめから言い直す】' }] } }); send({ type: 'response.create' }); return; } if (zhAcc.length > 40) zhAcc = zhAcc.slice(0, 40); }
+    if (curEng === 'qwen' && /audio_transcript\.delta|output_text\.delta/.test(t) && ev.delta && !zhFixed) { zhAcc += ev.delta; if (zhAcc.length >= 6 && !/[ぁ-んァ-ヶー]/.test(zhAcc) && /[的是了这们您吗呢么还说请问个对谢你我]/.test(zhAcc)) { zhFixed = true; zhAcc = ''; clearTimeout(qBufT); qBufT = 0; qBuf = []; send({ type: 'response.cancel' }); hush(); note('（中国語になったので、日本語で言い直します）'); send({ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text: '【いまの返事が中国語になった。同じ内容を、日本語だけで、はじめから言い直す】' }] } }); send({ type: 'response.create' }); return; } if (!qOk && (/[ぁ-んァ-ヶー]/.test(zhAcc) || zhAcc.length >= 6)) qFlush(); if (zhAcc.length > 40) zhAcc = zhAcc.slice(0, 40); }
     if (t === 'response.output_audio_transcript.delta' || t === 'response.audio_transcript.delta' || t === 'response.output_text.delta') { if (ev.delta) respShown = true; say(spkName(), ev.delta || ''); return; }
     if (t === 'response.function_call_arguments.done' && ev.name === 'search_mode') { let a = {}; try { a = JSON.parse(ev.arguments || '{}'); } catch (x) {} setTimeout(() => qSwitch('search', a.q || ''), 0); return; }
     if (t === 'response.function_call_arguments.done') { if (ev.name === 'ask_brain') brain(ev.call_id, ev.arguments); else if (ev.name === 'review_talks') reviewTalks(ev.call_id, ev.arguments); else if (ev.name === 'remember') remember(ev.call_id, ev.arguments); else if (ev.name === 'quiet') hold(ev.call_id, 'quiet'); else if (ev.name === 'set_name') rename(ev.call_id, ev.arguments); else if (ev.name === 'feedback') feedback(ev.call_id, ev.arguments); else if (ev.name === 'minutes') minutes(ev.call_id, ev.arguments); else if (ev.name === 'connect_card') connectCard(ev.call_id, ev.arguments); else if (ev.name === 'ui' || ev.name === 'navi') uiAct(ev.call_id, ev.arguments); return; }
@@ -4123,10 +4127,10 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function mMenuClose() { const m = $('mMenu'); if (m) m.remove(); }
   async function myvCheck() { const j = await api('/grok/myvoice', { get: 1 }).catch(() => ({})); if (!j.id) tip('カスタムの声がまだありません。設定の「自分の声」で、ElevenLabs の Voice ID を登録してください（それまではふだんの声で読みます）'); }
   /* 12/4 えらぶのは5つのプランだけ（声のしくみ × 考える力の組み合わせを、松竹梅にまとめた）。中の設定は前と同じ（hbVoiceEng・hbVmode・grokTier） */
-  const PLANS = [['lite', 'ライト', 'いちばん安い。ふだんは自分で調べる検索モード。覚える・予定・議事録は、頼むと覚えるモードに切りかわる（表は読めない）', 'qwen', 'live', 'N', '1分 約7円'], ['std', 'スタンダード', 'リアルタイムで話せて、割りこめる。むずかしい質問・調べもの・表は Claude Haiku', 'qwen', 'live', 'X', '1分 約8円'], ['premium', 'プレミアム', 'リアルタイムで話せて、割りこめる。むずかしいときは Claude Sonnet', 'qwen', 'live', 'G', '1分 約11円'], ['pplus', 'プレミアム＋ xAI', 'いちばん自然な声（xAI）。ふだんは Claude Sonnet、提案・比較・計画などむずかしい相談は Claude Opus', 'xai', 'live', 'Z', '1分 約45円']];   /* 12/7 4つ：ライト＝声の係だけ・スタンダード＝Haiku・プレミアム＝Sonnet・プレミアム＋＝Opus */   /* 12/7 3つのプランとも声は同じ（安くて割りこめるリアルタイムの声）。ちがうのは、むずかしいときに考える Claude（Haiku・Sonnet・Opus）。売値は原価÷0.3。前のプラン（xAI の読み上げ・OpenAI mini・xAI）は、設定の「声」で予備として使える */
+  const PLANS = [['lite', 'ライト', 'いちばん安い。調べもの・計算・表の質問は Claude Haiku が答え、件数はサーバーが数える。向いている：議事録・表の件数や予定の確認・調べもの・ふだんの話', 'qwen', 'live', 'N', '1分 約7円'], ['std', 'スタンダード', 'リアルタイムで話せて、割りこめる。むずかしい質問・調べもの・表は Claude Haiku。向いている：ライトより Haiku に聞く場面を増やしたいとき', 'qwen', 'live', 'X', '1分 約8円'], ['premium', 'プレミアム', 'リアルタイムで話せて、割りこめる。むずかしいときは Claude Sonnet。向いている：企画・判断・文章づくりなど、むずかしい相談', 'qwen', 'live', 'G', '1分 約11円'], ['pplus', 'プレミアム＋ xAI', 'いちばん自然な声（xAI）。ふだんは Claude Sonnet、提案・比較・計画などむずかしい相談は Claude Opus。向いている：お客さまの前・商談・お披露目', 'xai', 'live', 'Z', '1分 約45円']];   /* 12/7 4つ：ライト＝声の係だけ・スタンダード＝Haiku・プレミアム＝Sonnet・プレミアム＋＝Opus */   /* 12/7 3つのプランとも声は同じ（安くて割りこめるリアルタイムの声）。ちがうのは、むずかしいときに考える Claude（Haiku・Sonnet・Opus）。売値は原価÷0.3。前のプラン（xAI の読み上げ・OpenAI mini・xAI）は、設定の「声」で予備として使える */
   const PLAN = () => { const e = ENG(), v = VMODE(), tt = THINK(); const p = PLANS.find(x => x[3] === e && x[4] === v && x[5] === tt) || PLANS.find(x => x[3] === e && x[4] === v); return p ? p[0] : ''; };
   /* 12/5 プランのメニューをすっきり：左にプラン（名前・ひとこと・1分の値段）、押すと右にそのプランの声。声を押すと、そのプランとその声に一度で切りかわる（スマホは右へすべって出る） */
-  const PLAN_UI = { lite: ['ライト', 'いちばん安い', 'ふだんは検索モード。覚える・予定・議事録は、頼むと切りかわる。表は読めない', 'qwen'], std: ['スタンダード', '早い・安い', 'リアルタイムで話せる・割りこめる。むずかしいときは Claude Haiku', 'qwen'], premium: ['プレミアム', 'かしこい', 'リアルタイムで話せる・割りこめる。むずかしいときは Claude Sonnet', 'qwen'], pplus: ['プレミアム＋ xAI', 'いちばん自然・賢い', 'いちばん自然な声。ふだんは Claude Sonnet、むずかしい相談は Claude Opus', 'xai'] };
+  const PLAN_UI = { lite: ['ライト', 'いちばん安い', '向いている：議事録・表の件数や予定の確認・調べもの・ふだんの話。むずかしい質問と表は Claude Haiku、件数はサーバーが数える', 'qwen'], std: ['スタンダード', '早い・安い', '向いている：ライトより Claude Haiku に聞く場面を増やしたいとき。リアルタイムで話せる・割りこめる', 'qwen'], premium: ['プレミアム', 'かしこい', '向いている：企画・判断・文章づくりなど、むずかしい相談。むずかしいときは Claude Sonnet', 'qwen'], pplus: ['プレミアム＋ xAI', 'いちばん自然・賢い', '向いている：お客さまの前・商談・お披露目。いちばん自然な声。ふだんは Claude Sonnet、むずかしい相談は Claude Opus', 'xai'] };
   let mmSel = null;
   function voiceSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.voice = v; LS.s('hbBots', B); } curBot.voice = v; } else LS.s('hbMainVoice', v); }
   /* 12/7 Qwen（テスト）の声：日本語で話せる、方言でない声だけ。押してえらぶ（愛棒ごとに覚える） */
