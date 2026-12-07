@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '51ffd7652e7d';
+  { const HB_BUILD = 'df32271545ec';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2141,7 +2141,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     let said = 0; const pre = w => { if (said || g !== svGen || !svOn) return; said = 1; state(w === '調べますね。' ? '調べています…' : '確かめています…'); speak(w, vv, () => {}); };
     if (SV_LOOK.test(t)) pre('調べますね。');
     const preT = setTimeout(() => pre(['ちょっと待ってね。', 'えっとね。', 'うーん、少し待ってね。'][Math.floor(Math.random() * 3)]), 4500);   /* 12/7 「確かめますね」ばかり言うのをやめた（ヒロさん）。調べものだけ「調べますね」、ほかは4.5秒待っても答えがないときだけ、ひとことを毎回かえて */   // 言われなくても、答えに時間がかかるとき（自分で調べなおしているときなど）は、黙って待たせずに「確かめますね」   // 12/5 調べもの（サーバーで一段上げる問いと同じ言葉）のときは、待たせる前に「調べますね」と先に言う
-    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { sub: subName(), cal: calFlag(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '') + '。役割の外のことでも、表や覚えたことでわかるなら答える。「ハタボーイ」という名前は出さない。無理なときは「管理者の方に確かめてください」') + '）\n' : '') + t + SV_ADDR + (ENG() === 'custom' ? '\n（声で話しています。返事を読み上げているあいだは相手が話せないので、1〜2文・40字くらいまでの短い返事にする。言いっぱなしにせず、最後は短い問いかけで相手に話してもらう。シナリオがあるときは、カード1枚分だけ話す。話しことばで）' : '\n（声で話しています。2〜3文で短く、話しことばで。ハキハキ言い切る：結論を先に、前おき・「えっと」・くり返しは言わない、語尾はあいまいにしない。句読点をきちんと打つ：1文は30字くらいまで、意味の切れ目に「、」、文の終わりに「。」。箇条書き・記号・URLは声では読まない）'), talk }).catch(() => ({}));
+    const talk = turns.slice(-12).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { sv: 1, sub: subName(), cal: calFlag(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '') + '。役割の外のことでも、表や覚えたことでわかるなら答える。「ハタボーイ」という名前は出さない。無理なときは「管理者の方に確かめてください」') + '）\n' : '') + t + SV_ADDR + (ENG() === 'custom' ? '\n（声で話しています。返事を読み上げているあいだは相手が話せないので、1〜2文・40字くらいまでの短い返事にする。言いっぱなしにせず、最後は短い問いかけで相手に話してもらう。シナリオがあるときは、カード1枚分だけ話す。話しことばで）' : '\n（声で話しています。2〜3文で短く、話しことばで。ハキハキ言い切る：結論を先に、前おき・「えっと」・くり返しは言わない、語尾はあいまいにしない。句読点をきちんと打つ：1文は30字くらいまで、意味の切れ目に「、」、文の終わりに「。」。箇条書き・記号・URLは声では読まない）'), talk }).catch(() => ({}));
     clearTimeout(preT);
     if (SV_QUIET_RE.test(String(j.answer || '').trim())) { note('（まわりの話のようなので、だまっています）'); return ok(); }   // 12/7 自分に向けた言葉でなければ答えない（この電話の Claude と同じ）
     const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
