@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'cc1cf5b57143';
+  { const HB_BUILD = 'ab83d21d661d';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1821,18 +1821,21 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   }
   /* 12/7 リアルタイムの声（スタンダード以上）：調べもの・場所・お店・病院などは、声の係に任せず、画面がかならず頭（Claude）に聞く。声の係が ask_brain を呼ばずに、前の答えをくり返したり、作ったりしていたため */
   const FORCE_BRAIN = /調べ|検索|病院|医院|クリニック|小児科|お店|店|近く|天気|ニュース|営業時間|住所|行き方|電話番号|値段|いくら|URL|リンク|計算|合計|何円|かけ|足す|ひく|割る/;
-  const SHEET_RE = /シフト|予定|担当|部屋|号室|チェックイン|チェックアウト|清掃|何時|明日|あした|今日|きょう|今週|来週|空き|件数|何件|割当|割り当て|未割|連絡|記録|報告|忙しい|一覧|確認|インスペ|アウト|見割|ミワリ|みわり/;
+  const SHEET_RE = /シフト|予定|担当|部屋|号室|チェックイン|チェックアウト|清掃|何時|明日|あした|今日|きょう|今週|来週|空き|件数|何件|割当|割り当て|未割|連絡|記録|報告|忙しい|一覧|確認/;
   /* 12/7 声の聞きとりの聞き違いを、頭に聞く前に直す（「未割当」が「見割りやって」「ミワリア」になって、物件名だと思われていた） */
-  const hearFix = tq => String(tq || '').replace(/見割り?(当て|あて|やって|やっ|や|あ)?|みわりあて|ミワリア?|ミヤリヤ|みやりや|二割り?(当て|あて)|に割り?(当て|あて)|未割り?(当て|あて|当)?/g, '未割当').replace(/戦争/g, sessSheets > 0 ? '清掃' : '戦争').replace(/(^|[^ア-ン])マリア/g, sessSheets > 0 ? '$1未割当' : '$1マリア');
+  /* 12/7 聞き違いの直しは、会社が管理画面の「役目・話し方」に「ミヤリヤ・ミワリア → 未割当」と書いたものを使う（ハタボに会社の言葉を作りこまない） */
+  let coWords = [];
+  const hearFix = tq => { let t = String(tq || ''); coWords.forEach(([f, to]) => { if (f && t.includes(f)) t = t.split(f).join(to); }); return t; };
+  const coHit = tq => coWords.some(([f, to]) => String(tq || '').includes(f) || String(tq || '').includes(to));
   let lastQ = '', lastQAt = 0, brainQAt = -1, zhAcc = '', zhFixed = false;   // 12/7 いちばん新しい問い・頭に聞いた問い・中国語の言い直し
   let sessSheets = 0;   // 12/7 いまの愛棒に表があるか（サーバーが教える）   /* 12/7 送った愛棒（表つき）：シフトや部屋の質問は、かならず頭が表を読んで答える（前は「事務局長に確認して」と回していた） */
-  const needBrain = tq => FORCE_BRAIN.test(tq) || ((sessSheets > 0 || !!(GA || (typeof curBot !== 'undefined' && curBot && curBot.ga))) && SHEET_RE.test(tq));   /* 12/7 自分の愛棒でも、表があれば、表の質問はかならず頭が読む（事務局長が「表を見ないとわかりません」で止まっていた） */
+  const needBrain = tq => FORCE_BRAIN.test(tq) || ((sessSheets > 0 || coWords.length || !!(GA || (typeof curBot !== 'undefined' && curBot && curBot.ga))) && (SHEET_RE.test(tq) || coHit(tq)));   /* 12/7 自分の愛棒でも、表があれば、表の質問はかならず頭が読む（事務局長が「表を見ないとわかりません」で止まっていた） */
   let brainBusy = false;
   let brainNext = null;
   async function brainForce(q) { q = hearFix(q); brainQAt = lastQAt; if (brainBusy) { brainNext = q; return; } brainBusy = true;   /* 12/7 前の質問を調べているあいだに次を聞かれたら、終わってから聞く（前は次の質問を捨てていた） */ try { send({ type: 'response.cancel' }); } catch (e) {} hush();
     note('（頭のClaudeに調べてもらっています）'); HB('think', 0); let answer = '';
     try { const talk = turns.slice(-14).map(x => x.who + '：' + x.text.trim()).join('\n');
-      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question: q, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
+      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, words: coWords.length ? coWords : undefined, question: q, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
       const j = await r.json().catch(() => ({})); answer = j.answer || ''; if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。お店・場所・病院などの名前と、大事な数字は声でそのまま伝える。URLは読まない。最後に「画面にリンクも出しました」と一言そえる）'; } } catch (e) {}
     brainBusy = false; if (!ws) return;
     try { send({ type: 'response.cancel' }); } catch (e) {} hush();
@@ -1907,7 +1910,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (j.memo) { memo = j.memo; grow(); }
       aiboName = j.aibo || 'ハタボーイ'; nameSync();
       if (j.preset) $('preset').textContent = 'このページの設定：' + j.preset;
-      curEng = j.eng || 'xai'; oaiSpoke = false; oaiBusy = false; oaiPend = null; sessSheets = +j.sheets || 0; ws = curEng === 'gemini' ? gemSock(j) : curEng === 'qwen' ? qwenSock(j) : /^openai/.test(curEng) ? new WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model || 'gpt-realtime-2.1-mini'), ['realtime', 'openai-insecure-api-key.' + j.token]) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);   // 12/4 OpenAI（テスト）は使い捨ての鍵でつなぐ
+      curEng = j.eng || 'xai'; oaiSpoke = false; oaiBusy = false; oaiPend = null; sessSheets = +j.sheets || 0; coWords = Array.isArray(j.words) ? j.words : []; ws = curEng === 'gemini' ? gemSock(j) : curEng === 'qwen' ? qwenSock(j) : /^openai/.test(curEng) ? new WebSocket('wss://api.openai.com/v1/realtime?model=' + encodeURIComponent(j.model || 'gpt-realtime-2.1-mini'), ['realtime', 'openai-insecure-api-key.' + j.token]) : new WebSocket('wss://api.x.ai/v1/realtime?model=' + encodeURIComponent(j.model || 'grok-voice-latest'), ['xai-client-secret.' + j.token]);   // 12/4 OpenAI（テスト）は使い捨ての鍵でつなぐ
       ws.onmessage = e => { let ev; try { ev = JSON.parse(e.data); } catch (x) { return; } onEvent(ev); };
       ws.onclose = e => { if (!ws) return; const why = lastErr ? 'エラー：' + lastErr : (e && e.code && e.code !== 1000) ? '声の係（' + (curEng === 'gemini' ? 'スタンダード' : curEng === 'openai' ? 'スタンダード（OpenAI mini）' : curEng === 'openai2' ? 'OpenAI 2.1（松テスト）' : curEng === 'qwen' ? 'リアルタイム' : 'プレミアム') + '）が切りました（' + e.code + (e.reason ? '：' + e.reason : '') + '）' : 'おわりました'; if (why !== 'おわりました') noteOnce(why); console.warn(curEng + ' close', e && e.code, e && e.reason, lastErr); const fb = (curEng === 'xai' || curEng === 'qwen') && !ready && !GA && engOver.until < Date.now();   /* 12/7 ふだんの声（リアルタイム）がつながらないときは、10分だけ予備の声（xAI）で */ stop(why); if (fb && openNg) { const er = new Error('fb'); er.fb = 1; openNg(er); } openNg = null;
         if (fb) { engOver.from = curEng; engOver.eng = curEng === 'qwen' ? 'xai' : 'gemini'; engOver.until = Date.now() + 10 * 60000; noteOnce(curEng === 'qwen' ? '声の係につながらないので、10分のあいだ予備の声で話します' : 'プレミアムの声につながらないので、10分のあいだスタンダードの声で話します'); let tries = 0; const go2 = () => { if (ws) return; if (starting && ++tries < 30) return setTimeout(go2, 500); starting = true; start().finally(() => { starting = false; }); }; setTimeout(go2, 800); } };   // 12/3 1006 で何度押してもつながらない、をくり返さない   // 11/28 なぜ切れたかを出す
