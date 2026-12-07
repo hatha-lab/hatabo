@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '3f1955741d15';
+  { const HB_BUILD = '56ea957e1bcb';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1742,7 +1742,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     for (let i = 0; i < pcm.length; i++) f[i] = pcm[i] / 0x8000;
     if (f.length) out.port.postMessage(f, [f.buffer]);
   }
-  function hush() { if (out) out.port.postMessage('clear'); HB('idle', 0); }   // 相手が話しはじめたら、ハタボーイはだまる（割りこみ）
+  function hush() { try { clearTimeout(qBufT); qBufT = 0; qBuf = []; } catch (e) {} if (out) out.port.postMessage('clear'); HB('idle', 0); }   /* 12/7 止めた返事の、ためていた声を捨てる（あとで鳴って、最後にノイズのように聞こえていた） */   // 相手が話しはじめたら、ハタボーイはだまる（割りこみ）
   let memo = { n: 0, stage: '' };
   function grow() {
     const st = ['はじめまして', 'しりあい', 'なかよし', '愛棒'], i = Math.max(0, st.indexOf(memo.stage)), n = memo.n || 0;
@@ -1856,7 +1856,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function onEvent(ev) {
     const t = ev.type || '';
     if (t === 'response.created') { respShown = false; oaiBusy = true; zhAcc = ''; if (curEng === 'qwen') { clearTimeout(qBufT); qBufT = 0; qBuf = []; qOk = zhFixed; } if (qCancelAt && Date.now() - qCancelAt < 4000) { qCancelAt = 0; send({ type: 'response.cancel' }); hush(); return; } qCancelAt = 0; }
-    if (t === 'response.done' && curEng === 'qwen' && qBuf.length) qFlush();   // 短い返事は、ためた声をここで鳴らす
+    if (t === 'response.done' && curEng === 'qwen' && qBuf.length) { if (ev.response && /cancel/.test(String(ev.response.status || ''))) { clearTimeout(qBufT); qBufT = 0; qBuf = []; } else qFlush(); }   // 短い返事は、ためた声をここで鳴らす
     if (t === 'response.done' && RQ()) { oaiBusy = false; clearTimeout(oaiPT); if (oaiPend) { const p = oaiPend; oaiPend = null; setTimeout(() => send(p), 0); } }
     /* 12/7 声の係が「表を確認しますね」と言ったのに、頭に聞いていなかったとき（「確認してよ」など、表の言葉がない問い）は、ここで頭に聞く */
     if (curEng === 'qwen' && (t === 'response.output_audio_transcript.done' || t === 'response.audio_transcript.done') && /表を確認|確認します|お調べします|調べます|確かめます|見てみます/.test(ev.transcript || '') && !brainBusy && brainQAt !== lastQAt && lastQ && Date.now() - lastQAt < 60000) setTimeout(() => brainForce(lastQ), 0);
