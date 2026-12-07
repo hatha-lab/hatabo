@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '59b204adc5c0';
+  { const HB_BUILD = 'ad79e5ab19f2';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1700,10 +1700,17 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (!t) return;
     lastAct = Date.now(); if (who === 'あなた') { deckVoice(t); naviVoice(t); }   // 11/28 声だけでプレゼンを動かす（はじめて・次・もどって・止めて・おわり）
     const k = who === 'あなた' ? 'me' : 'hb';
-    if (!rows[k]) { const d = document.createElement('div'); d.className = 'row ' + k; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = who; $('log').appendChild(d); rows[k] = d; rows[k === 'me' ? 'hb' : 'me'] = null; const o = { who, text: '', at: new Date().toTimeString().slice(0, 5) }; turns.push(o); all.push(o); if (turns.length > 30) turns.shift(); if (all.length > 3000) all.shift(); }
+    if (!rows[k]) { const d = document.createElement('div'); d.className = 'row ' + k; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = who; $('log').appendChild(d); rows[k] = d; rows[k === 'me' ? 'hb' : 'me'] = null; const o = { who, text: '', at: new Date().toTimeString().slice(0, 5) }; turns.push(o); all.push(o); if (VLOG()) vq.push(o); if (turns.length > 30) turns.shift(); if (all.length > 3000) all.shift(); }
     rows[k].lastChild.textContent += t; turns[turns.length - 1].text += t; if (k === 'hb') { $('cap').textContent = rows[k].lastChild.textContent; $('tlLast').textContent = rows[k].lastChild.textContent.slice(0, 60); } $('log').scrollTop = 1e9;
   }
-  function note(t) { const d = document.createElement('div'); d.className = 'row brain'; d.textContent = t; $('log').appendChild(d); rows = { me: null, hb: null }; $('log').scrollTop = 1e9; }
+  /* 12/7 検証の記録：URL に ?vlog=1 をつけて開いた端末だけ、話した中身（声・文字・画面の知らせ）をサーバーにも残す（7日・400行まで）。?vlog=0 で止める。事務局がつなぎ口（office_vlog）で読む */
+  try { const vp = new URLSearchParams(location.search).get('vlog'); if (vp === '1' || vp === '0') localStorage.setItem('hbVlog', vp); } catch (e) {}
+  const VLOG = () => { try { return localStorage.getItem('hbVlog') === '1'; } catch (e) { return false; } };
+  const vq = [];
+  async function vlogFlush(all2) { if (!VLOG() || !vq.length) return; const n = all2 ? vq.length : vq.length - 1; if (n <= 0) return; const R = vq.splice(0, n).map(x => ({ who: String(x.who || '').slice(0, 20), t: String(x.text || '').slice(0, 2000), at: x.at || '' })).filter(x => x.t);
+    if (!R.length) return; try { await api('/grok/vlog', { rows: R, eng: (() => { try { return ENG(); } catch (e) { return ''; } })(), plan: (() => { try { return PLAN(); } catch (e) { return ''; } })(), bot: (() => { try { return curBot ? curBot.name : ''; } catch (e) { return ''; } })() }); } catch (e) {} }
+  setInterval(() => vlogFlush(false), 15000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') vlogFlush(true); });
+  function note(t) { if (VLOG()) vq.push({ who: '画面', text: String(t || ''), at: new Date().toTimeString().slice(0, 5) }); const d = document.createElement('div'); d.className = 'row brain'; d.textContent = t; $('log').appendChild(d); rows = { me: null, hb: null }; $('log').scrollTop = 1e9; }
   // 12/4 OpenAI は session.update に type: 'realtime' が要り、声と話の区切りは audio の中に入れる（xAI と同じ形で送ると断られ、愛棒の名前や道具が入らない）
   const oaiSess = o => { if (!/^openai/.test(curEng) || !o || o.type !== 'session.update' || !o.session || o.session.type) return o; const s = Object.assign({ type: 'realtime' }, o.session), au = s.audio || {};
     if (s.voice) { if (!oaiSpoke) au.output = Object.assign({}, au.output, { voice: OAI_V[s.voice] || s.voice }); delete s.voice; }   // 話しはじめたあとは声を変えられないので、送らない
@@ -2028,7 +2035,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       /* response.cancel・後からの session.update は、Gemini では使わない（止めるのはページの側で音を消す） */ };
     S.close = () => { try { g.close(); } catch (e) {} };
     return S; }
-  function stop(why) { clearTimeout(capT);
+  function stop(why) { clearTimeout(capT); try { setTimeout(() => vlogFlush(true), 1500); } catch (e) {}
     if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
     const w = ws; ws = null; giftHi = 0; clearTimeout(endTimer); clearTimeout(micIdleT); nameOnly = false; try { quiet = false; } catch (e) {}
     try { w && w.close(); } catch (e) {}
