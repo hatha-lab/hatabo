@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '3f8d00c34413';
+  { const HB_BUILD = '260ad125d22b';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1897,6 +1897,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (curBot || myHogen() || mainSp() !== 1) sendRole(); return; }
     if (t === 'error' && /Cancellation failed|no active response|Cannot cancel response before/i.test((ev.error && ev.error.message) || '')) return;   // 12/4 止める返事がなかっただけ（困ることはない）
     if (t === 'error' && /active response in progress/i.test((ev.error && ev.error.message) || '')) { console.warn('oai busy', ev.error.message); oaiBusy = true; if (!oaiPend && oaiLast) oaiPend = oaiLast; return; }   // 12/4 返事の途中の重なりは、画面にエラーを出さない（終わってから送りなおす）
+    if (t === 'error' && /inappropriate content|data_inspection|DataInspection/i.test((ev.error && ev.error.message) || ev.message || '')) { note('（うまく聞きとれませんでした。もう一度、言いかえて話してください）'); return; }   /* 12/8 声の係の会社の安全チェックが、聞きまちがえた中国語の文字（「盗墓」など）で止めることがある。会話は続けられるので、英語のエラーを出さずに言い直してもらう */
     if (t === 'error') { const em = (ev.error && ev.error.message) || ev.message || ''; lastErr = em.slice(0, 160);
       if (!uiOff && /tool|function/i.test(em) && /schema|param|enum|invalid/i.test(em))   /* 12/4 道具のことだけ（OpenAI はほかのエラーにも invalid と書くので、画面の道具まで外れていた） */ { uiOff = true; send({ type: 'session.update', session: { tools: baseTools } }); console.warn('ui tool off', em); return; }   // 11/28 画面を動かす道具が受けつけられなかったら、道具なしで話しつづける
       note('エラー：' + em); return; }
