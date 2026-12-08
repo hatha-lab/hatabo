@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '7736c7fd590a';
+  { const HB_BUILD = 'fef20189ca47';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1701,7 +1701,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     lastAct = Date.now(); if (who === 'あなた') { deckVoice(t); naviVoice(t); }   // 11/28 声だけでプレゼンを動かす（はじめて・次・もどって・止めて・おわり）
     const k = who === 'あなた' ? 'me' : 'hb';
     if (!rows[k]) { const d = document.createElement('div'); d.className = 'row ' + k; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = who; $('log').appendChild(d); rows[k] = d; rows[k === 'me' ? 'hb' : 'me'] = null; const o = { who, text: '', at: new Date().toTimeString().slice(0, 5) }; turns.push(o); all.push(o); if (VLOG()) vq.push(o); if (turns.length > 30) turns.shift(); if (all.length > 3000) all.shift(); }
-    rows[k].lastChild.textContent += t; turns[turns.length - 1].text += t; if (k === 'hb') { $('cap').textContent = rows[k].lastChild.textContent; $('tlLast').textContent = rows[k].lastChild.textContent.slice(0, 60); } $('log').scrollTop = 1e9;
+    rows[k].lastChild.textContent += t; turns[turns.length - 1].text += t; try { idleMark(k, rows[k].lastChild.textContent); } catch (e) {} if (k === 'hb') { $('cap').textContent = rows[k].lastChild.textContent; $('tlLast').textContent = rows[k].lastChild.textContent.slice(0, 60); } $('log').scrollTop = 1e9;
   }
   /* 12/7 検証の記録：URL に ?vlog=1 をつけて開いた端末だけ、話した中身（声・文字・画面の知らせ）をサーバーにも残す（7日・400行まで）。?vlog=0 で止める。事務局がつなぎ口（office_vlog）で読む */
   try { const vp = new URLSearchParams(location.search).get('vlog'); if (vp === '1' || vp === '0') localStorage.setItem('hbVlog', vp); } catch (e) {}
@@ -1759,9 +1759,11 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (j.minutes) { artCard(artSave({ kind: 'minutes', title: '議事録 ' + new Date().toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }), text: j.minutes, src: '会議（ライト）' })); note('（議事録ができました）'); } else note('（議事録：' + (j.said || 'まとめられませんでした') + '）');
     } catch (e) { note('（議事録：まとめられませんでした）'); } }
   const SV_MIN_ON = /(議事録|メモ).{0,6}(とって|取って|はじめ|始め|開始|つけて)/, SV_MIN_OFF = /(まとめて|議事録.{0,4}(おわり|終わり|おしまい|止め|とめ)|会議.{0,3}(おわり|終わり))/;
+  /* 12/8 議事録はライトだけ（つなぎっぱなしで長くなるので、高いプランでは取らない）。じっくり系は端末で聞くだけで、分ごとのお金がかからないので取れる */
+  const minOk = () => { try { return PLAN() === 'lite' || VMODE() === 'save'; } catch (e) { return true; } }, MIN_NG = '（議事録はライトのプランでとれます。メニューでライトに切りかえてから、もう一度「議事録とって」と言うか、ボタンを押してください）';
   async function minutes(callId, args) {
     let action = ''; try { action = JSON.parse(args || '{}').action || ''; } catch (e) {}
-    if (action === 'start') { minFrom = all.length; return hold(callId, 'minutes'); }
+    if (action === 'start') { if (!minOk()) { note(MIN_NG); return reply(callId, '（議事録はライトのプランだけ。いまのプランではとれない。「議事録はライトのプランでとれます。メニューでライトに切りかえてから、もう一度言ってください」と短く言う）'); } minFrom = all.length; return hold(callId, 'minutes'); }
     const from = minFrom >= 0 ? minFrom : 0; minFrom = -1; grow();
     note('（頭のClaudeが議事録をまとめています）'); HB('think', 0);
     const talk = all.slice(from).map(x => '[' + x.at + '] ' + x.who + '：' + x.text.trim()).join('\n');
@@ -1885,7 +1887,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && /(覚えて|おぼえて)/.test(ev.transcript || '') && !/[?？]|何|なに|覚えてる/.test(ev.transcript || '')) setTimeout(() => rememberForce(ev.transcript || ''), 0);
     if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && !Q_LITE() && needBrain(ev.transcript || '')) setTimeout(() => brainForce(ev.transcript || ''), 0);
     if (t === 'conversation.item.input_audio_transcription.completed' && curEng === 'qwen' && Q_LITE()) { const tq = ev.transcript || ''; if (qMode === 'search' && /覚えて|おぼえて|予定を入れ|予定に入れ|議事録|メモして/.test(tq)) setTimeout(() => qSwitch('tool', tq), 0); else if (needBrain(tq)) setTimeout(() => brainForce(tq), 0);   /* 12/7 ライトの調べもの・計算は、声の係の検索が空になったり計算をまちがえたりしたので、Claude Haiku（検索つき）に聞いて、その答えを読む（1回 約0.5〜2円） */ else if (qMode === 'tool' && /天気|ニュース|調べて|検索|営業時間|値段|いくら/.test(tq)) setTimeout(() => qSwitch('search', tq), 0); }   /* 12/7 ライトのモードの切りかえ */
-    if (t === 'conversation.item.input_audio_transcription.completed') { const tx = ev.transcript || ''; if (ev.__ja && rows.hb && tx) sayBefore(tx); else say('あなた', tx); if (tx.trim()) { if (FORCE_BRAIN.test(tx) || SHEET_RE.test(tx) || !lastQ) lastQ = tx; else lastQ = (lastQ + '（続けて：' + tx + '）').slice(-240); lastQAt = Date.now(); zhFixed = false; }
+    if (t === 'conversation.item.input_audio_transcription.completed') { const tx = ev.transcript || ''; if (tx.trim()) callTurns++; if (ev.__ja && rows.hb && tx) sayBefore(tx); else say('あなた', tx); if (tx.trim()) { if (FORCE_BRAIN.test(tx) || SHEET_RE.test(tx) || !lastQ) lastQ = tx; else lastQ = (lastQ + '（続けて：' + tx + '）').slice(-240); lastQAt = Date.now(); zhFixed = false; }
       // 11/28「黙ってて」「名前を呼ばれるまで話さないで」：道具を待たずに、ここで止める。ひとことだけ言ってから黙る（Claude と同じ）
       const nm = [aiboName, curBot && curBot.name].filter(Boolean).map(x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), called = new RegExp('ハタボ|はたぼ|ハトボ|はとぼ' + (nm ? '|' + nm : '') + '|まとめて|議事録(おわ|終わ)').test(tx);
       if (nameOnly && /ふつうに話|いつも(どおり|通り)|モード.{0,4}(終|おわ|やめ|解除)/.test(tx)) { nameOnly = false; quiet = false; grow(); return; }
@@ -1961,11 +1963,11 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
           send({ type: 'input_audio_buffer.append', audio: toB64(echo ? new Float32Array(e.data.length) : e.data, ctx.sampleRate) }); let pk = 0; const d = e.data; for (let i = 0; i < d.length; i += 8) { const a = Math.abs(d[i]); if (a > pk) pk = a; } if (pk > .04) orbLv.t = Math.max(orbLv.t, Math.min(.7, pk * 2.2)); } };   // 12/4 話している人の声でも、丸がゆれる
       src.connect(node);
       endTimer = setTimeout(() => stop('1回の上限（' + (j.maxMin || 15) + '分）になりました'), (j.maxMin || 15) * 60000);
-      liveAt = lastAct = Date.now(); holdWhy = ''; $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
+      liveAt = lastAct = Date.now(); holdWhy = ''; callTurns = 0; clearTimeout(callCapT); idleReset();   /* 12/8 長さでは切らない（話している途中で切れると困る）。だまっていたときだけ切る */   /* 12/8 1回15分で必ず切る（説明だけで、切れていなかった） */ $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
       rtDown = false; setTimeout(() => { if (!ready && ws) { ready = true; state('話しかけてください'); } }, 1500);   // session.updated が来ないときも、少し待ってから送りはじめる
     } catch (e) { if (e && e.fb) return; rtDown = true; const en = String((e && e.name) || ''), em = String((e && e.message) || e); stop(/NotAllowed|denied|not allowed/i.test(en + em) ? 'マイクを使えませんでした。もう一度「話しはじめる」を押してください（iPhoneは 設定 → Safari → マイク を「許可」に）' : /NotFound|no device/i.test(en + em) ? 'マイクが見つかりませんでした' : /^[\x00-\x7f]+$/.test(em) ? '声をはじめられませんでした。もう一度「話しはじめる」を押してください' : em); }   /* 11/30 英語のエラーをそのまま出さない */
   }
-  let baseTools = [], uiOff = false, uiAdded = false, lastErr = '', liveAt = 0, lastAct = 0, holdWhy = '';
+  let baseTools = [], uiOff = false, uiAdded = false, lastErr = '', liveAt = 0, lastAct = 0, holdWhy = '', callTurns = 0, callCapT = null;
   // 11/29 声は「つないでいる時間」でお金がかかる。だれも話さないまま5分（議事録のときは15分）たったら、いったん切る
   setInterval(() => { if (!ws || !ready || !lastAct || ($('deck') && !$('deck').hidden)) return; const lim = (holdWhy && holdWhy !== 'quiet' ? 15 : 5) * 60000; if (Date.now() - lastAct > lim) stop('しばらく話がなかったので、いったん切りました（声はつないでいる時間で料金がかかるため）'); }, 30000);
   let capT = 0, curEng = 'xai';
@@ -2051,8 +2053,20 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       /* response.cancel・後からの session.update は、Gemini では使わない（止めるのはページの側で音を消す） */ };
     S.close = () => { try { g.close(); } catch (e) {} };
     return S; }
-  function stop(why) { try { jaStop(); } catch (e) {} clearTimeout(capT); try { setTimeout(() => vlogFlush(true), 1500); } catch (e) {}
-    if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng }).catch(() => {}); }   // 11/29 話した長さ（原価を数える）
+  /* 12/8 だまっていたら切る（この電話の Claude と同じ形）：ふだんは、愛棒が返事をしなかった時間で数える（まわりの音を拾っても「（だまる）」は数えない）。2分で「まだ話しますか」と声をかけ、3分で切る。
+     議事録のあいだは、人の声が文字にならなかった時間で数え、10分で議事録にまとめて切る */
+  let hbReplyAt = 0, humanAt = 0, idleAsked = false, idleAskUntil = 0, idleT = null;
+  function idleReset() { hbReplyAt = humanAt = Date.now(); idleAsked = false; idleAskUntil = 0; clearInterval(idleT); idleT = setInterval(idleTick, 10000); }
+  function idleMark(k, txt) { const now = Date.now(); if (k === 'me') { if (String(txt || '').trim()) humanAt = now; return; }
+    if (/^\s*[（(]/.test(String(txt || '')) || now < idleAskUntil) return; hbReplyAt = now; idleAsked = false; }
+  function idleTick() { if (!ws || !liveAt) return; const now = Date.now();
+    if (minFrom >= 0) { if (now - humanAt > 10 * 60000) { stop('10分だれも話さなかったので、切りました。議事録をまとめます'); setTimeout(() => { try { svMinutesDone(); } catch (e) {} }, 0); } return; }
+    if (nameOnly || quiet || MICOFF() === 'name') { if (now - humanAt > 10 * 60000) stop('10分だれも話さなかったので、切りました'); return; }   /* 呼ばれるまで待つ・静かにしているあいだは、愛棒は返事をしないので、人の声で数える */
+    const q = now - hbReplyAt;
+    if (q > 3 * 60000) { stop('3分やりとりがなかったので切りました。もう一度押すと、続けて話せます'); return; }
+    if (q > 2 * 60000 && !idleAsked) { idleAsked = true; idleAskUntil = now + 15000; note('（2分やりとりがないので、あと1分で切ります。続けるときは話しかけてください）'); try { send({ type: 'response.create', response: { instructions: '「まだお話ししますか？続けるときは話しかけてくださいね」とだけ、短く言う。ほかは何も言わない。' } }); } catch (e) {} } }
+  function stop(why) { try { jaStop(); } catch (e) {} clearInterval(idleT); clearTimeout(capT); try { setTimeout(() => vlogFlush(true), 1500); } catch (e) {}
+    clearTimeout(callCapT); if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng, plan: (() => { try { return PLAN(); } catch (e) { return ''; } })(), turns: callTurns, why: String(why || '').slice(0, 60) }).catch(() => {}); }   // 12/8 通話ごとの記録（長さ・話した回数・切れた理由）   // 11/29 話した長さ（原価を数える）
     const w = ws; ws = null; giftHi = 0; clearTimeout(endTimer); clearTimeout(micIdleT); nameOnly = false; try { quiet = false; } catch (e) {}
     try { w && w.close(); } catch (e) {}
     try { src && src.disconnect(); node && node.disconnect(); out && out.disconnect(); } catch (e) {}
@@ -2068,7 +2082,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   /* 12/3 マイクの切り方（みんなのデフォルト：15秒なにも話さなければ切る）。name＝名前を呼ばれたときだけ答える／off＝切らない（15分まで） */
   try { if (!localStorage.getItem('hbMicOffV2')) { localStorage.setItem('hbMicOffV2', '1'); if (localStorage.getItem('hbMicOff') === '15') localStorage.removeItem('hbMicOff'); } } catch (e) {}   // 12/4 前のふつう（15秒で切る）を、いちど「切らない」にもどす
   const MICOFF = () => { try { const v = localStorage.getItem('hbMicOff'); return ['15', 'name', 'off'].includes(v) ? v : 'off'; } catch (e) { return 'off'; } };   // 12/4 ふつうは、だまっていても切らない（Claude の声と同じ。切るのは「おわる」を押したときだけ）
-  const MICDESC = { '15': '15秒なにも話さなければ、自動でマイクを切ります', name: '名前を呼ばれたときだけ答えます（マイクはつながったまま）', off: '自動では切りません（1回15分まで）' };
+  const MICDESC = { '15': '15秒なにも話さなければ、自動でマイクを切ります', name: '名前を呼ばれたときだけ答えます（マイクはつながったまま）', off: '話しているあいだは切りません。3分やりとりがなければ切ります（議事録のときは10分）' };
   function micFill() { const m = MICOFF(); if ($('stMic')) $('stMic').textContent = { '15': '15秒', name: '呼ばれたときだけ', off: '切らない' }[m]; if ($('stMicSub')) $('stMicSub').textContent = MICDESC[m]; }
   let micIdleT = null; function micIdle() { clearTimeout(micIdleT); if (!ws || MICOFF() !== '15') return; micIdleT = setTimeout(() => { if (ws) stop('15秒なにも話がなかったので、マイクを切りました'); }, 15000); }
   setTimeout(micFill, 0);
@@ -2985,7 +2999,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   // 「いちばん上の愛棒」＝左の列でいちばん上に並べた愛棒（ハタボーイか、作った愛棒）。並べかえ・ピン留めで変えられる
   function topAibo() { const R = $('rail'), e = R && [...R.querySelectorAll('[data-rk]')].find(x => x.dataset.rk === 'hb' || x.dataset.rk.startsWith('bot:')); return e && e._bot ? e._bot : null; }
   function toTop() { const t = topAibo(); if (t) { if (!(curBot && curBot.name === t.name)) openBot(t); else tab('chat'); } else if (curBot) toHataboy(); else tab('chat'); }
-  function minutesGo() { if (VMODE() === 'save' && ENG() !== 'text') { toTop(); minFrom = all.length; if (!svOn) saveStart(); note('（議事録をとっています。答えずに聞きつづけます。「おわる」を押すか「まとめて」で議事録にします）'); return; }   // 12/5 ライトは端末で聞くだけ（声のお金がかからない）
+  function minutesGo() { if (!minOk()) { toTop(); note(MIN_NG); return; } if (VMODE() === 'save' && ENG() !== 'text') { toTop(); minFrom = all.length; if (!svOn) saveStart(); note('（議事録をとっています。答えずに聞きつづけます。「おわる」を押すか「まとめて」で議事録にします）'); return; }   // 12/5 ライトは端末で聞くだけ（声のお金がかからない）
     toTop(); setTimeout(() => { const t = $('txt'); t.value = '議事録とって'; t.focus(); $('sendF').classList.add('typing'); }, 120); }
   document.querySelectorAll('#rail .slot').forEach(b => b.onclick = () => { if (b.dataset.mk === '議事録') return minutesGo(); cfgReset(); const ri = RO.indexOf(b.dataset.mk), ci = CO.indexOf(b.dataset.col); mk.r = ri >= 0 ? ri : 0; if (ci >= 0) mk.c = ci; $('mkName').value = ''; mk.g = 0; mk.v = Math.max(0, VOICES.findIndex(v => v[0] === CO_VOICE[mk.c])); mk.sp = 1; mk.ho = myHogen(); mk.cu = {}; mk.pay = 'pt'; mk.img = ''; $('mkCu').hidden = true; $('mkCuBtn').classList.remove('open'); mkG = ""; mkFill(); openSheet('mkSheet'); });   // 声は、まだ使っていない声を先にえらんでおく
   $('mkGo').onclick = () => { const B = LS.g('hbBots', []), x = { name: $('mkName').value.trim().slice(0, 16), s: mk.s, c: mk.c, role: RO[mk.r], gyo: mk.g ? GYO[mk.g] : '', voice: VOICES[mk.v][0], sp: mk.sp, ho: mk.ho, cu: Object.assign({}, mk.cu), pay: mk.pay }; if (mk.img) x.img = mk.img; if (mk.P) { x.desc = mk.P.desc; x.gift = JSON.stringify(mk.P); x.call = cfgCall(mk.P); cfgScen(x.name, mk.P); } if (!x.name) return tip('名前を付けてください'); if (B.some(b => b.name === x.name)) return tip('同じ名前の愛棒があります'); B.push(x); LS.s('hbBots', B.slice(-8)); $('mkName').value = ''; $('mkSheet').hidden = true; railBots(); openBot(x); };   // 作ったら、そのままスレッドで話しはじめる
