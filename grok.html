@@ -436,7 +436,7 @@ body.offi #log .row.hb::before{background:#0b0d14 url(hathabo-logo.webp) center/
 #mMenu .mmGo{margin:10px 4px 4px;width:calc(100% - 8px) !important;justify-content:center !important;background:#3b6cf6 !important;color:#fff !important;font-weight:700;font-size:13px !important;border-radius:99px !important;padding:10px !important}
 #cPlus svg,#cPlus{transition:transform .2s}#cPlus.xopen{transform:rotate(45deg)}
 .wslg{padding:8px 4px;border-bottom:1px solid var(--line)}.wslg small{color:var(--sub);font-size:11px}.wslg p{margin:2px 0 0;font-size:13px;line-height:1.6;white-space:pre-wrap}
-#mMenu{position:fixed;z-index:60;min-width:250px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.35)}#mMenu p{margin:4px 8px 6px;font-size:11px;color:var(--sub)}#mMenu p.mmT{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}#mMenu button{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left}#mMenu button:hover{background:color-mix(in srgb,var(--line) 60%,transparent)}#mMenu button small{color:var(--sub);font-size:11px}#mMenu button.on{font-weight:800}#mMenu button.on::after{content:'✓';margin-left:6px}
+#mMenu{position:fixed;z-index:60;min-width:250px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 40px rgba(0,0,0,.35)}#mMenu p{margin:4px 8px 6px;font-size:11px;color:var(--sub)}#mMenu p.mmT{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}#mMenu button{display:flex;width:100%;justify-content:space-between;gap:12px;align-items:center;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;cursor:pointer;text-align:left}#mMenu button:hover{background:color-mix(in srgb,var(--line) 60%,transparent)}#mMenu button small{color:var(--sub);font-size:11px}#mMenu button.on{font-weight:800}#mMenu button.on::after{content:'✓';margin-left:6px}
 .cbar input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:16px;padding:8px 4px}
 .cplus{width:38px;height:38px;border-radius:50%;border:0;background:#1d2130;color:var(--ink);font-size:22px;line-height:1;cursor:pointer;flex:0 0 38px}
 .cav{width:42px;height:42px;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;flex:0 0 42px;display:grid;place-items:center;color:#fff}
@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '2d257e5ab8eb';
+  { const HB_BUILD = '9819a2aa0530';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -4201,8 +4201,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (fix) tip(fix); else if (b.dataset.v === 'custom') myvCheck(); else if (b.dataset.v) tip(VNAME[b.dataset.v] + 'にしました' + (ws ? '（次に話しはじめたときから）' : '')); }); }
   function mMenuOpen(el, e) { e.stopPropagation(); if ($('mMenu')) return mMenuClose(); const m = document.createElement('div'); m.id = 'mMenu'; mmSel = null; mMenuDraw(m);
     document.body.appendChild(m); const r = el.getBoundingClientRect();
-    if (r.top < innerHeight / 2) { m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; }   // 上にあるボタン（愛棒の画面）は下に開く
-    else { m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px'; } }
+    if (r.top < innerHeight / 2) { m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px'; m.style.top = (r.bottom + 8) + 'px'; m.style.maxHeight = Math.max(200, innerHeight - r.bottom - 16) + 'px'; }   /* 12/8 下にはみ出して「試し中」が押せなかった：画面に収め、中をスクロール */   // 上にあるボタン（愛棒の画面）は下に開く
+    else { m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px'; m.style.maxHeight = Math.max(200, r.top - 16) + 'px'; } }
   $('mChip').onclick = e => mMenuOpen($('mChip'), e);
   if ($('vSel')) $('vSel').onclick = e => mMenuOpen($('vSel'), e);   // 11/29 愛棒の画面からも、声とモデルを選べる
   document.addEventListener('click', e => { if ($('mMenu') && !e.target.closest('#mMenu')) mMenuClose(); });
