@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '2a5b5a864b26';
+  { const HB_BUILD = '2d257e5ab8eb';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2554,6 +2554,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   async function speak(text, voice, done, bk, eng) { sayStop(); const my = sayN; sayUnlock();   // 押したその場で音を使えるようにしておく（待っているあいだに許可が切れないように）
     let j = await api('/grok/tts', { text, voice, rate: [0.85, 1.1, 1.25, 1.4][spCur()] || 1.1, bot: voice === 'me' ? (bk || botKey()) : '', eng: eng || '', a: voice === 'me' && curBot && curBot.temp ? (GQ.get('a') || '') : '' }).catch(() => ({}));   // 12/3 送られた愛棒の「自分の声」は、送った人の声
     if (!j.audio && voice === 'me' && my === sayN) { tip('自分の声で読めませんでした' + (j.error ? '（' + j.error + '）' : j.status ? '（' + j.status + '）' : '')); done && done(); return; }   /* 12/3 自分の声がうまくいかないときは、ちがう声で代わりに読まずに、理由を出す（ハタボーイの声になって、原因がわからなかった） */
+    if (!j.audio && my === sayN && /^aivis:/.test(String(voice || ''))) noteOnce('Aivis の声で読めなかったので、いつもの声で読みます' + (j.error ? '（' + j.error + '）' : ''));   /* 12/8 Aivis がだめなとき、だまって別の声にしない（理由を出す） */
     if (!j.audio && my === sayN && !eng) j = await api('/grok/tts', { text, voice: 'ara' }).catch(() => ({}));   // 見本（eng 付き）は、ちがう声で代わりに流さない   // もう一回だけ、ふだんの声で
     if (my !== sayN) return;   // とちゅうで次へめくったら読まない
     if (j.audio && voice === 'me' && laActive() && await laSpeak(j.audio, done)) return;   // 12/3 動く分身がついているときは、声はアバターから（口がそろう）
@@ -4162,11 +4163,11 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const PLANS = [['lite', 'ライト', 'いちばん安い。調べもの・計算・表の質問は Claude Haiku が答え、件数はサーバーが数える。向いている：議事録・表の件数や予定の確認・調べもの・ふだんの話', 'qwen', 'live', 'N', '1分 約7円'], ['claude', 'じっくり', '毎回 Claude Haiku が考えて、声は読み上げる（バターちゃんと同じ形）。日本語が安定して、中国語がまざらない。返事は1〜2秒おそく、話の途中でさえぎりにくい。向いている：子ども・ていねいな受け答え・ふだんの話', 'xai', 'save', 'X', '1分 試し中'], ['claudeS', 'じっくり＋', '毎回 Claude Sonnet が考えて、声は読み上げる。じっくりより、かしこい。返事は2〜3秒おそい。向いている：むずかしい相談をていねいに', 'xai', 'save', 'G', '1分 試し中'], ['std', 'スタンダード', 'リアルタイムで話せて、割りこめる。むずかしい質問・調べもの・表は Claude Haiku。向いている：ライトより Haiku に聞く場面を増やしたいとき', 'qwen', 'live', 'X', '1分 約8円'], ['premium', 'プレミアム', 'リアルタイムで話せて、割りこめる。ふだんは Claude Sonnet、提案・比較・計画などむずかしい相談は Claude Opus（考える力はプレミアム＋ xAI と同じ。ちがうのは声だけ）。向いている：企画・判断・文章づくりなど、むずかしい相談', 'qwen', 'live', 'Z', '1分 約11円'], ['pplus', 'プレミアム＋ xAI', 'いちばん自然な声（xAI）。ふだんは Claude Sonnet、提案・比較・計画などむずかしい相談は Claude Opus。向いている：お客さまの前・商談・お披露目', 'xai', 'live', 'Z', '1分 約45円']];   /* 12/7 4つ：ライト＝声の係だけ・スタンダード＝Haiku・プレミアム＝Sonnet・プレミアム＋＝Opus */   /* 12/7 3つのプランとも声は同じ（安くて割りこめるリアルタイムの声）。ちがうのは、むずかしいときに考える Claude（Haiku・Sonnet・Opus）。売値は原価÷0.3。前のプラン（xAI の読み上げ・OpenAI mini・xAI）は、設定の「声」で予備として使える */
   const PLANS_T = [['gem4', 'Gemini 4 Live', 'Google の新しいリアルタイムの声（12/2 公開）。答えはじめが速い。むずかしい質問・調べもの・表は Claude Haiku', 'gemini4', 'live', 'X', '1分 約12円'], ['aivisS', 'じっくり（Aivis の声）', 'じっくりと同じ形（毎回 Claude Haiku が考える）で、読み上げだけ日本語に強い Aivis の声', 'aivis', 'save', 'X', '1分 試し中']];   /* 12/8 試し中：今のプランとは別の欄。試してよかったものだけ、正式なプランに上げる */
   const ALLP = PLANS.concat(PLANS_T);
-  PLAN_UI.aivisS = ['じっくり（Aivis の声）', '試し中・日本語の読み上げ', '試し中です。じっくりと同じく毎回 Claude Haiku が考えて、読み上げだけ Aivis（日本語に強い国産の声）。確かめること：読みとなまりが自然か・子どもが聞きやすいか・話しはじめの速さ・名前の読み', 'aivis'];
-  PLAN_UI.gem4 = ['Gemini 4 Live', '試し中・答えはじめが速い', '試し中です。確かめること：英語や中国語がまざらないか・日本語の聞きとり・割りこんだらすぐ止まるか・返事の速さ。むずかしい質問と表は Claude Haiku', 'gemini4'];
   const PLAN = () => { const e = ENG(), v = VMODE(), tt = THINK(); const p = ALLP.find(x => x[3] === e && x[4] === v && x[5] === tt) || ALLP.find(x => x[3] === e && x[4] === v); return p ? p[0] : ''; };
   /* 12/5 プランのメニューをすっきり：左にプラン（名前・ひとこと・1分の値段）、押すと右にそのプランの声。声を押すと、そのプランとその声に一度で切りかわる（スマホは右へすべって出る） */
   const PLAN_UI = { lite: ['ライト', 'リアルタイム・いちばん安い', '向いている：議事録・表の件数や予定の確認・調べもの・ふだんの話。むずかしい質問と表は Claude Haiku、件数はサーバーが数える', 'qwen'], claude: ['じっくり', '毎回Claude（Haiku）・日本語が安定', '向いている：子ども・ていねいな受け答え・ふだんの話。毎回 Claude Haiku が考えて、声は読み上げる（バターちゃんと同じ形）。返事は1〜2秒おそい', 'xai'], claudeS: ['じっくり＋', '毎回Claude（Sonnet）・かしこい', '向いている：むずかしい相談をていねいに。毎回 Claude Sonnet が考えて、声は読み上げる（返事は2〜3秒おそい）', 'xai'], std: ['スタンダード', 'リアルタイム・早い', '向いている：ライトより Claude Haiku に聞く場面を増やしたいとき。リアルタイムで話せる・割りこめる', 'qwen'], premium: ['プレミアム', 'リアルタイム・かしこい', '向いている：企画・判断・文章づくりなど、むずかしい相談。ふだんは Claude Sonnet、むずかしい相談は Claude Opus（プレミアム＋ xAI と同じ。ちがうのは声だけ）', 'qwen'], pplus: ['プレミアム＋ xAI', 'リアルタイム・いちばん自然', '向いている：お客さまの前・商談・お披露目。考える力はプレミアムと同じで、ちがうのは声（いちばん自然な xAI）。ふだんは Claude Sonnet、むずかしい相談は Claude Opus', 'xai'] };
+  PLAN_UI.aivisS = ['じっくり（Aivis の声）', '試し中・日本語の読み上げ', '試し中です。じっくりと同じく毎回 Claude Haiku が考えて、読み上げだけ Aivis（日本語に強い国産の声）。確かめること：読みとなまりが自然か・子どもが聞きやすいか・話しはじめの速さ・名前の読み', 'aivis'];
+  PLAN_UI.gem4 = ['Gemini 4 Live', '試し中・答えはじめが速い', '試し中です。確かめること：英語や中国語がまざらないか・日本語の聞きとり・割りこんだらすぐ止まるか・返事の速さ。むずかしい質問と表は Claude Haiku', 'gemini4'];
   let mmSel = null;
   function voiceSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.voice = v; LS.s('hbBots', B); } curBot.voice = v; } else LS.s('hbMainVoice', v); }
   /* 12/7 Qwen（テスト）の声：日本語で話せる、方言でない声だけ。押してえらぶ（愛棒ごとに覚える） */
