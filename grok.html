@@ -214,7 +214,7 @@ main{max-width:520px;margin:0 auto;padding:0 16px 32px;min-height:100vh;display:
 .setup.hide{display:none}
 label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);font-size:15px}
-/* 12/14 モードのタブ（話す・相談・聞き取り）と、歯車の中にしまう小さいボタン */.mtabs{display:flex;justify-content:center;gap:4px;margin:10px auto 0;padding:3px;border-radius:999px;background:rgba(127,127,127,.14);width:max-content;max-width:100%}.mtabs button{border:0;background:transparent;color:inherit;font:700 13.5px/1 inherit;padding:9px 16px;border-radius:999px;cursor:pointer;opacity:.7;min-height:36px}.mtabs button.on{background:#2e7cf6;color:#fff;opacity:1}.msub{display:flex;justify-content:center;gap:6px;margin:6px 0 0}.msub[hidden]{display:none}.msub button{border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:600 12.5px/1.2 inherit;padding:7px 14px;border-radius:14px;cursor:pointer;opacity:.75;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}.msub button b{font-size:13.5px}.msub button small{font-size:10.5px;opacity:.8;font-weight:500}.msub button.on{border-color:#2e7cf6;color:#2e7cf6;opacity:1}.ctrls:not(.open) .cb.opt{display:none !important}#ctlGear[aria-expanded="true"] .c{outline:2px solid #2e7cf6}
+/* 12/14 モードのタブ（話す・相談・聞き取り）と、歯車の中にしまう小さいボタン */.mtabs{display:flex;justify-content:center;gap:4px;margin:10px auto 0;padding:3px;border-radius:999px;background:rgba(127,127,127,.14);width:max-content;max-width:100%}.mtabs button{border:0;background:transparent;color:inherit;font:700 13.5px/1 inherit;padding:9px 16px;border-radius:999px;cursor:pointer;opacity:.7;min-height:36px}.mtabs button.on{background:#2e7cf6;color:#fff;opacity:1}.msub{display:flex;justify-content:center;gap:6px;margin:6px 0 0}.msub[hidden]{display:none}.msub button{border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:600 12.5px/1.2 inherit;padding:7px 14px;border-radius:14px;cursor:pointer;opacity:.75;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}.msub button b{font-size:13.5px}.msub button small{font-size:10.5px;opacity:.8;font-weight:500}.msub button.on{border-color:#2e7cf6;color:#2e7cf6;opacity:1}.ctrls:not(.open) .cb.opt{display:none !important}#memBtn .memx{display:none}#memBtn[aria-pressed="true"] .memx{display:inline}#memBtn[aria-pressed="true"] .c{background:#c0392b;color:#fff;border-color:#c0392b}.mnomem{display:block;width:max-content;margin:6px auto 0;font:700 11.5px/1 inherit;color:#fff;background:#c0392b;border:0;border-radius:999px;padding:6px 10px;cursor:pointer}.mnomem[hidden]{display:none}#ctlGear[aria-expanded="true"] .c{outline:2px solid #2e7cf6}
 .ctrls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 16px;margin:14px 0 6px;max-width:100%}.ctrls .cb{flex:0 0 auto;min-width:0}.ctrls .cb .c{width:46px;height:46px}.ctrls #talk{order:9;flex:0 0 100%;margin-top:4px}.ctrls #talk .c{width:96px;height:96px}.cb .cbsub{font-style:normal;font-size:9.5px;opacity:.7;margin-top:-3px}
 .cb{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:var(--sub);font-size:11px;cursor:pointer;padding:0}
 .cb .c{width:52px;height:52px;border-radius:50%;background:#f2f4fa;color:#111;display:grid;place-items:center}
@@ -1312,11 +1312,13 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     <div class="grow" id="grow"></div>
     <div class="mtabs" id="mTabs" role="tablist" aria-label="モード"></div>
     <div class="msub" id="mSub" hidden></div>
+    <button type="button" class="mnomem" id="mNoMem" hidden title="押すと、覚えるにもどす">覚えないで話しています</button>
     <div class="ctrls">
       <button class="cb opt" id="mute" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span id="muteL">マイク</span></button>
       <button class="cb opt" id="spkBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><span id="spkL">スピーカー</span></button>
       <button class="cb opt" id="spBtn" type="button" title="話す速さ（押すたびに切りかえ）"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></span><span id="spL">ふつう</span><i class="cbsub">速さ</i></button>
       <button class="cb opt" id="capBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/></svg></span>字幕</button>
+      <button class="cb opt" id="memBtn" type="button" aria-pressed="false" title="オンのあいだは、話したことを愛棒が覚えない"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6c0 2.2 1.2 3.6 2.2 4.6.7.7 1.3 1.5 1.3 2.4V18h5v-2c0-.9.6-1.7 1.3-2.4C16.8 12.6 18 11.2 18 9a6 6 0 0 0-6-6z"/><path d="M10 21h4"/><path class="memx" d="M4 4l16 16"/></svg></span><span id="memL">覚える</span></button>
       <button class="cb opt" id="toTalk" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>記録</button>
       <button class="cb" id="ctlGear" type="button" aria-expanded="false" title="マイク・スピーカー・速さ・字幕・記録"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>設定</button>
       <button class="cb" id="talk" type="button" aria-label="話す"><span class="c"><i></i><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5"/></svg></span><span id="talkL">話しはじめる</span></button>
@@ -1679,7 +1681,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '3230e6687d3c';
+  { const HB_BUILD = 'b3a1d3ed8ba9';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1807,9 +1809,12 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   }
   /* 12/7 リアルタイムの声：「〇〇って覚えて」は、声の係が道具を呼ばずに「覚えました」とだけ言うことがあったので、画面がかならず覚える */
   let remAt = 0;
-  async function rememberForce(tq) { const f = String(tq).replace(/[、。\s]*(って|と|を)?(覚えて|おぼえて)(おいて|ください|ね|て)?[。！!]*$/, '').trim().replace(/^(私|わたし|僕|ぼく|俺|おれ|自分)(の|は)/, 'この人$2'); if (!f || f.length > 120) return; remAt = Date.now();
+  function mListen() { try { return ['meet', 'rec'].includes(window.hbModeNow && window.hbModeNow()); } catch (e) { return false; } }   /* 12/14 聞き取り（録音・会議）のとき */
+  function NOMEM() { return !!LS.g('hbNoMem', 0); }   /* 12/14 覚えないスイッチ：オンのあいだは、愛棒の記憶に入れない（その場の会話はふつうにできる） */
+  async function rememberForce(tq) { if (NOMEM()) { note('（いまは「覚えない」にしているので、覚えませんでした）'); return; } const f = String(tq).replace(/[、。\s]*(って|と|を)?(覚えて|おぼえて)(おいて|ください|ね|て)?[。！!]*$/, '').trim().replace(/^(私|わたし|僕|ぼく|俺|おれ|自分)(の|は)/, 'この人$2'); if (!f || f.length > 120) return; remAt = Date.now();
     try { const j = await api('/grok/remember', { fact: '話している人について：' + f, layer: '' }); if ((j.status || 200) < 300 && !j.said) { note('（覚えました：' + f + '）'); memo = { n: j.n, stage: j.stage }; grow(); } } catch (e) {} }
   async function remember(callId, args) {   // 呼び名ごとに覚える
+    if (NOMEM()) return reply(callId, 'いまは覚えないモードなので、覚えないでおきますね。');
     if (Date.now() - remAt < 15000) return reply(callId, '覚えました。');   // 12/7 画面がもう覚えたので、二重にしない
     let fact = '', layer = ''; try { const o = JSON.parse(args || '{}'); fact = o.fact || ''; layer = o.layer || ''; } catch (e) {}
     let said = '覚えました。';
@@ -2154,8 +2159,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function vadEnd(v) { v.speaking = false; const rec = v.rec, dur = performance.now() - v.t0, chunks = v.chunks, play = v.play; v.rec = null; if (!rec) return;
     rec.onstop = async () => { if (!v.cb || dur < 450) return; const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); if (blob.size < 1200) return;
       const b64 = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
-      let j = {}; if (DSE()) { try { const w = await wav16(blob); if (w) j = await api('/grok/stt', { audio: w, mime: 'audio/wav', sec: dur / 1000, stt: 'ds' }).catch(() => ({})); } catch (e) {} if (j.error || !w16ok) { noteOnce('DeepSeek で聞きとれなかったので、いつもの聞きとりにします' + (j.error ? '（' + j.error + '）' : '')); j = {}; } }   /* 12/9 試し中：DeepSeek の聞きとり。だめなときは、いつもの聞きとりで */
-      if (!('text' in j)) j = await api('/grok/stt', { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint() }).catch(() => ({})); const t = String(j.text || '').trim();
+      let j = {}; if (DSE() && !mListen()) { try { const w = await wav16(blob); if (w) j = await api('/grok/stt', { audio: w, mime: 'audio/wav', sec: dur / 1000, stt: 'ds' }).catch(() => ({})); } catch (e) {} if (j.error || !w16ok) { noteOnce('DeepSeek で聞きとれなかったので、いつもの聞きとりにします' + (j.error ? '（' + j.error + '）' : '')); j = {}; } }   /* 12/9 試し中：DeepSeek の聞きとり。だめなときは、いつもの聞きとりで */
+      if (!('text' in j)) j = await api('/grok/stt', { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint(), wsp: mListen() ? 1 : 0 })   /* 12/14 聞き取り（録音・会議）は Whisper で文字にする */.catch(() => ({})); const t = String(j.text || '').trim();
       if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); LS.s('hbSttSrv', 0); try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
       if (!t) return; if (play && svEcho(t, window.__svSaid || '') && !(SV_STOP.test(t) && !SV_STOP.test(window.__svSaid || ''))) return;   // 読み上げ中に録った音が、読み上げた文と同じなら自分の声なので捨てる
       if (WAB() && w16ok && lastPcm) { const pc = lastPcm, ds = t; setTimeout(() => wspAB(pc, ds), 0); }   // 12/14 Whisper 試験（あとから並べて出す。会話は止めない）
@@ -4851,7 +4856,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
 
     if (ws && ready) { if (sendText(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); } return; }
     if (LS.g('hbTop', 0) && /^\s*(?:whisper|ウィスパー)\s*試験/i.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); const m = /small|スモール/i.test(t) ? 'small' : /切|off|おわ|止/i.test(t) ? '' : 'base'; LS.s('hbWhisperAB', m); note(m ? '（Whisper 試験を入れました：' + m + '。DeepSeek の聞きとりのプラン（じっくり（DeepSeek）・ぜんぶ DeepSeek・ずっと聞く）で話すと、ひと言ごとに Whisper の結果と時間を並べて出します。はじめは読みこみに時間がかかります）' : '（Whisper 試験を切りました）'); if (m) wspLoad().catch(() => {}); return; }   // 12/14 Whisper 試験の入／切
-    if ((KIKU() || mFind(mCur).run === 'minutes') && /声.{0,3}登録/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); spkEnroll(); return; }   // 12/14 ずっと聞く：自分の声を登録
+    if ((KIKU() || (window.hbModeNow && window.hbModeNow() === 'meet')) && /声.{0,3}登録/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); spkEnroll(); return; }   // 12/14 ずっと聞く：自分の声を登録
     if (KIKU() && /まとめ/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); kikuFlush(); note('（今日の記録をまとめています…）'); setTimeout(() => kikuDigest(1), 1500); return; }   // 12/14 ずっと聞く：文字で「きょうのまとめ」
     if (rtDown || ENG() === 'text' || (VMODE() === 'save' && !ws)) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   // 11/29 文字だけ・カスタムは、つながずに文字で答える   // 声の係につながらないときは、文字で答える（声は読みあげ）
     if (!starting) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   /* 11/30 文字で送ったときは、声につながなくても文字で答える（声がつながらないと、何も返ってこなかった） */
@@ -4912,6 +4917,11 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   // 会議のときは、話すボタンで議事録をはじめる（もう一度押すと、まとめて止める）
   $('talk').addEventListener('click', e => { if (mFind(mCur).run !== 'minutes' || ws || ENG() === 'text') return; e.stopImmediatePropagation(); try { if (svOn) saveStop(); else minViaSave(); } catch (x) {} }, true);
   $('ctlGear').onclick = () => { const c = document.querySelector('.ctrls'), on = !c.classList.contains('open'); c.classList.toggle('open', on); $('ctlGear').setAttribute('aria-expanded', on); };
+  window.hbModeNow = () => mCur;   // ほかの場所（聞きとり・声を登録）から、いまのモードを見るため
+  function memDraw() { const on = NOMEM(); $('memBtn').setAttribute('aria-pressed', on); $('memL').textContent = on ? '覚えない' : '覚える'; $('mNoMem').hidden = !on; }
+  $('memBtn').onclick = () => { LS.s('hbNoMem', NOMEM() ? 0 : 1); memDraw(); tip(NOMEM() ? '覚えないにしました。話したことは、愛棒の記憶に入りません' : '覚えるにもどしました'); };
+  $('mNoMem').onclick = () => $('memBtn').click();   // 歯車をしまっていても、覚えないのあいだは上に出しておく
+  memDraw();
   mDraw(); setTimeout(mDraw, 4000);   // 最高管理者かどうか（hbTop）がわかったら、録音を出す
 
   navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'grokopen') pushOpen(e.data.url); });
