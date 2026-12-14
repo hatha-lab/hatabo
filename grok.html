@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '728665aa9f69';
+  { const HB_BUILD = '7c1a3450830f';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1760,10 +1760,12 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     } catch (e) { note('（議事録：まとめられませんでした）'); } }
   const SV_MIN_ON = /(議事録|メモ).{0,6}(とって|取って|はじめ|始め|開始|つけて)/, SV_MIN_OFF = /(まとめて|議事録.{0,4}(おわり|終わり|おしまい|止め|とめ)|会議.{0,3}(おわり|終わり))/;
   /* 12/8 議事録はライトだけ（つなぎっぱなしで長くなるので、高いプランでは取らない）。じっくり系は端末で聞くだけで、分ごとのお金がかからないので取れる */
-  const minOk = () => { try { return PLAN() === 'lite' || VMODE() === 'save'; } catch (e) { return true; } }, MIN_NG = '（議事録はライトのプランでとれます。メニューでライトに切りかえてから、もう一度「議事録とって」と言うか、ボタンを押してください）';
+  /* 12/14 議事録は、どのプラン・どの声でもとれる。リアルタイムのプランのときは、議事録のあいだだけ端末で聞く安い形（聞きとり1分 約0.45円）に切りかえる（つないだままにしない）。「まとめて」で議事録にしたら、マイクを止める */
+  let minSaveOnly = false;
+  function minViaSave() { toTop(); minSaveOnly = VMODE() !== 'save'; if (!svOn) saveStart(); if (!svOn) { minSaveOnly = false; return; } minFrom = all.length; try { grow(); } catch (e) {} note('（議事録をとっています。答えずに聞きつづけます。「まとめて」と言うか「おわる」を押すと議事録にします' + (minSaveOnly ? '。議事録のあいだは、安い聞きとりで聞いています' : '') + '）'); }
   async function minutes(callId, args) {
     let action = ''; try { action = JSON.parse(args || '{}').action || ''; } catch (e) {}
-    if (action === 'start') { if (!minOk()) { note(MIN_NG); return reply(callId, '（議事録はライトのプランだけ。いまのプランではとれない。「議事録はライトのプランでとれます。メニューでライトに切りかえてから、もう一度言ってください」と短く言う）'); } minFrom = all.length; return hold(callId, 'minutes'); }
+    if (action === 'start') { reply(callId, '（議事録に切りかえる。「議事録をとります」とだけ短く言う。ほかは何も言わない）'); setTimeout(minViaSave, 2500); return; }   /* 12/14 どのプランでも、議事録は端末で聞く形で */
     const from = minFrom >= 0 ? minFrom : 0; minFrom = -1; grow();
     note('（頭のClaudeが議事録をまとめています）'); HB('think', 0);
     const talk = all.slice(from).map(x => '[' + x.at + '] ' + x.who + '：' + x.text.trim()).join('\n');
@@ -2154,7 +2156,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function saveStart() { if (ws) { try { stop(); } catch (e) {} } if (!SR && !SRV()) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
     if (!(GA && !WT) && !$('name').value.trim()) { state('先に、名前を決めてください'); try { LS.g('hbCallName', '') ? $('pEdit').click() : obStart(); } catch (e) {} return; }
     svOn = true; window.__svLast = Date.now(); sayUnlock(); $('talk').classList.add('on'); try { $('talkL').textContent = 'おわる'; } catch (e) {} state('聞いています'); orbSync(); saveListen(); }
-  function saveStop() { try { svCutBtn(0); } catch (e) {} if (minFrom >= 0 && svOn) setTimeout(svMinutesDone, 0); svOn = false; svBusy = false; svGen++; try { svRec && svRec.abort(); } catch (e) {} svRec = null; vadClose(); sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); try { orbSync(); } catch (e) {} }
+  function saveStop() { minSaveOnly = false; try { svCutBtn(0); } catch (e) {} if (minFrom >= 0 && svOn) setTimeout(svMinutesDone, 0); svOn = false; svBusy = false; svGen++; try { svRec && svRec.abort(); } catch (e) {} svRec = null; vadClose(); sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); try { orbSync(); } catch (e) {} }
   async function srvListen() { if (!svOn || svBusy) return; try { await vadOpen(); } catch (e) { noteOnce('マイクが使えません。ブラウザの設定でマイクを許可してください'); return saveStop(); }
     svBusy = true; const got = await vadNext(15000); svBusy = false; if (!svOn) return; return svGot(got); }
   function saveListen() { if (!svOn || svBusy) return; if (SRV()) return srvListen(); const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = true; r.maxAlternatives = 1; let got = '';   // 12/5 ずっと開けたまま聞く（話がないたびに開け直すと、スマホが「ピコッ」と鳴っていた）
@@ -2164,7 +2166,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     try { r.start(); } catch (e) { setTimeout(saveListen, 500); } }
   async function svGot(got) { if (!svOn) return; if (!got) { if (minFrom < 0 && MICOFF() === '15' && Date.now() - (window.__svLast || 0) > 15000) { saveStop(); return tip('15秒なにも話がなかったので、マイクを切りました'); } return setTimeout(saveListen, 600); } window.__svLast = Date.now();   // 12/3 節約モードも、15秒なにも話さなければ切る
       if (minFrom < 0 && SV_MIN_ON.test(got)) { minFrom = all.length; note('（議事録をとっています。答えずに聞きつづけます。「まとめて」か「おわる」で議事録にします）'); try { grow(); } catch (e) {} return setTimeout(saveListen, 150); }
-      if (minFrom >= 0) { if (SV_MIN_OFF.test(got)) { svBusy = true; await svMinutesDone(); svBusy = false; return svOn && setTimeout(saveListen, 150); } rows = { me: null, hb: null }; say('会議', got); rows = { me: null, hb: null }; return setTimeout(saveListen, 150); }   // 12/5 議事録のあいだは、答えずに記録だけ
+      if (minFrom >= 0) { if (SV_MIN_OFF.test(got)) { svBusy = true; await svMinutesDone(); svBusy = false; if (minSaveOnly) { minSaveOnly = false; saveStop(); note('（議事録をまとめました。続けて話すときは、もう一度押してください）'); return; } return svOn && setTimeout(saveListen, 150); } rows = { me: null, hb: null }; say('会議', got); rows = { me: null, hb: null }; return setTimeout(saveListen, 150); }   // 12/5 議事録のあいだは、答えずに記録だけ
       svBusy = true; state('考えています…'); let nx = await saveTurn(got); while (nx && svOn) { window.__svLast = Date.now(); state('考えています…'); nx = await saveTurn(nx); } svBusy = false; /* 12/5 割りこまれたら、その言葉にそのまま答える */ window.__svLast = Date.now(); if (svOn) { state('聞いています'); saveListen(); } }
   /* 12/5 ライトの読み上げの声：毎回いまの設定から選ぶので、話している途中に「育てる」で声を変えても、次の返事からその声になる。ハタボーイは選んだ声（前は色の声 luna のままだった） */
   function svVoice() { if (giftV()) return giftV(); if (ENG() === 'aivis' && !(!curBot && MYV())) return 'aivis:' + avCur(); if (ENG() === 'deepseek' && !(!curBot && MYV())) return 'ds:' + dsCur();   /* 12/8 試し中：じっくりを Aivis の声で */ return (ENG() === 'custom' || (!curBot && MYV())) ? 'me' : curBot ? (curBot.voice || CO_VOICE[curBot.c || 0] || 'ara') : mainVoice(); }
@@ -3010,7 +3012,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   // 「いちばん上の愛棒」＝左の列でいちばん上に並べた愛棒（ハタボーイか、作った愛棒）。並べかえ・ピン留めで変えられる
   function topAibo() { const R = $('rail'), e = R && [...R.querySelectorAll('[data-rk]')].find(x => x.dataset.rk === 'hb' || x.dataset.rk.startsWith('bot:')); return e && e._bot ? e._bot : null; }
   function toTop() { const t = topAibo(); if (t) { if (!(curBot && curBot.name === t.name)) openBot(t); else tab('chat'); } else if (curBot) toHataboy(); else tab('chat'); }
-  function minutesGo() { if (!minOk()) { toTop(); note(MIN_NG); return; } if (VMODE() === 'save' && ENG() !== 'text') { toTop(); minFrom = all.length; if (!svOn) saveStart(); note('（議事録をとっています。答えずに聞きつづけます。「おわる」を押すか「まとめて」で議事録にします）'); return; }   // 12/5 ライトは端末で聞くだけ（声のお金がかからない）
+  function minutesGo() { if (ENG() !== 'text') return minViaSave();   // 12/5 ライトは端末で聞くだけ（声のお金がかからない）
     toTop(); setTimeout(() => { const t = $('txt'); t.value = '議事録とって'; t.focus(); $('sendF').classList.add('typing'); }, 120); }
   document.querySelectorAll('#rail .slot').forEach(b => b.onclick = () => { if (b.dataset.mk === '議事録') return minutesGo(); cfgReset(); const ri = RO.indexOf(b.dataset.mk), ci = CO.indexOf(b.dataset.col); mk.r = ri >= 0 ? ri : 0; if (ci >= 0) mk.c = ci; $('mkName').value = ''; mk.g = 0; mk.v = Math.max(0, VOICES.findIndex(v => v[0] === CO_VOICE[mk.c])); mk.sp = 1; mk.ho = myHogen(); mk.cu = {}; mk.pay = 'pt'; mk.img = ''; $('mkCu').hidden = true; $('mkCuBtn').classList.remove('open'); mkG = ""; mkFill(); openSheet('mkSheet'); });   // 声は、まだ使っていない声を先にえらんでおく
   $('mkGo').onclick = () => { const B = LS.g('hbBots', []), x = { name: $('mkName').value.trim().slice(0, 16), s: mk.s, c: mk.c, role: RO[mk.r], gyo: mk.g ? GYO[mk.g] : '', voice: VOICES[mk.v][0], sp: mk.sp, ho: mk.ho, cu: Object.assign({}, mk.cu), pay: mk.pay }; if (mk.img) x.img = mk.img; if (mk.P) { x.desc = mk.P.desc; x.gift = JSON.stringify(mk.P); x.call = cfgCall(mk.P); cfgScen(x.name, mk.P); } if (!x.name) return tip('名前を付けてください'); if (B.some(b => b.name === x.name)) return tip('同じ名前の愛棒があります'); B.push(x); LS.s('hbBots', B.slice(-8)); $('mkName').value = ''; $('mkSheet').hidden = true; railBots(); openBot(x); };   // 作ったら、そのままスレッドで話しはじめる
@@ -4805,7 +4807,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (t && obWait && $('name').value.trim() && !/呼び名/.test($('txt').placeholder || '')) obWait = null;   /* 11/30 呼び名があるのに、打った文が呼び名になっていたのを止める */
     if (t && obWait) { $('txt').value = ''; $('sendF').classList.remove('typing'); const f = obWait; obWait = null; return f(t); }   // はじめの聞きとり中は、愛棒への答えとして受けとる
     if (t && !ws && (SV_MIN_ON.test(t) || (minFrom >= 0 && SV_MIN_OFF.test(t)))) { $('txt').value = ''; $('sendF').classList.remove('typing'); rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null };   // 12/5 チャットで「議事録とって」と打てば、この画面ですぐ始まる（端末のマイクで聞くだけ。「まとめて」か「おわる」で議事録に）
-      if (SV_MIN_ON.test(t)) { minFrom = all.length; if (!svOn) saveStart(); note('（議事録をとっています。答えずに聞きつづけます。「まとめて」と打つか言うか、「おわる」を押すと議事録にします）'); try { grow(); } catch (x) {} }
+      if (SV_MIN_ON.test(t)) { minFrom = all.length; if (!svOn) { saveStart(); minSaveOnly = svOn && VMODE() !== 'save'; } note('（議事録をとっています。答えずに聞きつづけます。「まとめて」と打つか言うか、「おわる」を押すと議事録にします）'); try { grow(); } catch (x) {} }
       else if (svOn) saveStop(); else svMinutesDone(); return; }
     if (t && !ws && minFrom >= 0) { $('txt').value = ''; $('sendF').classList.remove('typing'); rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null }; return; }   /* 12/14 点検：議事録のあいだに打った文に、愛棒が答えていた（声のときと同じく、答えずに記録だけ） */
     if (!t) { $('talk').click(); return; }   // 何も書いていないとき、右の愛棒を押す＝声で話す
