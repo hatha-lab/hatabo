@@ -1675,7 +1675,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'bfd49a108bd9';
+  { const HB_BUILD = 'ed2399f53ad5';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2154,6 +2154,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (!('text' in j)) j = await api('/grok/stt', { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint() }).catch(() => ({})); const t = String(j.text || '').trim();
       if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); LS.s('hbSttSrv', 0); try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
       if (!t) return; if (play && svEcho(t, window.__svSaid || '') && !(SV_STOP.test(t) && !SV_STOP.test(window.__svSaid || ''))) return;   // 読み上げ中に録った音が、読み上げた文と同じなら自分の声なので捨てる
+      if (WAB() && w16ok && lastPcm) { const pc = lastPcm, ds = t; setTimeout(() => wspAB(pc, ds), 0); }   // 12/14 Whisper 試験（あとから並べて出す。会話は止めない）
       let who = null; if (KIKU() && w16ok && lastPcm) { try { who = await spkWho(lastPcm); } catch (e) {} }   /* 12/14 ずっと聞く：自分の声か、まわりの声か（スマホの中で比べる） */
       const c2 = v.cb; if (c2) { window.__kikuWho = who; c2(t); } };
     try { rec.stop(); } catch (e) {} }
@@ -2172,7 +2173,12 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   /* 12/14 試し中「ずっと聞く」：返事をしないで、聞いた言葉をサーバーの日ごとの記録に送る。次の朝、まとめと提案を見せる */
   /* 12/14 声の聞き分け：自分の声を一度登録して、ひと言ごとに、登録した声と似ているかをスマホの中で比べる（声は外に出さない。原価なし）。小さな AI（WavLM）は Hugging Face から1回だけ読みこむ */
   const SPK_ID = 'Xenova/wavlm-base-plus-sv', SPK_TH = 0.86; let spkP = null;
-  function spkLoad() { if (!spkP) spkP = (async () => { const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2'); const proc = await T.AutoProcessor.from_pretrained(SPK_ID), model = await T.AutoModelForAudioXVector.from_pretrained(SPK_ID); return { proc, model }; })().catch(e => { spkP = null; noteOnce('声の聞き分けを読みこめませんでした（' + String((e && e.message) || e).slice(0, 80) + '）。記録はそのまま続けます'); throw e; }); return spkP; }
+  function spkLoad() { if (!spkP) spkP = (async () => { const T = await trfLoad(); const proc = await T.AutoProcessor.from_pretrained(SPK_ID), model = await T.AutoModelForAudioXVector.from_pretrained(SPK_ID); return { proc, model }; })().catch(e => { spkP = null; noteOnce('声の聞き分けを読みこめませんでした（' + String((e && e.message) || e).slice(0, 80) + '）。記録はそのまま続けます'); throw e; }); return spkP; }
+  let trfP = null; function trfLoad() { if (!trfP) trfP = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2').catch(e => { trfP = null; throw e; }); return trfP; }
+  /* 12/14 Whisper の試験：スマホの中で文字にできるかを、DeepSeek の聞きとりと並べてくらべる（最高管理者だけ・文字で「Whisper 試験」で入／切）。結果は画面と記録（vlog）に残る */
+  const WAB = () => !!LS.g('hbWhisperAB', '') && !!LS.g('hbTop', 0); let wspP = null, wspId = '';
+  function wspLoad() { const id = 'onnx-community/whisper-' + (LS.g('hbWhisperAB', '') === 'small' ? 'small' : 'base'); if (!wspP || wspId !== id) { wspId = id; const gpu = !!navigator.gpu, t0 = performance.now(); wspP = (async () => { const T = await trfLoad(); const asr = await T.pipeline('automatic-speech-recognition', id, gpu ? { device: 'webgpu', dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' } } : { device: 'wasm', dtype: 'q8' }); note('（Whisper 試験：' + id.split('/')[1] + ' を ' + (gpu ? 'WebGPU' : 'WASM') + ' で読みこみました・' + ((performance.now() - t0) / 1000).toFixed(1) + '秒）'); return asr; })().catch(e => { wspP = null; note('（Whisper 試験：読みこめませんでした：' + String((e && e.message) || e).slice(0, 100) + '）'); throw e; }); } return wspP; }
+  async function wspAB(pcm, ds) { if (!pcm || pcm.length < 8000) return; try { const asr = await wspLoad(), t0 = performance.now(), r = await asr(pcm, { language: 'japanese', task: 'transcribe' }), ms = performance.now() - t0, sec = pcm.length / 16000; note('（Whisper ' + wspId.split('-').pop() + '：' + (ms / 1000).toFixed(1) + '秒／声' + sec.toFixed(1) + '秒）' + String((r && r.text) || '').trim() + (ds ? '　｜DeepSeek：' + ds : '')); } catch (e) {} }
   async function spkEmb(pcm) { const { proc, model } = await spkLoad(); const r = await model(await proc(pcm)); return Array.from(r.embeddings.data); }
   const spkCos = (a, b) => { let d = 0, x = 0, y = 0; for (let i = 0; i < Math.min(a.length, b.length); i++) { d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; } return x && y ? d / Math.sqrt(x * y) : 0; };
   async function spkWho(pcm) { const me = LS.g('hbKikuVoice', null); if (!Array.isArray(me) || !pcm || pcm.length < 12800) return null; const c = spkCos(await spkEmb(pcm), me); return { k: c >= SPK_TH ? 'me' : 'other', s: c.toFixed(2) }; }   // 0.8秒より短い声は比べない
@@ -4840,6 +4846,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (!t) { $('talk').click(); return; }   // 何も書いていないとき、右の愛棒を押す＝声で話す
 
     if (ws && ready) { if (sendText(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); } return; }
+    if (LS.g('hbTop', 0) && /^\s*(?:whisper|ウィスパー)\s*試験/i.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); const m = /small|スモール/i.test(t) ? 'small' : /切|off|おわ|止/i.test(t) ? '' : 'base'; LS.s('hbWhisperAB', m); note(m ? '（Whisper 試験を入れました：' + m + '。DeepSeek の聞きとりのプラン（じっくり（DeepSeek）・ぜんぶ DeepSeek・ずっと聞く）で話すと、ひと言ごとに Whisper の結果と時間を並べて出します。はじめは読みこみに時間がかかります）' : '（Whisper 試験を切りました）'); if (m) wspLoad().catch(() => {}); return; }   // 12/14 Whisper 試験の入／切
     if (KIKU() && /声.{0,3}登録/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); spkEnroll(); return; }   // 12/14 ずっと聞く：自分の声を登録
     if (KIKU() && /まとめ/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); kikuFlush(); note('（今日の記録をまとめています…）'); setTimeout(() => kikuDigest(1), 1500); return; }   // 12/14 ずっと聞く：文字で「きょうのまとめ」
     if (rtDown || ENG() === 'text' || (VMODE() === 'save' && !ws)) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   // 11/29 文字だけ・カスタムは、つながずに文字で答える   // 声の係につながらないときは、文字で答える（声は読みあげ）
