@@ -214,6 +214,7 @@ main{max-width:520px;margin:0 auto;padding:0 16px 32px;min-height:100vh;display:
 .setup.hide{display:none}
 label{display:block;font-size:12px;color:var(--sub);margin-top:10px}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2);color:var(--ink);font-size:15px}
+/* 12/14 モードのタブ（話す・相談・聞き取り）と、歯車の中にしまう小さいボタン */.mtabs{display:flex;justify-content:center;gap:4px;margin:10px auto 0;padding:3px;border-radius:999px;background:rgba(127,127,127,.14);width:max-content;max-width:100%}.mtabs button{border:0;background:transparent;color:inherit;font:700 13.5px/1 inherit;padding:9px 16px;border-radius:999px;cursor:pointer;opacity:.7;min-height:36px}.mtabs button.on{background:#2e7cf6;color:#fff;opacity:1}.msub{display:flex;justify-content:center;gap:6px;margin:6px 0 0}.msub[hidden]{display:none}.msub button{border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:600 12.5px/1.2 inherit;padding:7px 14px;border-radius:14px;cursor:pointer;opacity:.75;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px}.msub button b{font-size:13.5px}.msub button small{font-size:10.5px;opacity:.8;font-weight:500}.msub button.on{border-color:#2e7cf6;color:#2e7cf6;opacity:1}.ctrls:not(.open) .cb.opt{display:none !important}#ctlGear[aria-expanded="true"] .c{outline:2px solid #2e7cf6}
 .ctrls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 16px;margin:14px 0 6px;max-width:100%}.ctrls .cb{flex:0 0 auto;min-width:0}.ctrls .cb .c{width:46px;height:46px}.ctrls #talk{order:9;flex:0 0 100%;margin-top:4px}.ctrls #talk .c{width:96px;height:96px}.cb .cbsub{font-style:normal;font-size:9.5px;opacity:.7;margin-top:-3px}
 .cb{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:var(--sub);font-size:11px;cursor:pointer;padding:0}
 .cb .c{width:52px;height:52px;border-radius:50%;background:#f2f4fa;color:#111;display:grid;place-items:center}
@@ -1309,12 +1310,15 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     <p class="disc">AIはまちがえることがあります</p>
     <div class="grow" id="preset"></div>
     <div class="grow" id="grow"></div>
+    <div class="mtabs" id="mTabs" role="tablist" aria-label="モード"></div>
+    <div class="msub" id="mSub" hidden></div>
     <div class="ctrls">
-      <button class="cb" id="mute" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span id="muteL">マイク</span></button>
-      <button class="cb" id="spkBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><span id="spkL">スピーカー</span></button>
-      <button class="cb" id="spBtn" type="button" title="話す速さ（押すたびに切りかえ）"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></span><span id="spL">ふつう</span><i class="cbsub">速さ</i></button>
-      <button class="cb" id="capBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/></svg></span>字幕</button>
-      <button class="cb" id="toTalk" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>記録</button>
+      <button class="cb opt" id="mute" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span id="muteL">マイク</span></button>
+      <button class="cb opt" id="spkBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span><span id="spkL">スピーカー</span></button>
+      <button class="cb opt" id="spBtn" type="button" title="話す速さ（押すたびに切りかえ）"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.34 19a10 10 0 1 1 17.32 0"/><path d="M12 14l4-4"/><circle cx="12" cy="14" r="1.2" fill="currentColor"/></svg></span><span id="spL">ふつう</span><i class="cbsub">速さ</i></button>
+      <button class="cb opt" id="capBtn" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/></svg></span>字幕</button>
+      <button class="cb opt" id="toTalk" type="button"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>記録</button>
+      <button class="cb" id="ctlGear" type="button" aria-expanded="false" title="マイク・スピーカー・速さ・字幕・記録"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>設定</button>
       <button class="cb" id="talk" type="button" aria-label="話す"><span class="c"><i></i><i></i><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5"/></svg></span><span id="talkL">話しはじめる</span></button>
     </div>
     <div class="setup" id="setup">
@@ -1675,7 +1679,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'ed2399f53ad5';
+  { const HB_BUILD = '3230e6687d3c';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2155,7 +2159,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); LS.s('hbSttSrv', 0); try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
       if (!t) return; if (play && svEcho(t, window.__svSaid || '') && !(SV_STOP.test(t) && !SV_STOP.test(window.__svSaid || ''))) return;   // 読み上げ中に録った音が、読み上げた文と同じなら自分の声なので捨てる
       if (WAB() && w16ok && lastPcm) { const pc = lastPcm, ds = t; setTimeout(() => wspAB(pc, ds), 0); }   // 12/14 Whisper 試験（あとから並べて出す。会話は止めない）
-      let who = null; if (KIKU() && w16ok && lastPcm) { try { who = await spkWho(lastPcm); } catch (e) {} }   /* 12/14 ずっと聞く：自分の声か、まわりの声か（スマホの中で比べる） */
+      let who = null; if ((KIKU() || minFrom >= 0) && LS.g('hbKikuVoice', null)) { try { if (!DSE() || !w16ok || !lastPcm) await wav16(blob); if (w16ok && lastPcm) who = await spkWho(lastPcm); } catch (e) {} }   /* 12/14 会議（議事録）でも、声を登録していれば自分とまわりを分ける */   /* 12/14 ずっと聞く：自分の声か、まわりの声か（スマホの中で比べる） */
       const c2 = v.cb; if (c2) { window.__kikuWho = who; c2(t); } };
     try { rec.stop(); } catch (e) {} }
   function vadNext(ms) { return new Promise(ok => { if (!vad) return ok(''); let done = false; const fin = t => { if (done) return; done = true; clearTimeout(tm); if (vad && vad.cb === fin) vad.cb = null; ok(t); }; const tm = setTimeout(() => fin(''), ms || 15000); vad.cb = fin; }); }
@@ -2194,7 +2198,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   async function svGot(got) { if (!svOn) return; if (KIKU() && got) { window.__svLast = Date.now(); const wh = window.__kikuWho; window.__kikuWho = null; rows = { me: null, hb: null }; say(wh && wh.k === 'me' ? '自分' + (LS.g('hbTop', 0) ? ' ' + wh.s : '') : wh && wh.k === 'other' ? 'まわり' + (LS.g('hbTop', 0) ? ' ' + wh.s : '') : '記録', got); rows = { me: null, hb: null }; kikuAdd((wh && wh.k === 'me' ? '（自分）' : wh && wh.k === 'other' ? '（まわり）' : '') + got); return setTimeout(saveListen, 150); }
     if (!got) { if (!KIKU() && minFrom < 0 && MICOFF() === '15' && Date.now() - (window.__svLast || 0) > 15000) { saveStop(); return tip('15秒なにも話がなかったので、マイクを切りました'); } return setTimeout(saveListen, 600); } window.__svLast = Date.now();   // 12/3 節約モードも、15秒なにも話さなければ切る
       if (minFrom < 0 && SV_MIN_ON.test(got)) { minFrom = all.length; note('（議事録をとっています。答えずに聞きつづけます。「まとめて」か「おわる」で議事録にします）'); try { grow(); } catch (e) {} return setTimeout(saveListen, 150); }
-      if (minFrom >= 0) { if (SV_MIN_OFF.test(got)) { svBusy = true; await svMinutesDone(); svBusy = false; if (minSaveOnly) { minSaveOnly = false; saveStop(); note('（議事録をまとめました。続けて話すときは、もう一度押してください）'); return; } return svOn && setTimeout(saveListen, 150); } rows = { me: null, hb: null }; say('会議', got); rows = { me: null, hb: null }; return setTimeout(saveListen, 150); }   // 12/5 議事録のあいだは、答えずに記録だけ
+      if (minFrom >= 0) { if (SV_MIN_OFF.test(got)) { svBusy = true; await svMinutesDone(); svBusy = false; if (minSaveOnly) { minSaveOnly = false; saveStop(); note('（議事録をまとめました。続けて話すときは、もう一度押してください）'); return; } return svOn && setTimeout(saveListen, 150); } rows = { me: null, hb: null }; { const wh = window.__kikuWho; window.__kikuWho = null; say(wh && wh.k === 'me' ? '自分' : wh && wh.k === 'other' ? 'まわり' : '会議', got); } rows = { me: null, hb: null }; return setTimeout(saveListen, 150); }   // 12/5 議事録のあいだは、答えずに記録だけ
       svBusy = true; state('考えています…'); let nx = await saveTurn(got); while (nx && svOn) { window.__svLast = Date.now(); state('考えています…'); nx = await saveTurn(nx); } svBusy = false; /* 12/5 割りこまれたら、その言葉にそのまま答える */ window.__svLast = Date.now(); if (svOn) { state('聞いています'); saveListen(); } }
   /* 12/5 ライトの読み上げの声：毎回いまの設定から選ぶので、話している途中に「育てる」で声を変えても、次の返事からその声になる。ハタボーイは選んだ声（前は色の声 luna のままだった） */
   function DSE() { return ['deepseek', 'dsall'].includes(ENG()); }   /* 12/14 DeepSeek の聞きとり・読み上げ（じっくり（DeepSeek）と、ぜんぶ DeepSeek） */
@@ -4847,7 +4851,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
 
     if (ws && ready) { if (sendText(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); } return; }
     if (LS.g('hbTop', 0) && /^\s*(?:whisper|ウィスパー)\s*試験/i.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); const m = /small|スモール/i.test(t) ? 'small' : /切|off|おわ|止/i.test(t) ? '' : 'base'; LS.s('hbWhisperAB', m); note(m ? '（Whisper 試験を入れました：' + m + '。DeepSeek の聞きとりのプラン（じっくり（DeepSeek）・ぜんぶ DeepSeek・ずっと聞く）で話すと、ひと言ごとに Whisper の結果と時間を並べて出します。はじめは読みこみに時間がかかります）' : '（Whisper 試験を切りました）'); if (m) wspLoad().catch(() => {}); return; }   // 12/14 Whisper 試験の入／切
-    if (KIKU() && /声.{0,3}登録/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); spkEnroll(); return; }   // 12/14 ずっと聞く：自分の声を登録
+    if ((KIKU() || mFind(mCur).run === 'minutes') && /声.{0,3}登録/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); spkEnroll(); return; }   // 12/14 ずっと聞く：自分の声を登録
     if (KIKU() && /まとめ/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); kikuFlush(); note('（今日の記録をまとめています…）'); setTimeout(() => kikuDigest(1), 1500); return; }   // 12/14 ずっと聞く：文字で「きょうのまとめ」
     if (rtDown || ENG() === 'text' || (VMODE() === 'save' && !ws)) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   // 11/29 文字だけ・カスタムは、つながずに文字で答える   // 声の係につながらないときは、文字で答える（声は読みあげ）
     if (!starting) { $('txt').value = ''; $('sendF').classList.remove('typing'); return brainReply(t); }   /* 11/30 文字で送ったときは、声につながなくても文字で答える（声がつながらないと、何も返ってこなかった） */
@@ -4884,6 +4888,32 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   // 通知を押したとき：相手の部屋をひらく（電話なら、着信の画面は4秒ごとの確認で出る）
   function pushOpen(u) { try { const q = new URL(u, location.href).searchParams, k = q.get('dm'); if (!k) return; const nm = (((feedData && feedData.people) || []).find(x => x.key === k) || {}).name || (k.startsWith('g:') ? ((teams || []).find(x => 'g:' + x.id === k) || {}).title : '') || k;
     if (!wide()) go('talk', false); openDm(k, nm); } catch (e) {} }
+  /* 12/14 モードのタブ：話す・相談・聞き取り（録音・会議）。名前・プラン・ひとことは、この表を書きかえるだけで調整できる。
+     plan：切りかえるプラン（PLANS の名前）。'' はふだんのプラン（歯車のメニューで選んだもの）にもどす。run:'minutes' は議事録をとる。top:true は最高管理者だけ */
+  const MODES = [
+    { k: 'talk', name: '話す', plan: '', note: 'ふだんの会話です' },
+    { k: 'consult', name: '相談', plan: 'claudeS', note: '相談：Claude Sonnet がじっくり考えます（返事は少しおそく、トッピングも多めに減ります）' },
+    { k: 'listen', name: '聞き取り', sub: [
+      { k: 'rec', name: '録音', cap: '文字に残す', plan: 'kiku', top: true, note: '録音：返事をしないで、ずっと文字に残します（次の朝にまとめが届きます）' },
+      { k: 'meet', name: '会議', cap: '誰が話したか分ける', plan: '', run: 'minutes', note: '会議：話すボタンで議事録をとりはじめ、「まとめて」か、もう一度押すとまとめます。文字で「声を登録」と送って8秒話すと、自分とまわりの人を分けて残します' }] },
+  ];
+  const mAll = MODES.flatMap(m => m.sub || [m]), mFind = k => mAll.find(x => x.k === k) || mAll[0];
+  let mCur = mFind(LS.g('hbMode', 'talk')).k;
+  function mPlan(k) { const x = ALLP.find(y => y[0] === k); if (!x || PLAN() === k) return; try { cfgSet('hbVoiceEng', x[3]); cfgSet('hbVmode', x[4]); cfgSet('grokTier', x[5]); } catch (e) {} try { tierFill(); engFill(); vmodeFill(); } catch (e) {} try { mChipFill(); } catch (e) {} try { planRestart(); } catch (e) {} }
+  function mSet(k) { const to = mFind(k); if (to.top && !LS.g('hbTop', 0)) { tip(to.name + 'は試し中です（いまは使えません）'); return; }
+    const from = mFind(mCur); if (!from.plan && to.plan) LS.s('hbModeBase', PLAN());   // ふだんのプランを覚えておいて、もどるときに使う
+    if (minFrom >= 0 && to.run !== 'minutes' && svOn) { try { saveStop(); } catch (e) {} }   // 会議の途中で切りかえたら、そこまでを議事録にする
+    mPlan(to.plan || LS.g('hbModeBase', '') || PLAN()); mCur = to.k; LS.s('hbMode', to.k); if (MODES.some(m => (m.sub || []).includes(to))) LS.s('hbModeSub', to.k); mDraw(); tip(to.note); }
+  function mDraw() { const cur = mFind(mCur), top = MODES.find(m => m.k === mCur || (m.sub || []).some(x => x.k === mCur));
+    $('mTabs').innerHTML = MODES.map(m => '<button type="button" role="tab" data-mk="' + m.k + '" aria-selected="' + (m === top) + '" class="' + (m === top ? 'on' : '') + '">' + esc(m.name) + '</button>').join('');
+    const S = top.sub || []; $('mSub').hidden = !S.length;   // 聞き取りのときは、いつも「録音・会議」の2つを出す
+    $('mSub').innerHTML = S.map(x => '<button type="button" data-mk="' + x.k + '" class="' + (x.k === cur.k ? 'on' : '') + '"><b>' + esc(x.name) + '</b>' + (x.cap ? '<small>' + esc(x.cap) + '</small>' : '') + '</button>').join('');
+    document.querySelectorAll('#mTabs [data-mk],#mSub [data-mk]').forEach(b => b.onclick = () => { const m = MODES.find(y => y.k === b.dataset.mk); mSet(m && m.sub ? (m.sub.find(x => x.k === mCur) || m.sub.find(x => x.k === LS.g('hbModeSub', '') && (!x.top || LS.g('hbTop', 0))) || m.sub.find(x => !x.top) || m.sub[0]).k : b.dataset.mk); }); }   // 聞き取りは、前に選んだほう（はじめは会議）
+  // 会議のときは、話すボタンで議事録をはじめる（もう一度押すと、まとめて止める）
+  $('talk').addEventListener('click', e => { if (mFind(mCur).run !== 'minutes' || ws || ENG() === 'text') return; e.stopImmediatePropagation(); try { if (svOn) saveStop(); else minViaSave(); } catch (x) {} }, true);
+  $('ctlGear').onclick = () => { const c = document.querySelector('.ctrls'), on = !c.classList.contains('open'); c.classList.toggle('open', on); $('ctlGear').setAttribute('aria-expanded', on); };
+  mDraw(); setTimeout(mDraw, 4000);   // 最高管理者かどうか（hbTop）がわかったら、録音を出す
+
   navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'grokopen') pushOpen(e.data.url); });
   if (GQ.get('dm')) setTimeout(async () => { try { if (!feedData) await loadFeed(true); } catch (e) {} pushOpen(location.href); const p = new URLSearchParams(location.search); p.delete('dm'); p.delete('ring'); history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash); }, 1200);
   });
