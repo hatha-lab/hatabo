@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'aa680f4ce126';
+  { const HB_BUILD = 'ea77feaf84d8';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2255,7 +2255,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       try { r.start(); } catch (e) { setTimeout(go, 400); } };
     svCutBtn(1, () => { o.cut = true; sayStop(); svCutBtn(0); end(''); }); setTimeout(go, 400); return o; }
   // 12/5 止める言葉（「待って」「ストップ」「違う違う」など）。これだけなら答えずに聞きなおす。iPhone などで声の割りこみが効かないときのために、押せば止まるボタンも出す
-  const SV_STOP = /待って|まって|ストップ|すとっぷ|止まって|とまって|止めて|とめて|やめて|違う|ちがう|ちょっと|もういい|あ、?いや|ごめん|すみません|すいません|ねえ|ねぇ|stop|wait/i, SV_STOP_ONLY = /^(?:あ|待って|まって|ちょっと|ストップ|すとっぷ|止まって|とまって|止めて|とめて|やめて|違う|ちがう|もういい|いや|ごめん|ごめんね|すみません|すいません|ねえ|ねぇ|stop|wait|ください|下さい)+$/i;
+  const SV_STOP = /待って|まって|ストップ|すとっぷ|止まって|とまって|止めて|とめて|やめて|違う|ちがう|ちょっと|もういい|あ、?いや|ごめん|すみません|すいません|ねえ|ねぇ|ハタボ|はたぼ|stop|wait/i, SV_STOP_ONLY = /^(?:あ|待って|まって|ちょっと|ストップ|すとっぷ|止まって|とまって|止めて|とめて|やめて|違う|ちがう|もういい|いや|ごめん|ごめんね|すみません|すいません|ねえ|ねぇ|ハタボ|はたぼ|stop|wait|ください|下さい)+$/i;
   /* 12/5 読み上げを止めるボタン：画面のまん中に大きく出していたのをやめて、話している丸のすぐ上に小さく。丸や話すボタンを押しても止まる */
   let svCutFn = null;
   function svCutBtn(on, fn) { svCutFn = on && fn ? fn : null; let b = $('svCut'); if (!b) { b = document.createElement('button'); b.id = 'svCut'; b.type = 'button'; b.textContent = '■ 止める'; b.style.cssText = 'position:fixed;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(20,24,34,.88);color:#fff;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none'; document.body.appendChild(b); } b.onclick = svCutFn; b.style.display = 'none';   /* 12/5 ボタンは出さない（いらない）。止めたいときは、話している丸か話すボタンを押す */ if (svCutFn) { const o = $('orb'), r = o && !o.hidden ? o.getBoundingClientRect() : null; if (r && r.width) { b.style.right = 'auto'; b.style.left = (r.left + r.width / 2) + 'px'; b.style.transform = 'translateX(-50%)'; b.style.bottom = (innerHeight - r.top + 6) + 'px'; } else { b.style.left = 'auto'; b.style.transform = ''; b.style.right = '16px'; b.style.bottom = 'calc(104px + env(safe-area-inset-bottom))'; } }   /* 話している丸のすぐ上に小さく */ }
