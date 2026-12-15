@@ -1291,7 +1291,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     </div>
   </section>
   <section class="pane" id="pane-chat">
-    <div class="seg2 csub" id="cTabs"><button type="button" data-cs="thread">会話</button><button type="button" data-cs="threads">スレッド</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="feed">フィード</button></div>
+    <div class="seg2 csub" id="cTabs"><button type="button" data-cs="thread">会話</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="threads">スレッド</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="feed">フィード</button></div>
     <div class="vv" id="vv">
     <button type="button" class="prz" id="przBtn" aria-label="プレゼン"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg><span>プレゼン</span></button>
     <div class="dash2" id="dash2">
@@ -1362,7 +1362,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   <section class="pane" id="pane-thr" aria-label="スレッド"><div class="thrh"><b>スレッド</b><small>人のトークとグループで、あなたが関わったスレッド（新しい返信の順）</small></div><div id="thrBody"></div></section>   <!-- 11/30 スマホ：Talk⇄会話⇄スレッド⇄パネル⇄愛棒⇄Feed -->
   <section class="pane" id="pane-pnl" aria-label="パネル"></section>
   <section class="pane" id="pane-side">
-    <div class="seg2 csub sidetabs" id="sideTabs"><button type="button" data-cs="thread">会話</button><button type="button" data-cs="threads">スレッド</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="feed">フィード</button></div>
+    <div class="seg2 csub sidetabs" id="sideTabs"><button type="button" data-cs="thread">会話</button><button type="button" data-cs="aibo">愛棒</button><button type="button" data-cs="threads">スレッド</button><button type="button" data-cs="panel">パネル</button><button type="button" data-cs="feed">フィード</button></div>
     <div class="dmcoach" id="dmCoach" hidden><div class="dch"><b id="dcT">トークについて相談</b><small>あなたと愛棒だけの話。相手には見えません</small></div><div class="dcchips"><button type="button" data-dc="reply">返信を考えて</button><button type="button" data-dc="sum">まとめて</button><button type="button" data-dc="care">気をつけることは？</button><button type="button" data-dc="next">次にすること</button></div><div class="dclog" id="dcLog"></div><form class="dcf" id="dcF"><input id="dcTxt" autocomplete="off" placeholder="愛棒に相談する"><button type="submit" aria-label="相談する">↑</button></form></div>
     <div class="giftban" id="giftBan" hidden><span><b id="gbT">愛棒が届きました</b><em id="gbS">ログインなしで、お試しで話せます</em><a href="#" id="gbMine" hidden>自分の愛棒も作る</a></span><button type="button" id="gbGo">自分の愛棒を作る</button></div>
     <div class="giftins" id="giftIns" hidden></div>
@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '9d9d8fdb1718';
+  { const HB_BUILD = '39543afdb400';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1830,6 +1830,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     const r = await api('/grok/review', { days: a.days || 7, bot: a.bot || '', tell: LS.g('hbRvTell', 0) ? 1 : 0 }).catch(e => ({ error: String(e.message || e) })); reviewDraw(r);
     reply(callId, r.error ? '振り返りを作れなかった：' + r.error : r.note ? r.note : 'ずれは' + (r.n || 0) + '件（' + (r.talks || 0) + '件の会話）。' + (r.summary || '') + (r.items || []).slice(0, 3).map(x => '／' + x.kind + '：' + x.why).join('') + '。くわしくは画面に出した。' + (r.n && r.told ? 'ハタボの事務局にも知らせた。' : '') + '短く伝える'); }
   async function brain(callId, args) {
+    if (LS.g('hbVoiceOwn', 0)) { send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: callId, output: '（この検証では、頭に聞かず、声の係が自分で答える。ふだんの知っていることだけで、短く答える。調べないと分からないことは、分からないと言う）' } }); send({ type: 'response.create' }); return; }   /* 12/15 検証：声の頭で答える */
     if (brainBusy) { send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: callId, output: '（いま頭のClaudeが調べているところ。答えはすぐ届くので、待っていて、とだけ言う）' } }); send({ type: 'response.create' }); return; }   // 12/7 画面が先に頭に聞いているときは、二重に聞かない
     let question = ''; try { question = JSON.parse(args || '{}').question || ''; } catch (e) {}
     note('（頭に考えてもらっています）'); HB('think', 0);
@@ -4229,7 +4230,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const THINK_C = { N: 0, X: 0.1, G: 2, Z: 4 }, VOICE_M = { gemini: 5, xai: 12, openai: 5, openai2: 12, qwen: 2, gemini4: 5, aivis: 12, deepseek: 12, dsall: 12 };
   const VDESC = { text: '文字だけ：声を使わず、文字でやりとり。減るのは考える分だけ（いちばん長く使えます）', gemini: 'スタンダード：リアルタイムで話す・割りこめる。つないでいる1分で5クレジット', xai: 'プレミアム：いちばん自然な声。つないでいる1分で12クレジット', openai: 'OpenAI mini（竹テスト）：リアルタイムで話す・割りこめる。竹（スタンダード）の候補。つないでいる1分で5クレジット', openai2: 'OpenAI 2.1（松テスト）：OpenAI の高いほう。声と日本語がいちばん良いと言われる。松（プレミアム）の候補。つないでいる1分で12クレジット', qwen: 'リアルタイム：ふだんの声。リアルタイムで話す・割りこめる。いちばん安い。つないでいる1分で2クレジット', custom: 'カスタム：自分の声で読み上げ。端末で聞きとるので割りこめず、少し待ちます。返事1回で約0.75＋考える分' };
   const rateOf = (v, t) => v === 'text' ? THINK_C[t] + '／回' : v === 'custom' ? (1.5 + THINK_C[t] * 2).toFixed(1).replace(/\.0$/, '') + '／分' : (VOICE_M[v] + THINK_C[t] / 2).toFixed(2).replace(/0$/, '').replace(/\.0$/, '') + '／分';
-  function mChipFill() { const c = $('mChip'); const pp = ['text', 'custom'].includes(ENG()) ? null : ALLP.find(x => x[0] === PLAN()); if (c) c.innerHTML = pp ? esc(pp[1]) + ' ▾' : esc(MNAME[THINK()] || 'G') + '<em>・' + VNAME[ENG()] + '</em> ▾'; const v = $('vSel'); if (v) { v.dataset.eng = ENG(); $('vSelN').textContent = pp ? pp[1] : VNAME[ENG()]; }   /* 12/5 愛棒の画面の上の札も、声のしくみ（xAI＝プレミアム）ではなくプランの名前を出す（ライトなのに「プレミアム（xAI）」と出ていた） */ }
+  function mChipFill() { const c = $('mChip'); let pp = ['text', 'custom'].includes(ENG()) ? null : ALLP.find(x => x[0] === PLAN()); const M5 = ['lite', 'std', 'gem4', 'premium', 'pplus']; if (pp && !M5.includes(pp[0])) pp = ALLP.find(x => M5.includes(x[0]) && x[3] === pp[3]) || null;   /* 12/15 表の5つのプラン以外（じっくり など）は、同じ声のプラン名を出す（右下に「じっくり」が出るのを止める） */ if (c) c.innerHTML = pp ? esc(pp[1]) + ' ▾' : esc(MNAME[THINK()] || 'G') + '<em>・' + VNAME[ENG()] + '</em> ▾'; const v = $('vSel'); if (v) { v.dataset.eng = ENG(); $('vSelN').textContent = pp ? pp[1] : VNAME[ENG()]; }   /* 12/5 愛棒の画面の上の札も、声のしくみ（xAI＝プレミアム）ではなくプランの名前を出す（ライトなのに「プレミアム（xAI）」と出ていた） */ }
   function mMenuClose() { const m = $('mMenu'); if (m) m.remove(); }
   async function myvCheck() { const j = await api('/grok/myvoice', { get: 1 }).catch(() => ({})); if (!j.id) tip('カスタムの声がまだありません。設定の「自分の声」で、ElevenLabs の Voice ID を登録してください（それまではふだんの声で読みます）'); }
   /* 12/4 えらぶのは5つのプランだけ（声のしくみ × 考える力の組み合わせを、松竹梅にまとめた）。中の設定は前と同じ（hbVoiceEng・hbVmode・grokTier） */
@@ -4866,6 +4867,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (t && !ws && minFrom >= 0) { $('txt').value = ''; $('sendF').classList.remove('typing'); rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null }; return; }   /* 12/14 点検：議事録のあいだに打った文に、愛棒が答えていた（声のときと同じく、答えずに記録だけ） */
     if (!t) { if (ws || svOn) { const tb = document.querySelector('#dots [data-p="talk"]'); if (tb) { tb.click(); return; } } $('talk').click(); return; }   /* 12/15 話している最中に右の愛棒を押したら、話す画面（丸いボール）を出す。前は押すたびに話すのを止めていた */   // 何も書いていないとき、右の愛棒を押す＝声で話す
 
+    if (/声の頭.*検証/.test(t)) { const on = /オン|はじめ|始め|on/i.test(t); LS.s('hbVoiceOwn', on ? 1 : 0); $('txt').value = ''; $('sendF').classList.remove('typing'); note(on ? '（声の頭で答える検証：オン。頭には聞かず、声の係が答えます）' : '（声の頭で答える検証：オフ。ふつうにもどしました）'); return; }   /* 12/15 検証：声の係が頭に聞かず、自分で答える（オン・オフを文字で切りかえる） */
     if (ws && ready) { if (sendText(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); } return; }
     if (LS.g('hbTop', 0) && /^\s*(?:whisper|ウィスパー)\s*試験/i.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); const m = /small|スモール/i.test(t) ? 'small' : /切|off|おわ|止/i.test(t) ? '' : 'base'; LS.s('hbWhisperAB', m); note(m ? '（Whisper 試験を入れました：' + m + '。DeepSeek の聞きとりのプラン（じっくり（DeepSeek）・ぜんぶ DeepSeek・ずっと聞く）で話すと、ひと言ごとに Whisper の結果と時間を並べて出します。はじめは読みこみに時間がかかります）' : '（Whisper 試験を切りました）'); if (m) wspLoad().catch(() => {}); return; }   // 12/14 Whisper 試験の入／切
     if ((KIKU() || (window.hbModeNow && window.hbModeNow() === 'meet')) && /声.{0,3}登録/.test(t)) { $('txt').value = ''; $('sendF').classList.remove('typing'); spkEnroll(); return; }   // 12/14 ずっと聞く：自分の声を登録
