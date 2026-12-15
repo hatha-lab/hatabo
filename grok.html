@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '575e99b88c30';
+  { const HB_BUILD = 'c11833a32ad0';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1883,6 +1883,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     onEvent({ type: 'conversation.item.input_audio_transcription.completed', transcript: t, __ja: 1 }); }
   function onEvent(ev) {
     const t = ev.type || '';
+    if (t === 'response.created' && stopAt) { callLat.push(Date.now() - stopAt); stopAt = 0; }   // 12/15 話し終わりから返事の始まりまでの遅れ
+    if (t === 'response.done' && ev.response && ev.response.usage) { callTok.seen = 1; callTok.i += ev.response.usage.input_tokens || 0; callTok.o += ev.response.usage.output_tokens || 0; }   // 12/15 返事ごとのトークン数を足す
     if (t === 'response.created') { respShown = false; oaiBusy = true; zhAcc = ''; qQuiet = false; if (curEng === 'qwen') { clearTimeout(qBufT); qBufT = 0; qBuf = []; qOk = zhFixed; } if (qCancelAt && Date.now() - qCancelAt < 4000) { qCancelAt = 0; send({ type: 'response.cancel' }); hush(); return; } qCancelAt = 0; }
     if (t === 'response.done' && curEng === 'qwen' && qBuf.length) { if (ev.response && /cancel/.test(String(ev.response.status || ''))) { clearTimeout(qBufT); qBufT = 0; qBuf = []; } else qFlush(); }   // 短い返事は、ためた声をここで鳴らす
     if (t === 'response.done' && RQ()) { oaiBusy = false; clearTimeout(oaiPT); if (oaiPend) { const p = oaiPend; oaiPend = null; setTimeout(() => send(p), 0); } }
@@ -1894,6 +1896,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (t === 'response.done' && quietAfter && !(ev.response && ev.response.status === 'cancelled') && --quietAfter === 0) { quiet = true; grow(); return; }   // 止めた返事は数えない   // 道具を呼んだ返事と、そのあとの一言が終わってから黙る
     if (quiet && /^response\.(output_audio|audio|output_audio_transcript|audio_transcript|output_text)\./.test(t)) return;
     if (t === 'response.output_audio.delta' || t === 'response.audio.delta') { lastAct = Date.now(); oaiSpoke = true; if (ev.delta) { if (curEng === 'qwen' && !qOk) { qBuf.push(ev.delta); if (!qBufT) qBufT = setTimeout(() => { if (/^[（(]/.test(zhAcc) && !/[）)]/.test(zhAcc)) { qBufT = setTimeout(qFlush, 900); return; } qFlush(); }, 900); } else play(ev.delta); } return; }
+    if (t === 'input_audio_buffer.speech_stopped') stopAt = Date.now();   // 12/15 話し終わった時刻
     if (t === 'input_audio_buffer.speech_started') { clearTimeout(qBufT); qBufT = 0; qBuf = []; hush(); HB('listen', 0); return; }
     if (/speech_started|speech_stopped|audio\.delta|audio_transcript\.delta|output_text\.delta|function_call|transcription\.completed|response\.done/.test(t)) micIdle();   // 12/3 話している・答えているあいだは切らない
     if (t === 'input_audio_buffer.speech_stopped') { HB('idle', 0); return; }
@@ -1978,11 +1981,12 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
           send({ type: 'input_audio_buffer.append', audio: toB64(echo ? new Float32Array(e.data.length) : e.data, ctx.sampleRate) }); let pk = 0; const d = e.data; for (let i = 0; i < d.length; i += 8) { const a = Math.abs(d[i]); if (a > pk) pk = a; } if (pk > .04) orbLv.t = Math.max(orbLv.t, Math.min(.7, pk * 2.2)); } };   // 12/4 話している人の声でも、丸がゆれる
       src.connect(node);
       endTimer = setTimeout(() => stop('1回の上限（' + (j.maxMin || 15) + '分）になりました'), (j.maxMin || 15) * 60000);
-      liveAt = lastAct = Date.now(); holdWhy = ''; callTurns = 0; clearTimeout(callCapT); idleReset();   /* 12/8 長さでは切らない（話している途中で切れると困る）。だまっていたときだけ切る */   /* 12/8 1回15分で必ず切る（説明だけで、切れていなかった） */ $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
+      liveAt = lastAct = Date.now(); holdWhy = ''; callTurns = 0; callTok = { i: 0, o: 0, seen: 0 }; callLat = []; stopAt = 0; clearTimeout(callCapT); idleReset();   /* 12/8 長さでは切らない（話している途中で切れると困る）。だまっていたときだけ切る */   /* 12/8 1回15分で必ず切る（説明だけで、切れていなかった） */ $('talkL').textContent = 'おわる'; $('talk').classList.add('on'); $('talk').disabled = false; $('endBtn').classList.add('on'); $('setup').classList.add('hide'); $('orb').hidden = false; orbSync(); state(ready ? '話しかけてください' : '準備しています…');
       rtDown = false; setTimeout(() => { if (!ready && ws) { ready = true; state('話しかけてください'); } }, 1500);   // session.updated が来ないときも、少し待ってから送りはじめる
     } catch (e) { if (e && e.fb) return; rtDown = true; const en = String((e && e.name) || ''), em = String((e && e.message) || e); stop(/NotAllowed|denied|not allowed/i.test(en + em) ? 'マイクを使えませんでした。もう一度「話しはじめる」を押してください（iPhoneは 設定 → Safari → マイク を「許可」に）' : /NotFound|no device/i.test(en + em) ? 'マイクが見つかりませんでした' : /^[\x00-\x7f]+$/.test(em) ? '声をはじめられませんでした。もう一度「話しはじめる」を押してください' : em); }   /* 11/30 英語のエラーをそのまま出さない */
   }
   let baseTools = [], uiOff = false, uiAdded = false, lastErr = '', liveAt = 0, lastAct = 0, holdWhy = '', callTurns = 0, callCapT = null;
+  let callTok = { i: 0, o: 0, seen: 0 }, callLat = [], stopAt = 0;   /* 12/15 通話ごとのトークン数と、話し終わりから返事までの遅れ（ms）を記録する（原価と遅れの比べ方のため） */
   // 11/29 声は「つないでいる時間」でお金がかかる。だれも話さないまま5分（議事録のときは15分）たったら、いったん切る
   setInterval(() => { if (!ws || !ready || !lastAct || ($('deck') && !$('deck').hidden)) return; const lim = (holdWhy && holdWhy !== 'quiet' ? 15 : 5) * 60000; if (Date.now() - lastAct > lim) stop('しばらく話がなかったので、いったん切りました（声はつないでいる時間で料金がかかるため）'); }, 30000);
   let capT = 0, curEng = 'xai';
@@ -2081,7 +2085,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (q > 3 * 60000) { stop('3分やりとりがなかったので切りました。もう一度押すと、続けて話せます'); return; }
     if (q > 2 * 60000 && !idleAsked) { idleAsked = true; idleAskUntil = now + 15000; note('（2分やりとりがないので、あと1分で切ります。続けるときは話しかけてください）'); try { send({ type: 'response.create', response: { instructions: '「まだお話ししますか？続けるときは話しかけてくださいね」とだけ、短く言う。ほかは何も言わない。' } }); } catch (e) {} } }
   function stop(why) { try { jaStop(); } catch (e) {} clearInterval(idleT); clearTimeout(capT); try { setTimeout(() => vlogFlush(true), 1500); } catch (e) {}
-    clearTimeout(callCapT); if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng, plan: (() => { try { return PLAN(); } catch (e) { return ''; } })(), turns: callTurns, why: String(why || '').slice(0, 60) }).catch(() => {}); }   // 12/8 通話ごとの記録（長さ・話した回数・切れた理由）   // 11/29 話した長さ（原価を数える）
+    clearTimeout(callCapT); if (liveAt) { const sec = Math.round((Date.now() - liveAt) / 1000); liveAt = 0; if (sec > 0) api('/grok/used', { sec, eng: curEng, plan: (() => { try { return PLAN(); } catch (e) { return ''; } })(), turns: callTurns, why: String(why || '').slice(0, 60), src: 'cloud', tseen: callTok.seen, tin: callTok.i, tout: callTok.o, lat: callLat.length ? Math.round(callLat.reduce((a, b) => a + b, 0) / callLat.length) : 0 }).catch(() => {}); }   // 12/8 通話ごとの記録（長さ・話した回数・切れた理由）   // 11/29 話した長さ（原価を数える）
     const w = ws; ws = null; giftHi = 0; clearTimeout(endTimer); clearTimeout(micIdleT); nameOnly = false; try { quiet = false; } catch (e) {}
     try { w && w.close(); } catch (e) {}
     try { src && src.disconnect(); node && node.disconnect(); out && out.disconnect(); } catch (e) {}
