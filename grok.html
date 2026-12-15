@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '43250ffae67d';
+  { const HB_BUILD = '368aa81ba59b';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -4253,7 +4253,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const AIVIS_V = [['kohaku', '女性・あまい（公式）'], ['mao', '女性・いたずらっぽい（公式）'], ['morioki', '女性・ふつうの大人'], ['airi', '女性・落ちつき・かわいい'], ['fumifumi', '男性・落ちついた若い大人'], ['lux', '男性・若い（スタジオ録音）'], ['aida', '男性・明るい中年'], ['tanaka', 'ナレーション']], AIVIS_N = { kohaku: 'コハク', mao: 'まお', morioki: 'morioki', airi: 'みちのくあいり', fumifumi: 'fumifumi', lux: 'Lux', aida: '阿井田 茂', tanaka: 'TANAKA' };   /* 12/8 試し中：Aivis は商用で使える公式の声だけ */
   const DS_V = [['stella', '女性'], ['tide', '男性']], DS_N = { stella: 'Stella', tide: 'Tide' };   /* 12/9 試し中：DeepSeek の声は2つだけ */
   /* 12/15 声の候補を絞る（前の作業で決めた一覧）。キーは VOICES の名前。サービスごとに残す声 */
-  const KEEP_V = { xai: ['eve', 'ara', 'liora', 'carina'], gemini: ['ara', 'rex', 'liora', 'carina'], gemini4: ['ara', 'rex', 'liora', 'carina'], openai: ['ara', 'rex', 'eve', 'luna'], openai2: ['ara', 'rex', 'eve', 'luna'] };
+  const KEEP_V = { xai: ['eve', 'ara', 'liora', 'carina'], gemini: ['ara', 'rex', 'liora', 'carina'], gemini4: ['ara', 'rex', 'liora', 'carina'], openai: ['rex'], openai2: ['ara', 'rex', 'eve', 'luna'] };
   function dsSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.dsvoice = v; LS.s('hbBots', B); } curBot.dsvoice = v; } else LS.s('hbMainDsVoice', v); }
   function dsCur() { const v = curBot ? curBot.dsvoice : LS.g('hbMainDsVoice', ''); return DS_V.some(x => x[0] === v) ? v : 'stella'; }
   function avSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.avoice = v; LS.s('hbBots', B); } curBot.avoice = v; } else LS.s('hbMainAVoice', v); }
@@ -4277,7 +4277,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       else if (v && x[3] !== 'qwen') speak(GV_SAMPLE, v, () => {}, '', x[3] === 'openai' ? 'openai' : x[3] === 'gemini4' ? 'gemini' : 'xai');   /* Qwen は見本の読み上げがないので、話しはじめると聞ける */
       tip((PLAN_UI[k] || [x[1]])[0] + (v ? '・' + (x[3] === 'aivis' ? AIVIS_N[v] || v : (x[3] === 'deepseek' || x[3] === 'dsall') ? DS_N[v] || v : v.charAt(0).toUpperCase() + v.slice(1)) : '') + ' にしました' + (v && x[3] === 'qwen' ? '（話しはじめると、この声で話します）' : '')); };
     requestAnimationFrame(() => { try { if (!m.isConnected) return; const r = m.getBoundingClientRect(); if (r.left < 8) { m.style.right = 'auto'; m.style.left = '8px'; } else if (r.right > innerWidth - 8) { m.style.left = 'auto'; m.style.right = '8px'; } } catch (e) {} });   // はみ出さないように
-    m.querySelectorAll('[data-pk]').forEach(b => b.onclick = e => { e.stopPropagation(); mmSel = b.dataset.pk; mMenuDraw(m); });
+    m.querySelectorAll('[data-pk]').forEach(b => b.onclick = e => { e.stopPropagation(); const pk = b.dataset.pk, pxx = ALLP.find(y => y[0] === pk), vl = pxx ? (pxx[3] === 'qwen' ? QWEN_VOICES.filter(v => ['Andre', 'Ono Anna'].includes(v[0])) : pxx[3] === 'aivis' ? AIVIS_V : ['deepseek', 'dsall'].includes(pxx[3]) ? DS_V.filter(v => v[0] === 'stella') : VOICES.filter(v => !KEEP_V[pxx[3]] || KEEP_V[pxx[3]].includes(v[0]))) : [];   /* 声が1つだけのプラン（ライト・プレミアム）は、声の欄を開かずに、そのプランに切りかえる */ if (vl.length === 1) { mmSel = null; mmApply(pk, vl[0][0]); return; } mmSel = pk; mMenuDraw(m); });
     m.querySelectorAll('[data-back]').forEach(b => b.onclick = e => { e.stopPropagation(); mmSel = null; mMenuDraw(m); });
     m.querySelectorAll('[data-vo]').forEach(b => b.onclick = e => { e.stopPropagation(); mmApply(sel, b.dataset.vo); });
     m.querySelectorAll('[data-plan]').forEach(b => b.onclick = e => { e.stopPropagation(); mmApply(b.dataset.plan, ''); });
