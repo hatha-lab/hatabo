@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '17678142af93';
+  { const HB_BUILD = 'e8db3ee79bb1';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1761,7 +1761,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   // 12/5 ライト（節約）の議事録：端末の聞きとりで、切るまでずっと記録する。まとめるときだけ頭（Claude）を使う
   async function svMinutesDone() { const from = minFrom >= 0 ? minFrom : 0; minFrom = -1; window.__mt = ''; try { grow(); } catch (e) {}
     const talk = all.slice(from).map(x => '[' + x.at + '] ' + x.who + '：' + x.text.trim()).join('\n'); if (!talk.trim()) return note('（議事録：記録がありませんでした）');
-    note('（頭のClaudeが議事録をまとめています）');
+    note('（頭が議事録をまとめています）');
     try { const r = await fetch(base + '/grok/minutes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ k: key, t: tok, wt: WT, talk }) }); const j = await r.json().catch(() => ({}));
       if (j.minutes) { artCard(artSave({ kind: 'minutes', title: '議事録 ' + new Date().toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' }), text: j.minutes, src: '会議（ライト）' })); note('（議事録ができました）'); } else note('（議事録：' + (j.said || 'まとめられませんでした') + '）');
     } catch (e) { note('（議事録：まとめられませんでした）'); } }
@@ -1774,7 +1774,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     let action = ''; try { action = JSON.parse(args || '{}').action || ''; } catch (e) {}
     if (action === 'start') { reply(callId, '（議事録に切りかえる。「議事録をとります」とだけ短く言う。ほかは何も言わない）'); setTimeout(minViaSave, 2500); return; }   /* 12/14 どのプランでも、議事録は端末で聞く形で */
     const from = minFrom >= 0 ? minFrom : 0; minFrom = -1; grow();
-    note('（頭のClaudeが議事録をまとめています）'); HB('think', 0);
+    note('（頭が議事録をまとめています）'); HB('think', 0);
     const talk = all.slice(from).map(x => '[' + x.at + '] ' + x.who + '：' + x.text.trim()).join('\n');
     let said = 'ごめんなさい、まとめられませんでした。';
     try {
@@ -1832,11 +1832,11 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   async function brain(callId, args) {
     if (brainBusy) { send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: callId, output: '（いま頭のClaudeが調べているところ。答えはすぐ届くので、待っていて、とだけ言う）' } }); send({ type: 'response.create' }); return; }   // 12/7 画面が先に頭に聞いているときは、二重に聞かない
     let question = ''; try { question = JSON.parse(args || '{}').question || ''; } catch (e) {}
-    note('（頭のClaudeに考えてもらっています）'); HB('think', 0);
+    note('（頭に考えてもらっています）'); HB('think', 0);
     let answer = 'ごめんなさい、いまは答えが見つかりませんでした。';
     try {
       const talk = turns.slice(-24).map(x => x.who + '：' + x.text.trim()).join('\n');   /* 12/14 前後の話をくみ取れるように、頭に渡す会話を14→24行に */
-      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
+      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brain: brainPick(), ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, question, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
       const j = await r.json().catch(() => ({})); if (j.answer) answer = j.answer; if (j.why) note('（事務局だけに見える理由：' + j.why + '）');   // 12/4 頭が答えられなかった理由（事務局のアカウントだけ）
       if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。お店・場所・病院などの名前と、大事な数字は声でそのまま伝える。URLは読まない。最後に「画面にリンクも出しました」と一言そえる）'; }
     } catch (e) {}
@@ -1863,9 +1863,9 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   let brainBusy = false;
   let brainNext = null;
   async function brainForce(q) { q = hearFix(q); brainQAt = lastQAt; if (brainBusy) { brainNext = q; return; } brainBusy = true; try { if (rows.hb && rows.hb.lastChild.textContent.trim().length < 8) { rows.hb.remove(); rows.hb = null; } } catch (e) {}   /* 12/7 止めた返事の切れはし（「川」「さ」）を画面に残さない */   /* 12/7 前の質問を調べているあいだに次を聞かれたら、終わってから聞く（前は次の質問を捨てていた） */ try { send({ type: 'response.cancel' }); } catch (e) {} hush();
-    note('（頭のClaudeに調べてもらっています）'); HB('think', 0); let answer = '';
+    note('（頭に調べてもらっています）'); HB('think', 0); let answer = '';
     try { const talk = turns.slice(-24).map(x => x.who + '：' + x.text.trim()).join('\n');   /* 12/14 前後の話をくみ取れるように、頭に渡す会話を14→24行に */
-      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, words: coWords.length ? coWords : undefined, question: q + (SV_SODAN.test(q) ? SODAN_ASK : ''), uq: q, sodan: SV_SODAN.test(q) ? 1 : undefined, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
+      const r = await fetch(base + '/grok/brain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ brain: brainPick(), ga: (GA && (!WT || GONLY)) ? GA : (typeof curBot !== 'undefined' && curBot && curBot.ga) || undefined, k: key, t: tok, wt: WT, tier: TIER(), lite: Q_LITE() ? 1 : 0, words: coWords.length ? coWords : undefined, question: q + (SV_SODAN.test(q) ? SODAN_ASK : ''), uq: q, sodan: SV_SODAN.test(q) ? 1 : undefined, talk, name: $('name').value.trim(), sub: (() => { try { return subName(); } catch (e) { return ''; } })() }) });
       const j = await r.json().catch(() => ({})); answer = String(j.answer || '').replace(/表/g, 'ひょう');   /* 12/7 声の係が「表」を「おもて」と読んでいた。読ませる答えは、ひらがなにしてから渡す */ if (j.sources && j.sources.length) { links(j.sources); answer += '\n（調べたページは画面にリンクで出した。お店・場所・病院などの名前と、大事な数字は声でそのまま伝える。URLは読まない。最後に「画面にリンクも出しました」と一言そえる）'; } } catch (e) {}
     brainBusy = false; if (!ws) return;
     try { send({ type: 'response.cancel' }); } catch (e) {} hush();
@@ -2264,8 +2264,10 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   let svCutFn = null;
   function svCutBtn(on, fn) { svCutFn = on && fn ? fn : null; let b = $('svCut'); if (!b) { b = document.createElement('button'); b.id = 'svCut'; b.type = 'button'; b.textContent = '■ 止める'; b.style.cssText = 'position:fixed;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(20,24,34,.88);color:#fff;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);display:none'; document.body.appendChild(b); } b.onclick = svCutFn; b.style.display = 'none';   /* 12/5 ボタンは出さない（いらない）。止めたいときは、話している丸か話すボタンを押す */ if (svCutFn) { const o = $('orb'), r = o && !o.hidden ? o.getBoundingClientRect() : null; if (r && r.width) { b.style.right = 'auto'; b.style.left = (r.left + r.width / 2) + 'px'; b.style.transform = 'translateX(-50%)'; b.style.bottom = (innerHeight - r.top + 6) + 'px'; } else { b.style.left = 'auto'; b.style.transform = ''; b.style.right = '16px'; b.style.bottom = 'calc(104px + env(safe-area-inset-bottom))'; } }   /* 話している丸のすぐ上に小さく */ }
 
+  /* 12/15 頭が DeepSeek かどうかを、プランごとに決める。ライト（dsall）は V4 Pro（Gなら）、スタンダード（qwen）とプラス（gemini4）は V4 Pro。ほかは Claude */
+  function brainPick() { if (ENG() === 'dsall') return THINK() === 'G' ? 'dspro' : 'ds'; if (ENG() === 'qwen' || ENG() === 'gemini4') return 'dspro'; return undefined; }
   async function brainReply(t) { rows = { me: null, hb: null }; say('あなた', t); rows = { me: null, hb: null }; t = t + await urlCtx(t);
-    const talk = turns.slice(-24).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { uq: t, sodan: SV_SODAN.test(t) ? 1 : undefined, sub: subName(), cal: calFlag(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '') + '。役割の外のことでも、表や覚えたことでわかるなら答える。「ハタボーイ」という名前は出さない。無理なときは「管理者の方に確かめてください」') + '）\n' : '') + t + (ENG() === 'custom' ? '\n（この返事は声で読み上げる。2文くらいで短く、最後は相手に問いかける）' : ''), talk }).catch(() => ({}));
+    const talk = turns.slice(-24).map(x => x.who + '：' + x.text).join('\n'), j = await api('/grok/brain', { brain: brainPick(), uq: t, sodan: SV_SODAN.test(t) ? 1 : undefined, sub: subName(), cal: calFlag(), question: (curBot ? '（' + (curBot.off ? OFF_ROLE : 'あなたは「' + curBot.name + '」という愛棒。役割は「' + curBot.role + '」：' + (curBot.desc || '') + '。役割の外のことでも、表や覚えたことでわかるなら答える。「ハタボーイ」という名前は出さない。無理なときは「管理者の方に確かめてください」') + '）\n' : '') + t + (ENG() === 'custom' ? '\n（この返事は声で読み上げる。2文くらいで短く、最後は相手に問いかける）' : ''), talk }).catch(() => ({}));
     const a = String(j.answer || '').trim(); if (!a) return noteOnce('いま答えられませんでした。少しして、もう一度送ってください');
     say(spkName(), a); rows = { me: null, hb: null }; if (j.sources && j.sources.length) links(j.sources); if (ENG() !== 'text' && LS.g('hbReadTyped', 0)) speak(a.slice(0, 200), svVoice(), () => {}); }
   function noteOnce(t) { const K = [...$('log').children].slice(-4); if (K.some(L => L.classList.contains('brain') && L.textContent === t)) return; note(t); }   // 12/3 2つの知らせが交互に何度も並ばないように、直近の4つを見る
