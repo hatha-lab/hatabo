@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'c11833a32ad0';
+  { const HB_BUILD = 'cbc952813ebb';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -4252,6 +4252,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function qvSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.qvoice = v; LS.s('hbBots', B); } curBot.qvoice = v; } else LS.s('hbMainQVoice', v); }
   const AIVIS_V = [['kohaku', '女性・あまい（公式）'], ['mao', '女性・いたずらっぽい（公式）'], ['morioki', '女性・ふつうの大人'], ['airi', '女性・落ちつき・かわいい'], ['fumifumi', '男性・落ちついた若い大人'], ['lux', '男性・若い（スタジオ録音）'], ['aida', '男性・明るい中年'], ['tanaka', 'ナレーション']], AIVIS_N = { kohaku: 'コハク', mao: 'まお', morioki: 'morioki', airi: 'みちのくあいり', fumifumi: 'fumifumi', lux: 'Lux', aida: '阿井田 茂', tanaka: 'TANAKA' };   /* 12/8 試し中：Aivis は商用で使える公式の声だけ */
   const DS_V = [['stella', '女性'], ['tide', '男性']], DS_N = { stella: 'Stella', tide: 'Tide' };   /* 12/9 試し中：DeepSeek の声は2つだけ */
+  /* 12/15 声の候補を絞る（前の作業で決めた一覧）。キーは VOICES の名前。サービスごとに残す声 */
+  const KEEP_V = { xai: ['eve', 'ara', 'liora', 'carina'], gemini: ['ara', 'rex', 'liora', 'carina'], gemini4: ['ara', 'rex', 'liora', 'carina'], openai: ['ara', 'rex', 'eve', 'luna'], openai2: ['ara', 'rex', 'eve', 'luna'] };
   function dsSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.dsvoice = v; LS.s('hbBots', B); } curBot.dsvoice = v; } else LS.s('hbMainDsVoice', v); }
   function dsCur() { const v = curBot ? curBot.dsvoice : LS.g('hbMainDsVoice', ''); return DS_V.some(x => x[0] === v) ? v : 'stella'; }
   function avSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.avoice = v; LS.s('hbBots', B); } curBot.avoice = v; } else LS.s('hbMainAVoice', v); }
@@ -4259,11 +4261,13 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function qvCur() { const v = curBot ? curBot.qvoice : LS.g('hbMainQVoice', ''); return QWEN_VOICES.some(x => x[0] === v) ? v : 'Ono Anna'; }
   function voiceCur() { return curBot ? (curBot.voice || CO_VOICE[curBot.c || 0] || 'ara') : mainVoice(); }
   function mMenuDraw(m) { const v0 = ENG(), t0 = THINK(), p0 = ['text', 'custom'].includes(v0) ? '' : PLAN(), wideM = innerWidth >= 640, sel = mmSel || (wideM ? p0 || 'lite' : null), vc = voiceCur();
-    const pRow = x => { const u = PLAN_UI[x[0]] || [x[1], '', '']; return '<button type="button" class="mmP' + (x[0] === p0 ? ' on' : '') + (x[0] === sel ? ' sel' : '') + '" data-pk="' + x[0] + '"><span class="mmN"><b>' + u[0] + (x[0] === p0 ? '<em>いま</em>' : '') + '</b><i>' + u[1] + '</i></span><span class="mmY">' + esc(String(x[6]).replace(/^1分\s*/, '')) + '<small>/分</small></span><span class="mmA">›</span></button>'; };
-    const PT = PLANS_T.filter(x => !['aivis', 'deepseek', 'dsall'].includes(x[3]) || LS.g('hbTop', 0));   /* 12/9 DeepSeek も、いまはヒロさんだけ */   /* 12/8 Aivis は、いまはヒロさん（最高管理者）の画面にだけ出す */
-    const L = '<div class="mmL"><p>プラン</p>' + PLANS.map(pRow).join('') + (PT.length ? '<p class="mmT">試し中</p>' + PT.map(pRow).join('') : '')   /* 12/8 試し中の欄（今のプランの下に分けて出す） */
+    /* 12/15 メニューは新しい5つだけ（ライト・スタンダード・プラス・プレミアム・エグゼクティブ）。表示は「原価／売値円(分)」。今の組み合わせは、ALLP のまま（前の人の設定を壊さないため） */
+    const MENU5 = [['lite', 'ライト', '2／7円(分)'], ['std', 'スタンダード', '2／8円(分)'], ['gem4', 'プラス', '6／22〜23円(分)'], ['premium', 'プレミアム', '12／42〜43円(分)'], ['pplus', 'エグゼクティブ', '12／42〜43円(分)']];
+    const pRow = x => { const m5 = MENU5.find(z => z[0] === x[0]); const u = PLAN_UI[x[0]] || [x[1], '', '']; return '<button type="button" class="mmP' + (x[0] === p0 ? ' on' : '') + (x[0] === sel ? ' sel' : '') + '" data-pk="' + x[0] + '"><span class="mmN"><b>' + (m5 ? m5[1] : u[0]) + (x[0] === p0 ? '<em>いま</em>' : '') + '</b><i>' + u[1] + '</i></span><span class="mmY">' + esc(m5 ? m5[2] : String(x[6]).replace(/^1分\s*/, '')) + '</span><span class="mmA">›</span></button>'; };
+    const PT = [];   /* 12/15 試し中の欄は出さない（5つのプランだけ） */
+    const L = '<div class="mmL"><p>プラン</p>' + MENU5.map(m => PLANS.find(x => x[0] === m[0]) || PLANS_T.find(x => x[0] === m[0])).filter(Boolean).map(pRow).join('') + (PT.length ? '<p class="mmT">試し中</p>' + PT.map(pRow).join('') : '')   /* 12/8 試し中の欄（今のプランの下に分けて出す） */
       + '</div>';   // 12/5 文字だけ・自分の声・くわしくは、メニューから外した（育てるの「声」で選べる）
-    const px = ALLP.find(x => x[0] === sel), u = px && PLAN_UI[sel], qw = !!px && px[3] === 'qwen', avs = !!px && px[3] === 'aivis', dss = !!px && ['deepseek', 'dsall'].includes(px[3]), VL = qw ? QWEN_VOICES : avs ? AIVIS_V : dss ? DS_V : VOICES, vcur = qw ? qvCur() : avs ? avCur() : dss ? dsCur() : vc;
+    const px = ALLP.find(x => x[0] === sel), u = px && PLAN_UI[sel], qw = !!px && px[3] === 'qwen', avs = !!px && px[3] === 'aivis', dss = !!px && ['deepseek', 'dsall'].includes(px[3]), VL = qw ? QWEN_VOICES.filter(v => ['Andre', 'Ono Anna'].includes(v[0])) : avs ? AIVIS_V : dss ? DS_V.filter(v => v[0] === 'stella') : VOICES.filter(v => !KEEP_V[px ? px[3] : ''] || KEEP_V[px[3]].includes(v[0])), vcur = qw ? qvCur() : avs ? avCur() : dss ? dsCur() : vc;
     const R = px ? '<div class="mmR"><button type="button" class="mmB" data-back="1">‹ プラン</button><p><b>' + u[0] + '</b> の声<small>' + u[2] + '</small></p><div class="mmVs">' + VL.map(v => '<button type="button" class="mmV' + (v[0] === vcur ? ' on' : '') + '" data-vo="' + v[0] + '"><b>' + esc(dss ? DS_N[v[0]] || v[0] : avs ? AIVIS_N[v[0]] || v[0] : v[0].charAt(0).toUpperCase() + v[0].slice(1)) + '</b><i>' + esc(avs ? v[1] : v[1].replace(/（.*?）/, '')) + '</i></button>').join('') + '</div>'
       + '</div>' : '';
     m.innerHTML = '<div class="mm2">' + L + R + '</div>'; m.classList.toggle('mmSub', !wideM && !!mmSel); m.classList.toggle('mmWide', wideM);
