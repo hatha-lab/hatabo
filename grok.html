@@ -1683,7 +1683,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '7be6e7f8fbbb';
+  { const HB_BUILD = 'd516abe604da';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2264,7 +2264,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function svEcho(t, a) { const n = x => String(x || '').replace(/[\s、。，．,.!?！？「」『』（）()…ー〜・:：]/g, '').toLowerCase(); t = n(t); a = n(a); if (t.length < 3) return true; let h = 0, k = 0; for (let i = 0; i < t.length - 1; i++) { k++; if (a.includes(t.slice(i, i + 2))) h++; } return h / Math.max(k, 1) >= 0.5; }
   function svBarge(a, g, end) { if (LS.g('hbBarge', 1) === 0) return null;
     if (SRV() && vad) { const o = { cut: false, heard: '', dead: false, abort() { this.dead = true; if (vad && vad.cb === hit) vad.cb = null; } };   // 12/5 サーバーの聞きとりのときの割りこみ：開け直しなし（鳴らない）
-      const hit = t => { if (o.dead || o.cut || g !== svGen) return; const stopW = SV_STOP.test(t) && !SV_STOP.test(a); if (!stopW && svEcho(t, a)) return; o.cut = true; sayStop(); svCutBtn(0); o.heard = SV_STOP_ONLY.test(t.replace(/[\s、。,.!?！？]/g, '')) ? '' : t; end(o.heard); };
+      const hit = t => { if (o.dead || o.cut || g !== svGen) return; const stopW = SV_STOP.test(t) && !SV_STOP.test(a); if (!stopW && svEcho(t, a)) return; { const wh = window.__kikuWho; if (wh && wh.k === 'other') { window.__kikuWho = null; rows = { me: null, hb: null }; say((wh.n || 'まわり') + (LS.g('hbTop', 0) ? ' ' + wh.s : ''), t, true); rows = { me: null, hb: null }; return; } if (!stopW && t.replace(/[\s、。,.!?！？]/g, '').length < 4) return; }   /* 12/17 ヒロ：割りこみが早すぎる。登録した人（名前のついた声）か「止めて」のときだけ止める。まわり・話し手N・3文字までの短い声では止めない */ o.cut = true; sayStop(); svCutBtn(0); o.heard = SV_STOP_ONLY.test(t.replace(/[\s、。,.!?！？]/g, '')) ? '' : t; end(o.heard); };
       vad.cb = hit; svCutBtn(1, () => { o.cut = true; sayStop(); svCutBtn(0); end(''); }); return o; }
     if (!SR) return null; const o = { cut: false, heard: '', dead: false, n: 0, r: null, abort() { this.dead = true; try { this.r && this.r.abort(); } catch (e) {} } };
     const go = () => { if (o.dead || g !== svGen || !svOn) return; const r = new SR(); o.r = r; r.lang = 'ja-JP'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
