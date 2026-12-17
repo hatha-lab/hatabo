@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '6b079242d7b3';
+  { const HB_BUILD = 'c36d8e8a4ec6';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -1690,7 +1690,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   $('key').value = P.get('k') || get('liveKey'); $('name').value = get('liveName');
   const VOLS = [['中', 1], ['大', 1.8], ['特大', 2.6], ['小', 0.5], ['消す', 0]]; let volG = null, volI = (() => { try { const v = +JSON.parse(localStorage.getItem('hbVolI') || '0'); return v >= 0 && v < 5 ? v : 0; } catch (e) { return 0; } })();
   let nameOnly = false; let ws = null, ctx = null, mic = null, node = null, src = null, out = null, endTimer = null, talkT = null, rows = { me: null, hb: null }, spkMuted = false, aiboName = (() => { try { return JSON.parse(localStorage.getItem('hbAiboName')) || 'ハタボーイ'; } catch (e) { return 'ハタボーイ'; } })(),   /* 12/5 読みこみ直後に一瞬「ハタボーイ」に戻らないよう、前の名前から始める */ dest = null, spk = null, turns = [], all = [], key = '', ready = false, quiet = false, quietAfter = 0, minFrom = -1;
-  const state = t => { $('state').textContent = t; };
+  const state = t => { let k = ''; try { if (svOn && /^(?:聞いています|考えています)/.test(t)) k = '（聞きとり' + (window.__sttK || (SRV() ? 'S' : 'ブラウザ')) + '）'; } catch (e) {} $('state').textContent = t + k; };   /* 12/17 いまどの聞きとりか：S＝Scribe、W＝Whisper、ブラウザ＝ブラウザの聞きとり（精度が落ちる） */
   const bars = [...document.querySelectorAll('#wave i')];
   /* 12/3 分身の動く顔（くり返しの動画）：話しているあいだは「話す」動画、ほかは「黙る」動画。HeyGen で作った縦の動画（ロゴは消してある） */
   let twinOn = false, twinMode = '';
@@ -2134,7 +2134,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
      声が大きくなったら録りはじめ、0.75秒しずかになったら区切って送る。だめな端末は前のしくみにもどる */
   /* 12/7 じっくりの聞きとりに、いまの話の流れ（直前の返事・愛棒の名前）を手がかりとして渡す（「タクビット」「ビビと」のような聞き違いを減らす） */
   function sttHint() { try { const last = turns.slice(-2).map(x => x.text || '').join(' ').replace(/\s+/g, ' ').slice(-300); return ('ハタボ、ハタボーイ、愛棒' + (curBot ? '、' + curBot.name : '') + '。' + last).slice(0, 400); } catch (e) { return ''; } }
-  const SRV = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) && LS.g('hbSttSrv', 1) !== 0;
+  const SRV = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) && !window.__sttOff;   /* 12/17 サーバーの聞きとりが止まったときのブラウザの聞きとりは、その画面のあいだだけ（前は端末に覚えて、ずっとブラウザの聞きとりのままだった。読みなおすともどる） */
   let vad = null;
   async function vadOpen(useStream) { if (vad) return vad;
     const stream = useStream || await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });   // 12/8 リアルタイムでは、声の係と同じマイクを使う（2つ目のマイクを開くと、スマホで前のマイクが止まることがある）
@@ -2165,10 +2165,10 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function vadEnd(v) { v.speaking = false; const rec = v.rec, dur = performance.now() - v.t0, chunks = v.chunks, play = v.play; v.rec = null; if (!rec) return;
     rec.onstop = async () => { if (!v.cb || dur < 450) return; const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); if (blob.size < 1200) return;
       const b64 = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
-      let j = {}; if (!mListen() && minFrom < 0) { try { const w = await wav16(blob); if (w) j = await api('/grok/stt', { audio: w, mime: 'audio/wav', sec: dur / 1000, stt: 'scribe' }).catch(() => ({})); } catch (e) {} if (j.error || !w16ok) { noteOnce('Scribe で聞きとれなかったので、いつもの聞きとりにします' + (j.error ? '（' + j.error + '）' : '')); j = {}; } }   /* 12/9 試し中：DeepSeek の聞きとり。だめなときは、いつもの聞きとりで */
+      let j = {}; if (!mListen() && minFrom < 0) { try { const w = await wav16(blob); if (w) j = await api('/grok/stt', { audio: w, mime: 'audio/wav', sec: dur / 1000, stt: 'scribe' }).catch(() => ({})); } catch (e) {} if (!j.error && w16ok && 'text' in j) window.__sttK = 'S'; if (j.error || !w16ok) { noteOnce('Scribe で聞きとれなかったので、いつもの聞きとりにします' + (j.error ? '（' + j.error + '）' : '')); j = {}; } }   /* 12/9 試し中：DeepSeek の聞きとり。だめなときは、いつもの聞きとりで */
       let mw = ''; if (!('text' in j) && minFrom >= 0) { try { mw = await wav16(blob); } catch (e) {} if (!window.__mt) window.__mt = String(Date.now()); }   /* 12/14 会議：16kHz の WAV で送ると、サーバーがだれが話したかも返す（mt＝この会議） */
-      if (!('text' in j)) j = await api('/grok/stt', mw ? { audio: mw, mime: 'audio/wav', sec: dur / 1000, prompt: sttHint(), wsp: 1, mt: window.__mt } : { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint(), wsp: mListen() ? 1 : 0 })   /* 12/14 聞き取り（録音・会議）は Whisper で文字にする */.catch(() => ({})); const t = String(j.text || '').trim();
-      if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); LS.s('hbSttSrv', 0); try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
+      if (!('text' in j)) window.__sttK = 'W'; if (!('text' in j)) j = await api('/grok/stt', mw ? { audio: mw, mime: 'audio/wav', sec: dur / 1000, prompt: sttHint(), wsp: 1, mt: window.__mt } : { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint(), wsp: mListen() ? 1 : 0 })   /* 12/14 聞き取り（録音・会議）は Whisper で文字にする */.catch(() => ({})); const t = String(j.text || '').trim();
+      if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); window.__sttOff = 1; window.__sttK = 'ブラウザ'; try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
       if (!t) return; if (play && svEcho(t, window.__svSaid || '') && !(SV_STOP.test(t) && !SV_STOP.test(window.__svSaid || ''))) return;   // 読み上げ中に録った音が、読み上げた文と同じなら自分の声なので捨てる
       if (WAB() && w16ok && lastPcm) { const pc = lastPcm, ds = t; setTimeout(() => wspAB(pc, ds), 0); }   // 12/14 Whisper 試験（あとから並べて出す。会話は止めない）
       let who = null; if ((KIKU() || minFrom >= 0) && LS.g('hbKikuVoice', null)) { try { if (!DSE() || !w16ok || !lastPcm) await wav16(blob); if (w16ok && lastPcm) who = await spkWho(lastPcm); } catch (e) {} }   /* 12/14 会議（議事録）でも、声を登録していれば自分とまわりを分ける */   /* 12/14 ずっと聞く：自分の声か、まわりの声か（スマホの中で比べる） */
@@ -2181,7 +2181,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function saveStop() { try { kikuFlush(); } catch (e) {} minSaveOnly = false; try { svCutBtn(0); } catch (e) {} if (minFrom >= 0 && svOn) setTimeout(svMinutesDone, 0); svOn = false; svBusy = false; svGen++; try { svRec && svRec.abort(); } catch (e) {} svRec = null; vadClose(); sayStop(); $('talk').classList.remove('on'); try { $('talkL').textContent = '話しはじめる'; } catch (e) {} state('ボタンを押すと、マイクを使います'); try { orbSync(); } catch (e) {} }
   async function srvListen() { if (!svOn || svBusy) return; try { await vadOpen(); } catch (e) { noteOnce('マイクが使えません。ブラウザの設定でマイクを許可してください'); return saveStop(); }
     svBusy = true; const got = await vadNext(15000); svBusy = false; if (!svOn) return; return svGot(got); }
-  function saveListen() { if (!svOn || svBusy) return; if (SRV()) return srvListen(); const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = true; r.maxAlternatives = 1; let got = '';   // 12/5 ずっと開けたまま聞く（話がないたびに開け直すと、スマホが「ピコッ」と鳴っていた）
+  function saveListen() { if (!svOn || svBusy) return; if (SRV()) return srvListen(); window.__sttK = 'ブラウザ'; const r = new SR(); svRec = r; r.lang = 'ja-JP'; r.interimResults = false; r.continuous = true; r.maxAlternatives = 1; let got = '';   // 12/5 ずっと開けたまま聞く（話がないたびに開け直すと、スマホが「ピコッ」と鳴っていた）
     r.onresult = e => { got = Array.from(e.results).filter(x => x.isFinal).map(x => x[0].transcript).join('').trim(); if (got) { try { r.stop(); } catch (x) {} } };
     r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { noteOnce('マイクが使えません。ブラウザの設定でマイクを許可してください'); saveStop(); } };
     r.onend = async () => { svRec = null; if (!svOn) return; return svGot(got); };
