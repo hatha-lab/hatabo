@@ -1683,7 +1683,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'b9556dcffae0';
+  { const HB_BUILD = '637d9b26fdad';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -4986,8 +4986,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
 import { mountHataboy } from './hataboy3d.js';
 try { window.HB = await mountHataboy(document.getElementById('stage'), { src: 'hataboy.glb', emblem: 'hataboy-emblem.webp' }); } catch (e) { document.getElementById('stage').style.display = 'none'; }
 </script>
-<div id="hbVer" style="position:fixed;left:6px;bottom:3px;font-size:10px;line-height:1;color:#8a90a2;opacity:.7;z-index:50;pointer-events:none"></div>
+<div id="hbVer" style="position:fixed;left:0;bottom:3px;width:52px;text-align:center;font-size:9px;line-height:1.15;color:#8a90a2;opacity:.75;z-index:50;pointer-events:none;white-space:nowrap;overflow:hidden"></div>
 <script>/* 12/17 ヒロ：アプリが新しい版になったかを見えるように、左下（アイコンの下）に版（公開した日時）を小さく出す */
-try { const d = new Date(document.lastModified); if (!isNaN(d)) document.getElementById('hbVer').textContent = '版 ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } catch (e) {}</script>
+try { const d = new Date(document.lastModified); if (!isNaN(d)) document.getElementById('hbVer').innerHTML = (d.getMonth() + 1) + '/' + d.getDate() + '<br>' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');   /* 2行にして、左の列の幅におさめる */ } catch (e) {}</script>
 </body>
 </html>
