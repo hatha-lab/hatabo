@@ -17,6 +17,8 @@
 /* 11/28 ライトモード（右上・パソコンは左下のメニューから。ふだんはダーク）。文字が見えなくならないよう、色はすべてここの変数から */
 /* 12/18 ヒロ：スクロールの棒（縦・横）はいらない。どこも棒を出さない（指・トラックパッド・ホイールでのスクロールはそのまま） */
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+.logo .vtag{font-style:normal;font-size:11px;font-weight:600;letter-spacing:0;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:8px;white-space:nowrap;align-self:center}   /* 12/18 ヒロ：クラウド版とホーム版を、左上の札で見分ける */
+@media (max-width:380px){.logo .vtag{display:none}}
 html.light{--bg:#f5f6fa;--card:#ffffff;--card2:#eceef4;--ink:#151821;--sub:#4f5769;--line:#d3d8e4;--hbd:#2448c4;color-scheme:light}
 html.light body{background:var(--bg);color:var(--ink)}
 /* ライトモード：暗い色を決め打ちしていたところを、ライトの色に（文字が見えなくならないように） */
@@ -1241,7 +1243,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
 <div id="sky" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><g id="stars"></g></svg></div>
 <main>
   <header class="top">
-    <div class="logo"><img src="hathabo-logo.webp" alt="HATHABO"><span>HATHABO</span></div>
+    <div class="logo"><img src="hathabo-logo.webp" alt="HATHABO"><span>HATHABO</span><em class="vtag" title="話はクラウド（HATHABO のサーバーとクラウドの AI）で答えます。家の Mac で動かすのはホーム版">クラウド版</em></div>
     <button type="button" class="htitle" id="hTitle" aria-label="いま話している愛棒"><i id="hTitleAv"><span class="facewait"></span></i><b id="hTitleN"></b></button>
     <button type="button" class="htitle hdm" id="hTitleDm" aria-label="トークの相手"><i id="hTitleDmAv" class="pav">?</i><span><b id="hTitleDmN">トーク</b><small id="hTitleDmS">友だち</small></span></button>
     <button class="fs" id="fsBtn" type="button" aria-label="全画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1687,7 +1689,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '6909c49a56c6';
+  { const HB_BUILD = '989933b893c4';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
