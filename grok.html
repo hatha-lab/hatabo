@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '9a6dae388d5b';
+  { const HB_BUILD = 'e41a8cb4cc32';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2165,7 +2165,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function vadEnd(v) { v.speaking = false; const rec = v.rec, dur = performance.now() - v.t0, chunks = v.chunks, play = v.play; v.rec = null; if (!rec) return;
     rec.onstop = async () => { if (!v.cb || dur < 450) return; const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); if (blob.size < 1200) return;
       const b64 = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
-      let j = {}; if (DSE() && !mListen()) { try { const w = await wav16(blob); if (w) j = await api('/grok/stt', { audio: w, mime: 'audio/wav', sec: dur / 1000, stt: ENG() === 'dsall' ? 'scribe' : 'ds' }).catch(() => ({})); } catch (e) {} if (j.error || !w16ok) { noteOnce((ENG() === 'dsall' ? 'Scribe' : 'DeepSeek') + ' で聞きとれなかったので、いつもの聞きとりにします' + (j.error ? '（' + j.error + '）' : '')); j = {}; } }   /* 12/9 試し中：DeepSeek の聞きとり。だめなときは、いつもの聞きとりで */
+      let j = {}; if (!mListen() && minFrom < 0) { try { const w = await wav16(blob); if (w) j = await api('/grok/stt', { audio: w, mime: 'audio/wav', sec: dur / 1000, stt: 'scribe' }).catch(() => ({})); } catch (e) {} if (j.error || !w16ok) { noteOnce('Scribe で聞きとれなかったので、いつもの聞きとりにします' + (j.error ? '（' + j.error + '）' : '')); j = {}; } }   /* 12/9 試し中：DeepSeek の聞きとり。だめなときは、いつもの聞きとりで */
       let mw = ''; if (!('text' in j) && minFrom >= 0) { try { mw = await wav16(blob); } catch (e) {} if (!window.__mt) window.__mt = String(Date.now()); }   /* 12/14 会議：16kHz の WAV で送ると、サーバーがだれが話したかも返す（mt＝この会議） */
       if (!('text' in j)) j = await api('/grok/stt', mw ? { audio: mw, mime: 'audio/wav', sec: dur / 1000, prompt: sttHint(), wsp: 1, mt: window.__mt } : { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint(), wsp: mListen() ? 1 : 0 })   /* 12/14 聞き取り（録音・会議）は Whisper で文字にする */.catch(() => ({})); const t = String(j.text || '').trim();
       if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); LS.s('hbSttSrv', 0); try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
