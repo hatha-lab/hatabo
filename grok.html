@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '4aefcbafe9b5';
+  { const HB_BUILD = '0d1cc76d3050';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2167,15 +2167,15 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       const b64 = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1] || ''); fr.onerror = () => ok(''); fr.readAsDataURL(blob); });
       let j = {}; if (!mListen() && minFrom < 0) { try { const w = await wav16(blob); if (w) j = await api('/grok/stt', { audio: w, mime: 'audio/wav', sec: dur / 1000, stt: 'scribe' }).catch(() => ({})); } catch (e) {} if (!j.error && w16ok && 'text' in j) sttMark('S'); if (j.error || !w16ok) { noteOnce('Scribe で聞きとれなかったので、いつもの聞きとりにします' + (j.error ? '（' + j.error + '）' : '')); j = {}; } }   /* 12/9 試し中：DeepSeek の聞きとり。だめなときは、いつもの聞きとりで */
       let mw = ''; if (!('text' in j) && minFrom >= 0) { try { mw = await wav16(blob); } catch (e) {} if (!window.__mt) window.__mt = String(Date.now()); }   /* 12/14 会議：16kHz の WAV で送ると、サーバーがだれが話したかも返す（mt＝この会議） */
-      if (!('text' in j)) sttMark('W'); if (!('text' in j)) j = await api('/grok/stt', mw ? { audio: mw, mime: 'audio/wav', sec: dur / 1000, prompt: sttHint(), wsp: 1, mt: window.__mt } : { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint(), wsp: mListen() ? 1 : 0 })   /* 12/14 聞き取り（録音・会議）は Whisper で文字にする */.catch(() => ({})); const t = String(j.text || '').trim();
+      if (!('text' in j)) sttMark('W'); if (!('text' in j)) j = await api('/grok/stt', mw ? { audio: mw, mime: 'audio/wav', sec: dur / 1000, prompt: sttHint(), wsp: 1, mt: window.__mt } : { audio: b64, mime: blob.type, sec: dur / 1000, prompt: sttHint(), wsp: mListen() ? 1 : 0 })   /* 12/14 聞き取り（録音・会議）は Whisper で文字にする */.catch(() => ({})); if (j.by) sttMark(j.by); const t = String(j.text || '').trim();
       if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); window.__sttOff = 1; sttMark('ブラウザ'); try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
       if (!t) return; if (play && svEcho(t, window.__svSaid || '') && !(SV_STOP.test(t) && !SV_STOP.test(window.__svSaid || ''))) return;   // 読み上げ中に録った音が、読み上げた文と同じなら自分の声なので捨てる
       if (WAB() && w16ok && lastPcm) { const pc = lastPcm, ds = t; setTimeout(() => wspAB(pc, ds), 0); }   // 12/14 Whisper 試験（あとから並べて出す。会話は止めない）
       let who = null; if ((KIKU() || minFrom >= 0) && LS.g('hbKikuVoice', null)) { try { if (!DSE() || !w16ok || !lastPcm) await wav16(blob); if (w16ok && lastPcm) who = await spkWho(lastPcm); } catch (e) {} }   /* 12/14 会議（議事録）でも、声を登録していれば自分とまわりを分ける */   /* 12/14 ずっと聞く：自分の声か、まわりの声か（スマホの中で比べる） */
       const c2 = v.cb; if (c2) { window.__kikuWho = who; window.__spk = j.spk || null; c2(t); } };
     try { rec.stop(); } catch (e) {} }
-  /* 12/17 聞きとりが変わったら（最初の1回も）会話に1行出す。状態の行は、画面によって隠れているため */
-  function sttMark(k) { if (window.__sttK === k) return; window.__sttK = k; try { note('（聞きとり' + k + '：' + ({ S: 'Scribe', W: 'Whisper', 'ブラウザ': 'ブラウザの聞きとり。精度が落ちます' }[k] || k) + '）'); } catch (e) {} }
+  /* 12/17 どの聞きとりかを覚えておく：S＝Scribe、W＝Whisper、ブラウザ */
+  function sttMark(k) { window.__sttK = k; }   /* 返事のあとに「（S・頭D）」と1行出す（saveTurn） */
   function vadNext(ms) { return new Promise(ok => { if (!vad) return ok(''); let done = false; const fin = t => { if (done) return; done = true; clearTimeout(tm); if (vad && vad.cb === fin) vad.cb = null; ok(t); }; const tm = setTimeout(() => fin(''), ms || 15000); vad.cb = fin; }); }
   function saveStart() { if (ws) { try { stop(); } catch (e) {} } if (!SR && !SRV()) { noteOnce('この端末のブラウザは聞きとりに対応していません。設定の「声のしくみ」を最上位にもどすか、文字で送ってください'); return; }
     if (!(GA && !WT) && !$('name').value.trim()) { state('先に、名前を決めてください'); try { LS.g('hbCallName', '') ? $('pEdit').click() : obStart(); } catch (e) {} return; }
@@ -2233,7 +2233,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     if (SV_QUIET_RE.test(String(j.answer || '').trim())) { note('（まわりの話のようなので、だまっています）'); return ok(); }   // 12/7 自分に向けた言葉でなければ答えない（この電話の Claude と同じ）
     const a = String(j.answer || '').trim(); if (!a) { noteOnce('いま答えられませんでした'); return ok(); }
     if (g !== svGen || !svOn) { say(spkName(), a); rows = { me: null, hb: null }; if (j.sources && j.sources.length) links(j.sources); return ok(); }   // 12/4 待っているあいだに「おわる」を押した：答えは文字で残して、声にはしない
-    say(spkName(), a); rows = { me: null, hb: null }; window.__svSaid = a; if (j.sources && j.sources.length) links(j.sources); state('話しています…（話しかけると止まります）');   // 12/5 ライトの声でも、調べたページ・地図のリンクを画面に出す（文字のときだけ出していた）
+    say(spkName(), a); rows = { me: null, hb: null }; window.__svSaid = a; if (LS.g('hbTop', 0)) note('（' + (window.__sttK || '?') + '・頭' + (j.brain || '?') + '）');   /* 12/17 家のスピーカーと同じ札：聞きとり（S・W・ブラウザ）と頭（D＝DeepSeek・C＝Claude・X＝Grok）。運営の人だけ */ if (j.sources && j.sources.length) links(j.sources); state('話しています…（話しかけると止まります）');   // 12/5 ライトの声でも、調べたページ・地図のリンクを画面に出す（文字のときだけ出していた）
     let fin = false, br = null; const end = h => { if (fin) return; fin = true; svCutBtn(0); try { br && br.abort(); } catch (e) {} ok(h || ''); };
     /* 12/7 バターちゃんのように早く話しだす：最初の1文だけ先に声にして、そのあいだに残りの声を用意しておく */
     const A = a.slice(0, 240), m1 = /^[\s\S]{6,80}?[。！？!?]/.exec(A), s1 = m1 ? m1[0] : A, s2 = A.slice(s1.length).trim(), sv = svVoice();
