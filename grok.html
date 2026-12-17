@@ -1683,7 +1683,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'd516abe604da';
+  { const HB_BUILD = 'a72ca75704d1';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2173,7 +2173,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
       if (j.error && /^stt (?:5|4)0[0-9]|^stt$/.test(j.error)) { noteOnce('サーバーの聞きとりが使えないので、端末の聞きとりにもどします'); window.__sttOff = 1; sttMark('ブラウザ'); try { jaStop(); } catch (e) {} }   // 12/8 リアルタイムなら、Qwen の聞きとりにもどす
       if (!t) return; if (play && svEcho(t, window.__svSaid || '') && !(SV_STOP.test(t) && !SV_STOP.test(window.__svSaid || ''))) return;   // 読み上げ中に録った音が、読み上げた文と同じなら自分の声なので捨てる
       if (WAB() && w16ok && lastPcm) { const pc = lastPcm, ds = t; setTimeout(() => wspAB(pc, ds), 0); }   // 12/14 Whisper 試験（あとから並べて出す。会話は止めない）
-      let who = null; if (spkList().length) { try { if (!DSE() || !w16ok || !lastPcm) await wav16(blob); if (w16ok && lastPcm) who = await spkWho(lastPcm); } catch (e) {} }   /* 12/14 会議（議事録）でも、声を登録していれば自分とまわりを分ける */   /* 12/14 ずっと聞く：自分の声か、まわりの声か（スマホの中で比べる） */
+      let who = null; if (spkList().length || (LS.g('hbTop', 0) && (minFrom >= 0 || (typeof mCur !== 'undefined' && mCur === 'talk')))) { try { if (!DSE() || !w16ok || !lastPcm) await wav16(blob); if (w16ok && lastPcm) who = await spkWho(lastPcm); } catch (e) {} }   /* 12/14 会議（議事録）でも、声を登録していれば自分とまわりを分ける */   /* 12/14 ずっと聞く：自分の声か、まわりの声か（スマホの中で比べる） */
       const c2 = v.cb; if (c2) { window.__kikuWho = who; window.__spk = j.spk || null; c2(t); } };
     try { rec.stop(); } catch (e) {} }
   /* 12/17 どの聞きとりかを覚えておく：S＝Scribe、W＝Whisper、ブラウザ */
@@ -2220,6 +2220,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function svIdleOff() { window.__svIdle = 0; note('（話にもどりました）'); }
   async function svGot(got) { if (!svOn) return; if (KIKU() && got) { window.__svLast = Date.now(); const wh = window.__kikuWho; window.__kikuWho = null; rows = { me: null, hb: null }; say(wh && wh.n ? wh.n + (LS.g('hbTop', 0) ? ' ' + wh.s : '') : wh && wh.k === 'other' ? 'まわり' + (LS.g('hbTop', 0) ? ' ' + wh.s : '') : '記録', got, true); rows = { me: null, hb: null }; kikuAdd((wh && wh.k === 'me' ? '（自分）' : wh && wh.k === 'other' ? '（まわり）' : '') + got); return setTimeout(saveListen, 150); }
     if (!got) { if (!KIKU() && minFrom < 0 && !window.__svIdle && Date.now() - (window.__svLast || 0) > SV_IDLE_MS) svIdleOn(); if (!KIKU() && minFrom < 0 && MICOFF() === '15' && Date.now() - (window.__svLast || 0) > 15000) { saveStop(); return tip('15秒なにも話がなかったので、マイクを切りました'); } return setTimeout(saveListen, 600); }
+      { const em = /^(?:ねえ)?[、\s]*(?:ハタボーイ|ハタボ[ーウ]?|はたぼ)?[、,\s]*(?:(.{1,8}?)(?:さん|くん|ちゃん)?の)?声[をの]?\s*登録(?:して|する|お願い|おねがい)?(?:ください)?[。！!]*$/.exec(got.trim()); if (em) { const nm = em[1] && !/^(自分|私|わたし|僕|ぼく|俺)$/.test(em[1]) ? em[1] : ''; window.__kikuWho = null; svBusy = true; await spkEnroll(nm); svBusy = false; return svOn && setTimeout(saveListen, 300); } }   /* 12/17 声で「声を登録」「サナの声を登録」と言っても登録できる（前は文字で送るときだけ） */
       if (!KIKU() && minFrom < 0) { const wh = window.__kikuWho; window.__kikuWho = null; window.__svName = wh && wh.n ? wh.n : ''; if (wh && wh.k === 'other') { rows = { me: null, hb: null }; say('まわり' + (LS.g('hbTop', 0) ? ' ' + wh.s : ''), got, true); rows = { me: null, hb: null }; if (window.__svIdle) kikuAdd('（まわり）' + got); return setTimeout(saveListen, 150); } }   /* 12/17 ヒロ：声を登録していたら、話すモードでも登録した人の声にだけ答える（通話の Claude の声・テレビ・まわりの人には答えない） */
       if (!KIKU() && minFrom < 0 && !window.__svIdle && Date.now() - (window.__svLast || 0) > SV_IDLE_MS && !SV_WAKE().test(got)) svIdleOn();   /* まわりの話だけが続いて、ハタボと話していないときも */
       if (!KIKU() && minFrom < 0 && window.__svIdle) {   /* 12/17 聞き取り中：返事はしないで記録だけ。「ねえハタボ」と呼ばれたら話にもどる */
