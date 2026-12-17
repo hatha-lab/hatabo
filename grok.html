@@ -1682,7 +1682,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '0d1cc76d3050';
+  { const HB_BUILD = 'd840c3253f28';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -4923,7 +4923,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   function mSet(k) { const to = mFind(k); if (to.top && !LS.g('hbTop', 0)) { tip(to.name + 'は試し中です（いまは使えません）'); return; }
     const from = mFind(mCur); if (!from.plan && to.plan) LS.s('hbModeBase', PLAN());   // ふだんのプランを覚えておいて、もどるときに使う
     if (minFrom >= 0 && to.run !== 'minutes' && svOn) { try { saveStop(); } catch (e) {} }   // 会議の途中で切りかえたら、そこまでを議事録にする
-    mPlan(to.plan || LS.g('hbModeBase', '') || PLAN()); mCur = to.k; LS.s('hbMode', to.k); if (MODES.some(m => (m.sub || []).includes(to))) LS.s('hbModeSub', to.k); mDraw(); tip(to.note); }
+    mPlan(to.plan || (from.plan && LS.g('hbModeBase', '')) || PLAN()); if (from.plan && !to.plan) LS.s('hbModeBase', '');   /* 12/17 ふだんのプランにもどすのは、録音（プランつき）からもどるときだけ。前は「話す」「会議」を押すたびに、昔覚えたプラン（Tida 4.5 など）にもどっていた */ mCur = to.k; LS.s('hbMode', to.k); if (MODES.some(m => (m.sub || []).includes(to))) LS.s('hbModeSub', to.k); mDraw(); tip(to.note); }
   function mDraw() { const cur = mFind(mCur), top = MODES.find(m => m.k === mCur || (m.sub || []).some(x => x.k === mCur));
     $('mTabs').innerHTML = MODES.map(m => '<button type="button" role="tab" data-mk="' + m.k + '" aria-selected="' + (m === top) + '" class="' + (m === top ? 'on' : '') + '">' + esc(m.name) + '</button>').join('');
     const S = top.sub || []; $('mSub').hidden = !S.length;   // 聞き取りのときは、いつも「録音・会議」の2つを出す
