@@ -15,6 +15,8 @@
 /* 11/28 Figma「HATHABO — UI UX redesign」の 音声モード VM・愛棒トーク G・マイ愛棒 MD に合わせる（暗い画面・青のアクセント・HATHABO のロゴ） */
 :root{--bg:#07080d;--card:#12141c;--card2:#181b26;--ink:#f2f4fa;--sub:#9aa3b8;--line:#262a38;--hb:#3b6cf6;--hbd:#8fb0ff;--stop:#e5484d;color-scheme:dark}
 /* 11/28 ライトモード（右上・パソコンは左下のメニューから。ふだんはダーク）。文字が見えなくならないよう、色はすべてここの変数から */
+/* 12/18 ヒロ：スクロールの棒（縦・横）はいらない。どこも棒を出さない（指・トラックパッド・ホイールでのスクロールはそのまま） */
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
 html.light{--bg:#f5f6fa;--card:#ffffff;--card2:#eceef4;--ink:#151821;--sub:#4f5769;--line:#d3d8e4;--hbd:#2448c4;color-scheme:light}
 html.light body{background:var(--bg);color:var(--ink)}
 /* ライトモード：暗い色を決め打ちしていたところを、ライトの色に（文字が見えなくならないように） */
@@ -1685,7 +1687,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '7cc563bcd1f7';
+  { const HB_BUILD = '4e5f47313b3c';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
