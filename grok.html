@@ -1244,6 +1244,8 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
 #aiStage .asBeam{position:absolute;left:50%;bottom:34%;width:min(44vw,360px);height:58%;transform:translateX(-50%);background:linear-gradient(0deg,rgba(90,200,255,.18),rgba(90,200,255,0));clip-path:polygon(0 100%,28% 0,72% 0,100% 100%)}
 #aiStage .asRing{position:absolute;left:50%;top:calc(66% - 22px);width:min(52vw,420px);height:44px;transform:translateX(-50%);border-radius:50%;border:2px solid rgba(110,210,255,.8);box-shadow:0 0 18px rgba(90,200,255,.7),inset 0 0 18px rgba(90,200,255,.5)}
 #aiStage .asCap{position:absolute;left:6%;right:6%;bottom:6%;text-align:center;font-size:clamp(15px,2.2vw,24px);line-height:1.5;text-shadow:0 0 12px rgba(60,180,255,.6);min-height:3em}
+#dots [data-p="feed"]{display:none !important}   /* 12/18 フィードは WORK に出さず、VIEW のウィジェットだけ */
+#aiStage .asF{position:absolute;right:18px;top:96px;width:min(300px,40vw);padding:10px 14px;border:1px solid rgba(110,210,255,.28);border-radius:4px;background:rgba(10,30,60,.25);font-size:12px}#aiStage .asF p{margin:0 0 6px;font:700 11px ui-monospace,monospace;letter-spacing:.2em;color:#7fd8ff}#aiStage .asF ul{list-style:none;margin:0;padding:0;overflow:hidden}#aiStage .asF li{padding:6px 0;border-bottom:1px solid rgba(127,180,255,.12)}#aiStage .asF li b{display:block;font-size:12px;color:#bfe8ff}#aiStage .asF li span{display:block;font-size:12.5px;line-height:1.5;opacity:.9;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#aiStage .asF li.n{animation:asIn .6s cubic-bezier(.2,1.4,.4,1)}@keyframes asIn{0%{opacity:0;transform:translateY(-14px) scale(.96);text-shadow:0 0 12px #7fe0ff}100%{opacity:1;transform:none}}
 #aiStage .asW{position:absolute;right:18px;top:16px;text-align:right;padding:10px 14px;border:1px solid rgba(110,210,255,.28);border-radius:4px;background:rgba(10,30,60,.25)}#aiStage .asW b{display:block;font-size:22px;letter-spacing:.06em}#aiStage .asW small{opacity:.7;font-size:12px}
 #aiStage .asCr{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10px;opacity:.4}
 body.avon #aiFab{display:none !important}
@@ -1663,7 +1665,7 @@ body.avon #aiFab{display:none !important}
     <p class="note" id="pMsg"></p>
   </div>
 </main>
-<div id="aiStage" hidden><div class="asBeam"></div><div class="asRing"></div><div class="asW"><b id="asClock">--:--</b><small id="asDate"></small></div><div class="asCap" id="asCap"></div><div class="asCr">3D モデル：Quaternius（CC0）・three.js（MIT）</div></div>
+<div id="aiStage" hidden><div class="asBeam"></div><div class="asRing"></div><div class="asW"><b id="asClock">--:--</b><small id="asDate"></small></div><div class="asF" id="asF"><p>FEED</p><ul id="asFeed"><li><span>読みこみ中…</span></li></ul></div><div class="asCap" id="asCap"></div><div class="asCr">3D モデル：Quaternius（CC0）・three.js（MIT）</div></div>
 <script>
 /* 12/18 クラウド版：右上のタブで「愛棒」と「チャット」を画面ごと切りかえる。愛棒のほうは、フードの人のホログラムを大きく出す（Mac の HATHABO と同じ見た目） */
 (function(){
@@ -1688,6 +1690,9 @@ body.avon #aiFab{display:none !important}
     sw.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ set(b.dataset.av); }; });
     function tick(){ var d = new Date(); document.getElementById('asClock').textContent = ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); document.getElementById('asDate').textContent = d.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'}); }
     tick(); setInterval(tick, 10000);
+    var fp = 0, fe = function(v){ return String(v == null ? '' : v).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }, fli = function(v){ return '<b>' + fe(v.name || v.nick || '') + '</b><span>' + fe(v.text || '') + '</span>'; };   /* 12/18 VIEW のフィード：投稿が1つずつポンと入ってくる */
+    function feedTick(){ var ul = document.getElementById('asFeed'), P = window.hbFeedPosts || []; if (ul && !st.hidden) { if (!P.length) { try { window.hbLoadFeed && window.hbLoadFeed(); } catch (e) {} } else if (!ul.dataset.ok) { ul.dataset.ok = '1'; ul.innerHTML = P.slice(0, 3).map(function(v){ return '<li>' + fli(v) + '</li>'; }).join(''); fp = 3; } else if (P.length > 1) { var li = document.createElement('li'); li.className = 'n'; li.innerHTML = fli(P[fp % P.length]); fp++; ul.insertBefore(li, ul.firstChild); while (ul.children.length > 3) ul.removeChild(ul.lastChild); } } setTimeout(feedTick, 4500); }
+    setTimeout(feedTick, 1200);
     var log = document.getElementById('log');
     if (log && window.MutationObserver) new MutationObserver(function(){ var r = log.querySelectorAll('.row.hb'); var t = r.length ? r[r.length-1].textContent.trim() : ''; document.getElementById('asCap').textContent = t.slice(0, 160); }).observe(log, {childList:true, subtree:true, characterData:true});
     var saved = 'aibo'; try { saved = localStorage.getItem('hbAv') || 'aibo'; } catch (e) {}
@@ -1739,7 +1744,7 @@ body.avon #aiFab{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'ff57de87a8cd';
+  { const HB_BUILD = '1f31ba9ce8d4';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2445,7 +2450,7 @@ body.avon #aiFab{display:none !important}
   const axOk = nm => !AX || AX === 'main' || String(nm || '') === axName();
   function homeReset() { try { if (document.body.classList.contains('pnlov')) $('artClose').click(); } catch (e) {}
     document.querySelectorAll('.sheet:not([hidden])').forEach(x => x.hidden = true); try { clearInterval(dmTimer); } catch (e) {} dmWith = ''; dmName = '';
-    try { subSet('aibo'); } catch (e) {} try { tlCurSync(); } catch (e) {} try { axSet(''); } catch (e) {} try { if (curBot && !ws) { logSwap(null); curBot = null; setPartner(mainFace(), ''); sendRole(); } } catch (e) {}   /* 12/4 通話中は、ホームを押しても通話の相手は変えない ／ ホームから Chat にすべったら、マスター（自分の愛棒）。前に選んでいた分身などのままにしない */ try { if (wide()) sideShow('feed'); } catch (e) {} try { tab('talk'); } catch (e) {} }   // 12/4 ホームは、しぼりこみなし・右はフィード
+    try { subSet('aibo'); } catch (e) {} try { tlCurSync(); } catch (e) {} try { axSet(''); } catch (e) {} try { if (curBot && !ws) { logSwap(null); curBot = null; setPartner(mainFace(), ''); sendRole(); } } catch (e) {}   /* 12/4 通話中は、ホームを押しても通話の相手は変えない ／ ホームから Chat にすべったら、マスター（自分の愛棒）。前に選んでいた分身などのままにしない */ try { if (wide() && sideMode === 'feed') sideShow('aibo'); } catch (e) {} try { tab('talk'); } catch (e) {} }   // 12/4 ホームは、しぼりこみなし・右はフィード
   setTimeout(helloSync, 0);
   setTimeout(() => { try { nameSync(); } catch (e) {} try { mainFaceSync(); } catch (e) {} }, 0);   /* 顔も読みこみ直後にぬりなおす（はじめに入っているハタボーイの顔が残らないように） */   /* 12/5 前の名前から始めたときも、画面の名前（左上の列など）を1回ぬりなおす。前はサーバーの名前と同じだと、ぬりなおさず「ハタボーイ」のままだった */
   function nameSync() { try { if (aiboName) localStorage.setItem('hbAiboName', JSON.stringify(aiboName)); } catch (e) {} try { acctKeep(); } catch (e) {} try { helloSync(); } catch (e) {} try { const rv = document.querySelector('#rail [data-r="voice"]'); if (rv && rv.lastChild && rv.lastChild.nodeType === 3) rv.lastChild.nodeValue = aiboName; } catch (e) {}   /* 11/30 左の列の名前も自分の愛棒の名前 */ try { if (!curBot) { $('hTitleN').textContent = aiboName; $('tHeadN').textContent = aiboName; } } catch (e) {}   /* 11/30 名前が変わったら上の名前も（コムギなど） */ if (!(() => { try { return !!curBot; } catch (e) { return false; } })()) $('aname').textContent = aiboName;   /* 11/29 送られた愛棒の画面では「マイ愛棒」にしない */ $('aname2').textContent = aiboName; try { if (!curBot) $('tHeadN').textContent = aiboName; } catch (e) {} }
@@ -2644,11 +2649,12 @@ body.avon #aiFab{display:none !important}
     if (again) { try { hajimeOpen(); } catch (e) {} return; } setTimeout(() => location.reload(), 300); }   /* 12/3 1分のうちに2回目なら読みなおさず、呼び名を決める画面を出す（読みなおしをくり返してチカチカしないように） */   /* 11/30 消した名前（Fgh など）がこの端末に残っていたら、捨てて開きなおす（勝手にもどらないように） */
   let feedShown = '';
   const feedSig = () => { let w = ''; try { w = dmWith || ''; } catch (e) {} return feedAt + '|' + document.body.classList.contains('dmon') + '|' + w + '|' + vis; };
+  try { window.hbLoadFeed = (f) => loadFeed(f); } catch (e) {}   /* 12/18 フィードは VIEW のウィジェットで見る */
   async function loadFeed(force) {
     if (!force && feedData && Date.now() - feedAt < 20000) { const sig = feedSig(); if (feedShown === sig && $('feed').childElementCount) return; feedShown = sig; return renderFeed(); }   /* 11/29 同じ中身なら描き直さない（スクロールのたびに描き直して、チカチカしていた） */
     if (!$('name').value.trim() || (!tok && !WT && !($('key').value.trim() || get('liveKey')))) { feedData = null; return renderFeed('先に「愛棒」の画面で、呼び名を入れてください。'); }
     const j = await api('/grok/feed', {}).catch(() => ({}));
-    if (j.posts) { feedData = j; feedAt = Date.now(); feedShown = feedSig(); } renderFeed(j.posts ? '' : 'Feed を読めませんでした（' + (j.error || j.status || '') + '）'); if (!j.posts && /呼び名/.test(j.error || '')) { try { tip(j.error); } catch (e) {} const t = $('tlPeople'); if (t) t.innerHTML = '<p class="note">' + esc(j.error) + '（右上のアイコン →「呼び名を変える」）</p>'; }   /* 11/30 呼び名が使えないときは、空にせず理由を出す */
+    if (j.posts) { feedData = j; feedAt = Date.now(); feedShown = feedSig(); try { window.hbFeedPosts = j.posts; } catch (e) {} } renderFeed(j.posts ? '' : 'Feed を読めませんでした（' + (j.error || j.status || '') + '）'); if (!j.posts && /呼び名/.test(j.error || '')) { try { tip(j.error); } catch (e) {} const t = $('tlPeople'); if (t) t.innerHTML = '<p class="note">' + esc(j.error) + '（右上のアイコン →「呼び名を変える」）</p>'; }   /* 11/30 呼び名が使えないときは、空にせず理由を出す */
     peopleRows(); profFill(); try { frNotify(); } catch (e) {}
   }
   // 11/30 未読：トークの一覧に数（赤い丸）、Talk に赤い点、ホーム画面のアイコンに数。新しく届いたら上にお知らせ（その人の部屋を開いていないとき）
