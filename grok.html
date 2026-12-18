@@ -1238,6 +1238,16 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
 .pgmdf{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer}.gvio{display:flex;flex-wrap:wrap;gap:6px}   /* 12/5 入れる・出す・消すを同じ並びに */
 .gvio .gvsave{background:#3b6cf6 !important;border-color:#3b6cf6 !important;color:#fff !important}
 </style>
+<style>/* 12/18 右上のタブで「ビュー」（愛棒とウィジェット）と「ワーク」（チャット・投稿）を画面ごと切りかえる（Mac の HATHABO と同じ形） */
+.avsw{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(127,127,127,.16);margin-right:6px;vertical-align:middle}.avsw button{border:0;background:transparent;color:inherit;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;padding:7px 12px;border-radius:999px;cursor:pointer;opacity:.7}.avsw button.on{background:#2e7cf6;color:#fff;opacity:1}
+#aiStage{position:fixed;left:0;right:0;bottom:0;top:var(--avtop,64px);z-index:4;background:radial-gradient(ellipse at 50% 70%,rgba(20,70,120,.45),rgba(3,5,11,0) 60%),#03050b;color:#e6f6ff;overflow:hidden}#aiStage[hidden]{display:none}
+#aiStage .asBeam{position:absolute;left:50%;bottom:34%;width:min(44vw,360px);height:58%;transform:translateX(-50%);background:linear-gradient(0deg,rgba(90,200,255,.18),rgba(90,200,255,0));clip-path:polygon(0 100%,28% 0,72% 0,100% 100%)}
+#aiStage .asRing{position:absolute;left:50%;top:calc(66% - 22px);width:min(52vw,420px);height:44px;transform:translateX(-50%);border-radius:50%;border:2px solid rgba(110,210,255,.8);box-shadow:0 0 18px rgba(90,200,255,.7),inset 0 0 18px rgba(90,200,255,.5)}
+#aiStage .asCap{position:absolute;left:6%;right:6%;bottom:6%;text-align:center;font-size:clamp(15px,2.2vw,24px);line-height:1.5;text-shadow:0 0 12px rgba(60,180,255,.6);min-height:3em}
+#aiStage .asW{position:absolute;right:18px;top:16px;text-align:right;padding:10px 14px;border:1px solid rgba(110,210,255,.28);border-radius:4px;background:rgba(10,30,60,.25)}#aiStage .asW b{display:block;font-size:22px;letter-spacing:.06em}#aiStage .asW small{opacity:.7;font-size:12px}
+#aiStage .asCr{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10px;opacity:.4}
+body.avon #aiFab{display:none !important}
+</style>
 </head>
 <body>
 <div id="sky" aria-hidden="true"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><g id="stars"></g></svg></div>
@@ -1653,6 +1663,40 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
     <p class="note" id="pMsg"></p>
   </div>
 </main>
+<div id="aiStage" hidden><div class="asBeam"></div><div class="asRing"></div><div class="asW"><b id="asClock">--:--</b><small id="asDate"></small></div><div class="asCap" id="asCap"></div><div class="asCr">3D モデル：Quaternius（CC0）・three.js（MIT）</div></div>
+<script>
+/* 12/18 クラウド版：右上のタブで「愛棒」と「チャット」を画面ごと切りかえる。愛棒のほうは、フードの人のホログラムを大きく出す（Mac の HATHABO と同じ見た目） */
+(function(){
+  function ready(){
+    if (document.body.classList.contains('gonly') || document.body.classList.contains('giftg') || document.getElementById('avSw')) return;
+    var tr = document.querySelector('header.top .tr'); if (!tr) return;
+    var sw = document.createElement('div'); sw.className = 'avsw'; sw.id = 'avSw';
+    sw.innerHTML = '<button type="button" data-av="aibo" title="ビュー：愛棒とウィジェットを見る">VIEW</button><button type="button" data-av="chat" class="on" title="ワーク：チャット・投稿・作業">WORK</button>';
+    tr.insertBefore(sw, tr.firstChild);
+    var st = document.getElementById('aiStage'), loaded = false;
+    function load(cb){ if (window.HB3D) return cb(); if (loaded) return; loaded = true; window.HB3D_BASE = './'; var sc = document.createElement('script'); sc.src = 'stage3d.js'; sc.onload = cb; document.head.appendChild(sc); }
+    function set(m){
+      var on = m === 'aibo';
+      sw.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.av === m); });
+      document.body.classList.toggle('avon', on);
+      var h = document.querySelector('header.top'); if (h) st.style.setProperty('--avtop', Math.round(h.getBoundingClientRect().bottom) + 'px');
+      st.hidden = !on;
+      if (on) load(function(){ try { window.HB3D.show('holo_m_hood', st).then(function(){ window.HB3D.resize(); }).catch(function(){}); window.HB3D.resize(); } catch (e) {} });
+      else if (window.HB3D) window.HB3D.hide();
+      try { localStorage.setItem('hbAv', m); } catch (e) {}
+    }
+    sw.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ set(b.dataset.av); }; });
+    function tick(){ var d = new Date(); document.getElementById('asClock').textContent = ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); document.getElementById('asDate').textContent = d.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'}); }
+    tick(); setInterval(tick, 10000);
+    var log = document.getElementById('log');
+    if (log && window.MutationObserver) new MutationObserver(function(){ var r = log.querySelectorAll('.row.hb'); var t = r.length ? r[r.length-1].textContent.trim() : ''; document.getElementById('asCap').textContent = t.slice(0, 160); }).observe(log, {childList:true, subtree:true, characterData:true});
+    var saved = 'aibo'; try { saved = localStorage.getItem('hbAv') || 'aibo'; } catch (e) {}
+    set(saved);
+  }
+  if (document.readyState === 'complete') setTimeout(ready, 1800); else addEventListener('load', function(){ setTimeout(ready, 1800); });
+})();
+</script>
+
 <script>
 (() => {   // 星をまく（毎回同じ並び）
   const g = document.getElementById('stars'); let x = 7, h = '';
@@ -1689,7 +1733,7 @@ html.light #tmap .mmtabs button{border-color:#d5dbe8}html.light #tmap .mmtabs bu
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = 'a4e0b465bbe6';
+  { const HB_BUILD = '2b7b474bb6fc';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
