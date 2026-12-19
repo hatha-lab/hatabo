@@ -1746,7 +1746,7 @@ body.avon #aiFab{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '3e985b02f13b';
+  { const HB_BUILD = '26c51147b7c5';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -5060,6 +5060,18 @@ body.avon #aiFab{display:none !important}
     d.querySelector('[data-cp]').onclick = () => { try { navigator.clipboard.writeText(j.code); tip('コピーしました'); } catch (e) { d.querySelector('textarea').select(); } };
     d.querySelector('[data-x]').onclick = () => d.remove(); d.onclick = e => { if (e.target === d) d.remove(); }; };
   homeDraw(); setTimeout(homeDraw, 4000);
+  /* 12/19 アプリ（Mac）のログイン：Mac が開いたこのページ（?link=合言葉&lc=4文字）で、ログインしたあと「この Mac をつなぐ」を押すと、Mac に自動でつながる。ログインで URL が変わっても残るよう、合言葉は一度しまう */
+  try { const ln = GQ.get('link'); if (ln && /^[a-f0-9]{32}$/.test(ln)) { localStorage.setItem('hbLink', JSON.stringify({ n: ln, lc: String(GQ.get('lc') || '').replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase(), at: Date.now() })); history.replaceState(null, '', location.pathname); } } catch (e) {}
+  let linkTry = 0;
+  async function linkAsk() { let L = null; try { L = JSON.parse(localStorage.getItem('hbLink') || 'null'); } catch (e) {} if (!L || Date.now() - L.at > 10 * 60e3) { try { localStorage.removeItem('hbLink'); } catch (e) {} return; }
+    if (document.getElementById('lkAsk')) return; const me = await api('/grok/me', {}).catch(() => ({})); if (!me.login) { if (++linkTry < 120) setTimeout(linkAsk, 3000); return; }
+    const d = document.createElement('div'); d.id = 'lkAsk'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML = '<div style="width:min(420px,100%);background:#101a33;color:#e8ebf0;border-radius:18px;padding:18px;font:500 14px/1.7 inherit"><b style="font-size:17px">この Mac をつなぐ</b><p style="margin:8px 0">Mac のハタボに出ている文字が、下と同じか見てください。</p><p style="margin:8px 0;text-align:center;font:700 30px/1.2 monospace;letter-spacing:.2em" data-lc></p><p style="margin:8px 0;opacity:.8;font-size:12.5px">同じときだけ、押してください。ちがうときや、心当たりがないときは「やめる」を押してください。</p><div style="display:flex;gap:8px;margin-top:10px"><button type="button" data-go style="flex:1;height:42px;border:0;border-radius:12px;background:#2e7cf6;color:#fff;font:700 15px inherit">つなぐ</button><button type="button" data-x style="height:42px;padding:0 16px;border:1px solid #3a4a6e;border-radius:12px;background:none;color:#e8ebf0;font:inherit">やめる</button></div><p data-m style="margin:8px 0 0;font-size:13px"></p></div>';
+    d.querySelector('[data-lc]').textContent = L.lc || '----'; document.body.appendChild(d);
+    const done = () => { try { localStorage.removeItem('hbLink'); } catch (e) {} };
+    d.querySelector('[data-x]').onclick = () => { done(); d.remove(); };
+    d.querySelector('[data-go]').onclick = async () => { let vo = ''; try { vo = svVoice(); } catch (e) {} d.querySelector('[data-m]').textContent = 'つないでいます…'; const j = await api('/grok/applink', { n: L.n, voice: vo }).catch(() => ({})); if (j.ok) { done(); d.querySelector('[data-m]').textContent = 'つながりました。Mac のハタボに戻ってください。このタブは閉じて大丈夫です。'; d.querySelector('[data-go]').hidden = true; } else d.querySelector('[data-m]').textContent = j.error || 'つなげませんでした'; }; }
+  setTimeout(linkAsk, 1500);
   mDraw(); setTimeout(mDraw, 4000);   // 最高管理者かどうか（hbTop）がわかったら、録音を出す
 
   navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'grokopen') pushOpen(e.data.url); });
