@@ -1746,7 +1746,7 @@ body.avon #aiFab{display:none !important}
   const tok = (P.get('t') || '').replace(/[^A-Za-z0-9_-]/g, '');
   // Googleでログインしてもどってきたら、鍵（#wt=）をこの端末にしまう
   /* 11/30 iPhone のホーム画面のアプリは、閉じても古い画面のまま残ることがある。公開の版（build.json）と違ったら、画面にもどったときに自動で読みこみなおす（話している・電話中はしない） */
-  { const HB_BUILD = '15aee1672537';
+  { const HB_BUILD = '3e985b02f13b';
     const upd = async () => { if (HB_BUILD.startsWith('__') || location.protocol === 'file:') return; try { const j = await fetch('build.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()); if (j && j.b && j.b !== HB_BUILD && document.visibilityState === 'visible' && !(typeof ws !== 'undefined' && ws) && !document.getElementById('callOv')) location.reload(); } catch (e) {} };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); setTimeout(upd, 3000); setInterval(upd, 10 * 60 * 1000); }
   let WT = ''; try { const h = new URLSearchParams(location.hash.slice(1)).get('wt'); if (h) { localStorage.setItem('grokWt', h); localStorage.removeItem('hbLc'); history.replaceState(null, '', location.pathname + location.search); } WT = localStorage.getItem('grokWt') || ''; } catch (e) {}   // 事務局が発行した検証URLなら、合言葉はいらない
@@ -2180,7 +2180,7 @@ body.avon #aiFab{display:none !important}
   /* 12/5 送った愛棒の画面（?a=）では、その愛棒のプランをまだ決めていなければライト（ハタボのいつものプラン）。前は何も決めていないとプレミアムになり、表示もプレミアムだった */
   const GIFT_VIEW = (() => { try { const u = new URLSearchParams(location.search); return !!u.get('a') && !u.get('f'); } catch (e) { return false; } })(), LITE_DEF = { hbVoiceEng: 'qwen', hbVmode: 'live', grokTier: 'X' }; let GIFT_PLAN = null;   /* 12/5 送られた愛棒は、送った人がえらんだプラン（ライト・スタンダード・プレミアム）で話す */
   function cfgGet(k) { if (GIFT_VIEW && GIFT_PLAN && GIFT_PLAN[k] != null) return GIFT_PLAN[k]; try { const m = JSON.parse(localStorage.getItem('hbPlanBy') || '{}')[cfgKey()]; if (m && m[k] != null) return m[k]; } catch (e) {} if (GIFT_VIEW && LITE_DEF[k]) return LITE_DEF[k]; return localStorage.getItem(k); }
-  function cfgSet(k, v) { if (['hbVoiceEng', 'hbVmode', 'grokTier'].includes(k)) setTimeout(() => { try { const P = PLAN(); if (P && typeof PLAN_UI !== 'undefined' && PLAN_UI[P]) api('/grok/voiceplan', { plan: P, label: PLAN_UI[P][0], tier: cfgGet('grokTier') || 'X' }).catch(() => {}); } catch (e) {} }, 300); /* 声のモデル名をサーバーにも覚えさせる（スピーカーの起動で出す） */ /* 12/5 全体の設定（localStorage の hbVoiceEng など）には書かない。前は書いていたので、メンバーのプランを変えると、まだ決めていないリーダーやほかの愛棒まで同じプランに変わっていた */ try { const all = JSON.parse(localStorage.getItem('hbPlanBy') || '{}'), c = cfgKey(); all[c] = Object.assign({}, all[c], { [k]: v }); localStorage.setItem('hbPlanBy', JSON.stringify(all)); } catch (e) {} try { leadMark('hbPlanBy'); botsSync.push(); } catch (e) {} }
+  function cfgSet(k, v) { if (['hbVoiceEng', 'hbVmode', 'grokTier'].includes(k)) setTimeout(() => { try { const P = PLAN(); if (P && typeof PLAN_UI !== 'undefined' && PLAN_UI[P]) api('/grok/voiceplan', { plan: P, label: PLAN_UI[P][0], tier: cfgGet('grokTier') || 'X', voice: vpVoice() }).catch(() => {}); } catch (e) {} }, 300); /* 声のモデル名をサーバーにも覚えさせる（スピーカーの起動で出す） */ /* 12/5 全体の設定（localStorage の hbVoiceEng など）には書かない。前は書いていたので、メンバーのプランを変えると、まだ決めていないリーダーやほかの愛棒まで同じプランに変わっていた */ try { const all = JSON.parse(localStorage.getItem('hbPlanBy') || '{}'), c = cfgKey(); all[c] = Object.assign({}, all[c], { [k]: v }); localStorage.setItem('hbPlanBy', JSON.stringify(all)); } catch (e) {} try { leadMark('hbPlanBy'); botsSync.push(); } catch (e) {} }
   const VMODE = () => { try { if (ENG() === 'custom') return 'save'; return cfgGet('hbVmode') || 'live'; } catch (e) { return 'live'; } };   // カスタム（自分の声）は、端末で聞きとって自分の声で読み上げる形
   /* 12/3 話している途中で、考える（X・G・Z）や声をかえたら、その場でつなぎ直して、すぐにいまの設定にする（前は「次に話しはじめたときから」） */
   /* 12/7 ライト（声の係だけ）は2つのモード：ふだんは「検索モード」（自分で調べる）。名前を覚える・予定を入れる・議事録を頼まれたら「覚えるモード」に、天気・ニュース・調べものを頼まれたら検索モードに、つなぎ直して切りかえる（いまの会話と、頼まれたことは持っていく） */
@@ -4363,18 +4363,21 @@ body.avon #aiFab{display:none !important}
   PLAN_UI.kiku = ['ずっと聞く（朝にまとめ）', '試し中・返事をしない', '試し中です。マイクのボタンで、録る・録らないを切りかえます。聞いた言葉はこの人だけの記録になり、次の朝（その日がすぎてから画面を開いたとき）、きのうのまとめと「ここを変えると楽になる」提案が届きます。文字で「きょうのまとめ」と送ると、今日の分もすぐまとめます。文字で「声を登録」と送って8秒話すと、自分の声とまわりの声を分けて記録します（比べるのはスマホの中だけ）。まわりの人の声も入るので、まわりの人に伝えてから使ってください。声や話した中身は DeepSeek のサーバーを通ります', 'deepseek'];
   PLAN_UI.gem4 = ['Tida 4.5', 'もう一段しっかり調べたいときに', '試し中です。確かめること：英語や中国語がまざらないか・日本語の聞きとり・割りこんだらすぐ止まるか・返事の速さ。むずかしい質問と表は DeepSeek V4 Pro', 'gemini4'];
   let mmSel = null;
-  function voiceSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.voice = v; LS.s('hbBots', B); } curBot.voice = v; } else LS.s('hbMainVoice', v); }
+  /* 12/19 リーダー（Mac のハタボ）の声の名前：声のしくみごとの形（aivis:名前・ds:名前・Qwen の名前・ふつうの声）。サーバーに預けて、家のスピーカーが同じ声で話す */
+  function vpVoice() { try { if (curBot) return ''; const e = ENG(); return e === 'aivis' ? 'aivis:' + avCur() : (e === 'deepseek' || e === 'dsall') ? 'ds:' + dsCur() : e === 'qwen' ? qvCur() : voiceCur(); } catch (x) { return ''; } }
+  function vpPush() { try { if (curBot) return; const P = PLAN(); if (P && PLAN_UI[P]) api('/grok/voiceplan', { plan: P, label: PLAN_UI[P][0], tier: cfgGet('grokTier') || 'X', voice: vpVoice() }).catch(() => {}); } catch (x) {} }
+  function voiceSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.voice = v; LS.s('hbBots', B); } curBot.voice = v; } else { LS.s('hbMainVoice', v); setTimeout(vpPush, 300); } }
   /* 12/7 Qwen（テスト）の声：日本語で話せる、方言でない声だけ。押してえらぶ（愛棒ごとに覚える） */
   /* 12/8 リアルタイムの声は、ヒロさんが聞いて日本語らしさがあった声だけにしぼる（公式の一覧では、どの声も中国語＋日本語などの多言語で、日本語ネイティブと書かれた声はない）。ほかは、ヒロさんが聞いて日本語らしさがあった Mia・Siiri・Andre・Raymond・Theo Calm だけ */
   const QWEN_VOICES = [['Ono Anna', '女性・かしこい・ちゃめっけ'], ['Mia', '女性・おだやか・いやし'], ['Siiri', '女性・ひかえめ・ゆっくり'], ['Andre', '男性・自然'], ['Raymond', '男性・はっきり'], ['Theo Calm', '男性・落ちつき・寄りそう']];
-  function qvSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.qvoice = v; LS.s('hbBots', B); } curBot.qvoice = v; } else LS.s('hbMainQVoice', v); }
+  function qvSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.qvoice = v; LS.s('hbBots', B); } curBot.qvoice = v; } else { LS.s('hbMainQVoice', v); setTimeout(vpPush, 300); } }
   const AIVIS_V = [['kohaku', '女性・あまい（公式）'], ['mao', '女性・いたずらっぽい（公式）'], ['morioki', '女性・ふつうの大人'], ['airi', '女性・落ちつき・かわいい'], ['fumifumi', '男性・落ちついた若い大人'], ['lux', '男性・若い（スタジオ録音）'], ['aida', '男性・明るい中年'], ['tanaka', 'ナレーション']], AIVIS_N = { kohaku: 'コハク', mao: 'まお', morioki: 'morioki', airi: 'みちのくあいり', fumifumi: 'fumifumi', lux: 'Lux', aida: '阿井田 茂', tanaka: 'TANAKA' };   /* 12/8 試し中：Aivis は商用で使える公式の声だけ */
   const DS_V = [['stella', '女性'], ['tide', '男性']], DS_N = { stella: 'Stella', tide: 'Tide' };   /* 12/9 試し中：DeepSeek の声は2つだけ */
   /* 12/15 声の候補を絞る（前の作業で決めた一覧）。キーは VOICES の名前。サービスごとに残す声 */
   const KEEP_V = { xai: ['eve', 'ara', 'liora', 'carina'], gemini: ['ara', 'rex', 'liora', 'carina'], gemini4: ['ara', 'rex', 'liora', 'carina'], openai: ['rex'], openai2: ['ara', 'rex', 'eve', 'luna'] };
-  function dsSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.dsvoice = v; LS.s('hbBots', B); } curBot.dsvoice = v; } else LS.s('hbMainDsVoice', v); }
+  function dsSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.dsvoice = v; LS.s('hbBots', B); } curBot.dsvoice = v; } else { LS.s('hbMainDsVoice', v); setTimeout(vpPush, 300); } }
   function dsCur() { const v = curBot ? curBot.dsvoice : LS.g('hbMainDsVoice', ''); return DS_V.some(x => x[0] === v) ? v : 'stella'; }
-  function avSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.avoice = v; LS.s('hbBots', B); } curBot.avoice = v; } else LS.s('hbMainAVoice', v); }
+  function avSet(v) { if (curBot) { const B = LS.g('hbBots', []), o = B.find(y => y.name === curBot.name); if (o) { o.avoice = v; LS.s('hbBots', B); } curBot.avoice = v; } else { LS.s('hbMainAVoice', v); setTimeout(vpPush, 300); } }
   function avCur() { const v = curBot ? curBot.avoice : LS.g('hbMainAVoice', ''); return AIVIS_V.some(x => x[0] === v) ? v : 'kohaku'; }
   function qvCur() { const v = curBot ? curBot.qvoice : LS.g('hbMainQVoice', ''); return QWEN_VOICES.some(x => x[0] === v) ? v : 'Ono Anna'; }
   function voiceCur() { return curBot ? (curBot.voice || CO_VOICE[curBot.c || 0] || 'ara') : mainVoice(); }
